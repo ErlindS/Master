@@ -74,12 +74,22 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font
 .node.final .s b{color:var(--accent);font-variant-numeric:tabular-nums}
 .node.final .s em{color:var(--muted);font-style:normal}
 
-/* Gliederung */
-.node.agenda{background:transparent;border:none;box-shadow:none;padding:16px 0;min-height:0;
-  border-bottom:1.5px solid var(--line);border-radius:0;display:block}
-.node.agenda .t{display:inline;font-size:46px;color:var(--accent);font-variant-numeric:tabular-nums}
-.node.agenda .s{display:inline;font-size:44px;margin-left:44px;color:var(--ink)}
-.node.agenda .s em{color:var(--muted);font-style:normal}
+/* Gliederung als Baum */
+.node.ag-root{background:var(--surface2);border-color:var(--accent);border-width:3px;
+  align-items:center;text-align:center;padding:38px 56px}
+.node.ag-root .num{font-size:42px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.node.ag-root .t{font-size:108px;letter-spacing:-.025em;line-height:1.1}
+.node.ag-root .s{font-size:40px;color:var(--muted);margin-top:12px}
+
+.node.ag-branch{background:var(--accent-soft);border-color:var(--accent);border-width:3px;padding:34px 40px;min-height:0}
+.node.ag-branch .num{font-size:42px;letter-spacing:.06em;margin-bottom:8px}
+.node.ag-branch .t{font-size:64px;font-weight:600;line-height:1.16}
+.node.ag-branch .s{font-size:36px;margin-top:10px}
+
+.node.ag-leaf{background:var(--surface);padding:32px 38px;min-height:0}
+.node.ag-leaf .num{font-size:40px;letter-spacing:.06em;margin-bottom:8px}
+.node.ag-leaf .t{font-size:56px;font-weight:600;line-height:1.16}
+.node.ag-leaf .s{font-size:36px;margin-top:10px}
 
 /* Netzdiagramm im Lösungsband */
 .node.net .s{margin-top:18px}
@@ -118,6 +128,32 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font
 .node.q .t{font-size:170px;letter-spacing:-.035em;font-weight:600}
 .node.q .s{font-size:44px;color:var(--muted);margin-top:22px}
 
+.node.center-word{background:transparent;border:none;box-shadow:none;padding:0;
+  align-items:center;text-align:center}
+.node.center-word .t{font-size:170px;line-height:1.25;letter-spacing:-.03em;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.node.center-word .split-us{display:inline-block;overflow:hidden;
+  max-width:0;opacity:0;color:var(--accent);
+  transition:max-width 520ms cubic-bezier(.3,0,.2,1), opacity 380ms ease 100ms}
+.node.center-word.split .split-us{max-width:1.2ch;opacity:1}
+@media (prefers-reduced-motion:reduce){
+  .node.center-word .split-us{transition:none}
+}
+
+/* Buch-Baum (Kapitelübersicht) */
+.node.book-root{background:var(--surface2);border-color:var(--accent);border-width:3px;
+  align-items:center;text-align:center;padding:42px 56px}
+.node.book-root .num{font-size:42px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.node.book-root .t{font-size:100px;letter-spacing:-.025em;line-height:1.1}
+.node.book-root .s{font-size:40px;color:var(--muted);margin-top:12px}
+
+.node.book-ch{background:var(--surface);padding:34px 40px;min-height:0}
+.node.book-ch .num{font-size:40px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.node.book-ch .t{font-size:56px;font-weight:600;line-height:1.18}
+.node.book-ch .s{font-size:36px;line-height:1.35;margin-top:12px}
+.node.book-ch.key{border-color:var(--accent);border-width:3.5px;background:var(--accent-soft)}
+.node.book-ch.key .s b{color:var(--accent);font-weight:700}
+
 /* ---------- Kanten ---------- */
 #cam.measuring, #cam.measuring *{transition:none !important}
 
@@ -127,6 +163,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font
 #wires{position:absolute;top:0;left:0;overflow:visible;pointer-events:none}
 #wires path{fill:none;stroke:var(--rule);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;
   transition:stroke-dashoffset 760ms cubic-bezier(.55,0,.25,1), opacity 300ms ease;opacity:0}
+#wires path.accent-wire{stroke:var(--accent);stroke-width:4.5;
+  transition:stroke-dashoffset 880ms cubic-bezier(.45,0,.25,1), opacity 260ms ease}
 #wires path.on{opacity:1}
 
 /* ---------- HUD ---------- */
@@ -407,14 +445,55 @@ const TITLE=mk({id:'YY', cls:'sec', num:'', t:'Theorienstatik',
     '<b>Erlind Sejdiu</b> &nbsp;·&nbsp; Matrikelnummer 106357 &nbsp;·&nbsp; 23.11.2026',
   tw:2900, tx:CW/2});
 
-const AGH=mk({id:'AG', cls:'sec', num:'', t:'Gliederung', s:'Fünf Abschnitte, ein Beispiel — 35 Minuten', tw:2600, tx:CW/2});
-const AG=[
- ['5.3.1','Struktur wissenschaftlicher Theorien — die vier Gliederungen','10 min'],
- ['5.3.2','Theoriennetze — woher die Begriffe ihren Status haben','5 min'],
- ['5.4.1','Systemcharakter — der Preis: Holismus','5 min'],
- ['5.4.2','Drei Tugenden — der Ertrag','5 min'],
- ['5.5','Das Beispiel Piaget — alles an einem Fall','10 min'],
-].map((a,i)=>mk({id:'AG'+(i+1), cls:'kid agenda', num:'', t:a[0], s:a[1]+' &nbsp;·&nbsp; <em>'+a[2]+'</em>', tw:2600, tx:CW/2}));
+const TS=mk({id:'TS', cls:'center-word', num:'', t:'Theorien<span class="split-us">_</span>statik',
+  s:'', tw:2400, tx:CW/2});
+
+const BK=mk({id:'BK', cls:'book-root', num:'Gerhard Schurz', t:'Wissenschaftstheorie',
+  s:'', tw:1160, tx:CW/2});
+const BK_CHS=[
+  {id:'BK1', num:'Kapitel 1', t:'Einleitung', s:'', col:-1, row:-1},
+  {id:'BK2', num:'Kapitel 2', t:'Gemeinsame Grundlagen der Wissenschaften', s:'', col:0, row:-1},
+  {id:'BK3', num:'Kapitel 3', t:'Das analytische Instrumentarium: Sprache, Logik und Wahrscheinlichkeit', s:'', col:1, row:-1},
+  {id:'BK4', num:'Kapitel 4', t:'Gesetzeshypothesen und ihre empirische Überprüfung', s:'', col:-1, row:1},
+  {id:'BK5', num:'Kapitel 5', t:'Theorien und ihre empirische Bewertung', s:'', col:0, row:1, key:true},
+  {id:'BK6', num:'Kapitel 6', t:'Erklärung, Gesetzesartigkeit und Kausalität', s:'', col:1, row:1},
+].map(c=>{
+  const n=mk({id:c.id, cls:'book-ch'+(c.key?' key':''), num:c.num, t:c.t, s:c.s,
+    tw:960, tx:CW/2+c.col*1040, row:c.row});
+  edges.push({id:'e-BK-'+c.id, a:'BK', b:c.id, kind:c.row<0?'curve-up':'curve'});
+  return n;
+});
+
+const AGH=mk({id:'AG', cls:'ag-root', num:'Kapitel 5.3–5.5', t:'Gliederung',
+  s:'', tw:1140, tx:CW/2});
+edges.push({id:'e-BK5-AG', a:'BK5', b:'AG', kind:'curve', cls:'accent-wire'});
+const AG_BRANCHES=[];
+const AG=[];
+[
+  {id:'AGB1', col:-1, num:'5.3', t:'Theorienstatik', s:'',
+   kids:[
+    {id:'AG1', num:'5.3.1', t:'Struktur wissenschaftlicher Theorien', s:''},
+    {id:'AG2', num:'5.3.2', t:'Theoriennetze', s:''},
+   ]},
+  {id:'AGB2', col:0, num:'5.4', t:'Methodische Merkmale', s:'',
+   kids:[
+    {id:'AG3', num:'5.4.1', t:'Systemcharakter', s:''},
+    {id:'AG4', num:'5.4.2', t:'Drei Tugenden', s:''},
+   ]},
+  {id:'AGB3', col:1, num:'5.5', t:'Das Beispiel Piaget', s:'',
+   kids:[
+    {id:'AG5', num:'5.5', t:'Alles an einem Fall', s:''},
+   ]},
+].forEach(b=>{
+  const bn=mk({id:b.id, cls:'ag-branch', num:b.num, t:b.t, s:b.s, tw:960, tx:CW/2+b.col*1040});
+  bn.kids=[]; AG_BRANCHES.push(bn);
+  edges.push({id:'e-AG-'+bn.id, a:'AG', b:bn.id, kind:'curve'});
+  b.kids.forEach(k=>{
+    const kn=mk({id:k.id, cls:'ag-leaf', num:k.num, t:k.t, s:k.s, tw:890, tx:bn.tx+70});
+    bn.kids.push(kn); AG.push(kn);
+    edges.push({id:'e-'+bn.id+'-'+kn.id, a:bn.id, b:kn.id, kind:'bus'});
+  });
+});
 
 REGIONS.forEach(R=>{
   const ids=[];
@@ -505,9 +584,26 @@ function layout(){
   /* Baumanordnung */
   let y=R_TOP;
   TITLE.ty=y+TITLE.hT/2; y=TITLE.ty+TITLE.hT/2+620;
-  AGH.ty=y+AGH.hT/2; y+=AGH.hT+70;
-  AG.forEach(n=>{ n.ty=y+n.hT/2; y+=n.hT+26; });
-  y+=760;
+  TS.ty=y+TS.hT/2; y=TS.ty+TS.hT/2+620;
+  const bkChH=Math.max(...BK_CHS.map(n=>n.hT));
+  BK_CHS.forEach(n=>{ n.hT=bkChH; });
+  const bkTopY=y+bkChH/2;
+  BK.ty=y+bkChH+180+BK.hT/2;
+  const bkBotY=BK.ty+BK.hT/2+180+bkChH/2;
+  BK_CHS.forEach(n=>{ n.ty=n.row<0?bkTopY:bkBotY; });
+  y=bkBotY+bkChH/2+780;
+  AGH.ty=y+AGH.hT/2;
+  const agBrTop=AGH.ty+AGH.hT/2+170;
+  const agBrH=Math.max(...AG_BRANCHES.map(n=>n.hT));
+  AG_BRANCHES.forEach(n=>{ n.hT=agBrH; n.ty=agBrTop+agBrH/2; });
+  const agLeafTop=agBrTop+agBrH+76;
+  let agBottom=agBrTop+agBrH;
+  AG_BRANCHES.forEach(b=>{
+    let cy=agLeafTop;
+    b.kids.forEach(k=>{ k.ty=cy+k.hT/2; cy+=k.hT+44; });
+    agBottom=Math.max(agBottom, cy-44);
+  });
+  y=agBottom+720;
   REGIONS.forEach(R=>{
     R.sec.ty=y+R.sec.hT/2;
     let headTop=y+R.sec.hT+GAP_SEC;
@@ -560,12 +656,16 @@ function layout(){
     if(e.kind==='bus'){
       const bx=a.tx-a.tw/2+46, ay=a.ty+a.hT/2, by=b.ty, bl=b.tx-b.tw/2;
       d=`M ${bx} ${ay} L ${bx} ${by-22} Q ${bx} ${by} ${bx+22} ${by} L ${bl} ${by}`;
+    }else if(e.kind==='curve-up'){
+      const ax=a.tx, ay=a.ty-a.hT/2, bx2=b.tx, by2=b.ty+b.hT/2, m=(by2-ay)/2;
+      d=`M ${ax} ${ay} C ${ax} ${ay+m} ${bx2} ${by2-m} ${bx2} ${by2}`;
     }else{
       const ax=a.tx, ay=a.ty+a.hT/2, bx2=b.tx, by2=b.ty-b.hT/2, m=(by2-ay)/2;
       d=`M ${ax} ${ay} C ${ax} ${ay+m} ${bx2} ${by2-m} ${bx2} ${by2}`;
     }
     if(!e.el){
       e.el=document.createElementNS('http://www.w3.org/2000/svg','path');
+      if(e.cls) e.el.classList.add(e.cls);
       wires.appendChild(e.el); E[e.id]=e.el;
     }
     e.el.setAttribute('d',d);
@@ -589,9 +689,19 @@ addEventListener('load', relayout);
 const STEPS=[];
 STEPS.push({fit:['YY'], vis:['YY'], chap:'Wissenschaftstheorie', cue:'Titel',
   note:'Begrüßung. Einordnung: Kapitel 5 heißt „Theorien und ihre empirische Bewertung“. 5.1 und 5.2 hatten Messung und das Newton-Beispiel. Wir machen die Systematik und enden dort, wo 5.6 Theoriendynamik anfängt.'});
-STEPS.push({fit:['AG',...AG.map(n=>n.id)], vis:['AG',...AG.map(n=>n.id)],
-  chap:'Wissenschaftstheorie', cue:'Gliederung',
-  note:'30 Sekunden, nicht länger. Den roten Faden ansagen: erst das Begriffsgerüst, dann die Gütekriterien, dann ein echter Fall. Und: Alle fünf Abschnitte werden an derselben kleinen Beispieltheorie durchgespielt, die gleich kommt.'});
+STEPS.push({fit:['TS'], vis:['TS'], chap:'Wissenschaftstheorie', cue:'Einstieg',
+  note:'Einstiegsfrage ans Publikum: Was stellt ihr euch unter einer Theorienstatik vor?'});
+STEPS.push({fit:['TS'], vis:['TS'], split:true, chap:'Wissenschaftstheorie', cue:'Einstieg',
+  note:'Wort trennen: Theorien_statik — wie ist eine Theorie zu einem festen Zeitpunkt aufgebaut?'});
+const bkNodes=['BK',...BK_CHS.map(n=>n.id)];
+const bkEdges=BK_CHS.map(n=>'e-BK-'+n.id);
+STEPS.push({fit:bkNodes, vis:[...bkNodes,...bkEdges], chap:'Wissenschaftstheorie', cue:'Das Buch im Überblick',
+  note:'Einordnung ins Buch: Gerhard Schurz’ „Wissenschaftstheorie“ (5. Auflage) gliedert sich in sechs Kapitel — wie ein Baum rund um den Buchkern.'});
+const agNodes=['AG',...AG_BRANCHES.map(n=>n.id),...AG.map(n=>n.id)];
+const agEdges=edges.filter(e=>agNodes.includes(e.a)&&agNodes.includes(e.b)).map(e=>e.id);
+STEPS.push({fit:agNodes, vis:[...agNodes,...agEdges,'e-BK5-AG'], leadEdge:'e-BK5-AG', leadDelay:460,
+  chap:'Wissenschaftstheorie', cue:'Kapitel 5 · Gliederung',
+  note:'Von Kapitel 5 aus hinein in unseren Ausschnitt (5.3–5.5): erst das Begriffsgerüst, dann Preis & Ertrag, dann der reale Fall Piaget. Alle fünf Abschnitte werden an derselben kleinen Beispieltheorie durchgespielt.'});
 const ov=R=>{
   const par=R.cardNode?R.cardNode.id:R.secId;
   const a=[R.secId,...R.heads.map((h,i)=>R.id+(i+1)),...R.heads.map((h,i)=>'e-'+par+'-'+R.id+(i+1))];
@@ -659,8 +769,11 @@ function fitTo(ids){
   const cx=(x1+x2)/2, cy=(y1+y2)/2;
   cam.style.transform=`translate(${vw/2}px,${vh/2}px) scale(${s}) translate(${-cx}px,${-cy}px)`;
 }
+let panTimer=null;
 function go(i){
   if(i<0||i>=STEPS.length) return;
+  if(panTimer){ clearTimeout(panTimer); panTimer=null; }
+  const prev=cur;
   cur=i; const S=STEPS[i], vis=new Set(S.vis);
   const solo=(S.fit.filter(id=>byId[id]&&byId[id].cls==='head').length===1);
   const mode=solo?'slide':'tree';
@@ -671,11 +784,27 @@ function go(i){
     const R=REGIONS.find(r=>r.headNodes&&r.headNodes.indexOf(hn)>=0);
     if(R&&R.stripNode&&hn.stripY!=null){ R.stripNode.sx=hn.sx; R.stripNode.sy=hn.stripY; }
   }
-  nodes.forEach(n=>{ place(n,mode); n.el.classList.toggle('on',vis.has(n.id)); });
-  edges.forEach(e=>{const on=(mode==='tree')&&vis.has(e.id);
-    e.el.classList.toggle('on',on);
-    e.el.style.strokeDashoffset=on?0:e.len;});
-  fitTo(S.fit);
+  const applyStep=()=>{
+    nodes.forEach(n=>{ place(n,mode); n.el.classList.toggle('on',vis.has(n.id)); });
+    TS.el.classList.toggle('split', !!S.split);
+    edges.forEach(e=>{const on=(mode==='tree')&&vis.has(e.id);
+      e.el.classList.toggle('on',on);
+      e.el.style.strokeDashoffset=on?0:e.len;});
+    fitTo(S.fit);
+  };
+  const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(S.leadEdge && prev===i-1 && !reduced && E[S.leadEdge]){
+    const le=edges.find(e=>e.id===S.leadEdge);
+    if(le){
+      le.el.classList.add('on');
+      le.el.style.strokeDashoffset=0;
+      const targetNode=byId[le.b];
+      if(targetNode) targetNode.el.classList.add('on');
+    }
+    panTimer=setTimeout(()=>{ panTimer=null; applyStep(); }, S.leadDelay||460);
+  }else{
+    applyStep();
+  }
   document.getElementById('chap').textContent=S.chap;
   document.getElementById('cue').textContent=S.cue||'';
   document.getElementById('ntext').innerHTML=S.note||'';

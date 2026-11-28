@@ -1,19 +1,3 @@
-# Redetext — 5.3.1 und 5.3.2 · 15 Minuten
-
-**So liest du diesen Text:** Er ist zum Vorlesen geschrieben. Kurze Sätze, eine Aussage pro Absatz.
-**Fett** = betonen. *(Pause)* = zwei Sekunden Luft holen. *Kursiv in Klammern* = Regieanweisung, nicht sprechen.
-`[→ 7]` heißt: einmal weiterklicken, bis unten rechts Schritt 7 steht.
-
-**Sinn-Blöcke:** Die eingerahmten Kästen mit „▸ Sinn dieses Abschnitts" sind **nicht zum Vorlesen**. Sie sagen dir in zwei Zeilen, wozu der Abschnitt da ist und was ohne ihn fehlen würde — nützlich beim Proben und bei Rückfragen.
-
-**Zitate:** Die eingerückten Blöcke mit „>" sind **wörtliche Zitate aus Schurz** samt Seitenzahl. Sie sind zum Vorlesen gedacht — langsamer als der übrige Text, und danach kommt immer die Übersetzung in Alltagssprache. Wer sie weglassen will, kann jeden Block streichen, ohne dass der Faden reißt.
-
-**Annahme über das Publikum:** Die meisten haben Kapitel 5 nicht gelesen. Jeder Fachbegriff wird beim ersten Mal erklärt, und die Kernaussage kommt dreimal vor. Das ist Absicht, nicht Redundanz.
-
-**Aufbau der Folien:** Oben steht die Beispieltheorie und bleibt stehen. In der Mitte erscheinen die Punkte einzeln. Unten kommt das Lösungsband — es erscheint zusammen mit der letzten Zeile.
-
----
-
 # 5.3.1 Die Struktur wissenschaftlicher Theorien — 10 Minuten
 
 > **▸ Sinn dieses Abschnitts** &nbsp;·&nbsp; *nur für dich, nicht vorlesen*

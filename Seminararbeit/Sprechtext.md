@@ -15,12 +15,18 @@ Hallo zusammen und herzlich willkommen zu meinem Vortrag über **SYCL** – und 
 
 **[Folie 2: Storyboard – Vendor Lock-in]**
 
+**[Start / Schritt 1]** **[Breite: 1/1 von Links nach Rechts]** **[Höhe: 1/1 von Unten nach Oben]**
 Stellt euch vor: Ihr seid ein talentierter Softwareentwickler und wollt eure rechenintensive Simulation massiv beschleunigen.
-- **[Klick 1]** Weil ihr bestimmten Menschen in Lederjacken vertraut habt …
-- **[Klick 2]** … habt ihr euch entschieden, gleich mehrere NVIDIA-Grafikkarten zu kaufen und euren gesamten Code in CUDA zu schreiben.
-- **[Klick 3]** Doch wie es so kam, sind genau diese Karten immer teurer geworden – die Preise explodieren, oder ihr habt schlichtweg das Vertrauen in den Hersteller verloren.
-- **[Klick 4]** Also kauft ihr euch stattdessen eine Grafikkarte von AMD.
-- **[Klick 5]** Ihr baut sie ein, wollt kompilieren – und lauft direkt gegen eine Wand: Euer NVIDIA-Code startet auf AMD nicht! Für AMD bräuchte man statt CUDA nämlich **HIP**, für Intel **Level Zero** und für CPUs wieder etwas anderes.
+- **[Klick 1]** **[Breite: 1/3 von Rechts nach Links]** **[Höhe: 1/1 von Unten nach Oben]** 
+Weil ihr bestimmten Menschen in Lederjacken vertraut habt …
+- **[Klick 2]** **[Breite: 1/1 von Links nach Rechts]** **[Höhe: 1/1 von Unten nach Oben]**
+… habt ihr euch entschieden, gleich mehrere NVIDIA-Grafikkarten zu kaufen und euren gesamten Code in CUDA zu schreiben.
+- **[Klick 3]** **[Breite: 1/1 von Links nach Rechts]** **[Höhe: 1/1 von Unten nach Oben]**
+Doch wie es so kam, sind genau diese Karten immer teurer geworden – die Preise explodieren, oder ihr habt schlichtweg das Vertrauen in den Hersteller verloren.
+- **[Klick 4]** **[Breite: 1/1 von Links nach Rechts]** **[Höhe: 1/1 von Unten nach Oben]**
+Also kauft ihr euch stattdessen eine Grafikkarte von AMD.
+- **[Klick 5]** **[Breite: 1/1 von Links nach Rechts]** **[Höhe: 1/1 von Unten nach Oben]**
+Ihr baut sie ein, wollt kompilieren – und lauft direkt gegen eine Wand: Euer NVIDIA-Code startet auf AMD nicht! Für AMD bräuchte man statt CUDA nämlich **HIP**, für Intel **Level Zero** und für CPUs wieder etwas anderes.
 
 **[Folie 3: Was ist SYCL? Das Bild wird repariert]**
 
