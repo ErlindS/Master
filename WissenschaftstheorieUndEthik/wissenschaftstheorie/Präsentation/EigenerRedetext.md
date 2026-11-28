@@ -14,3 +14,12 @@ Damit kommen wir auch zu meiner Gliederung.
 
 Ich werde euch die Theorienstatik vorstellen, die aus 
 
+'...'
+
+
+Dann kommen wir zur Theorienstatik. 
+
+Könnte mir jemand vielleicht ein Beispiel für eine Theorie geben. 
+
+**kurzer Austausch mit dem Publikum**
+
