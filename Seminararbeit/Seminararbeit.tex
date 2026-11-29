@@ -209,16 +209,18 @@ schnell läuft. Diese Arbeit untersucht deshalb die folgende Forschungsfrage.
 
 \begin{quote}
 Wie adressiert das Programmiermodell von SYCL die drei genannten
-Probleme, und erreicht ein schrittweise nach SYCL portiertes Programm neben
+Probleme, erreicht ein schrittweise nach SYCL portiertes Programm neben
 funktionaler Portabilität auch Performance-Portabilität zwischen CPU und
-GPU?
+GPU, und wie verhält sich seine Leistung im Vergleich zu nativem CUDA?
 \end{quote}
 
-\noindent Daraus ergeben sich zwei Teilfragen. (F1) Welche Konzepte des
+\noindent Daraus ergeben sich drei Teilfragen. (F1) Welche Konzepte des
 Programmiermodells werden bei einer Portierung benötigt, und welches der
 drei Probleme lösen sie? (F2) Welche Stufen einer Portierung lassen sich
 unverändert auf verschiedenen Geräten ausführen, und welche Parameter
-bleiben gerätespezifisch?
+bleiben gerätespezifisch? (F3) Inwieweit erreicht portables SYCL auf
+NVIDIA-GPUs die Leistung von nativem CUDA, und wodurch entstehen
+Leistungsunterschiede?
 
 % ---------------------------------------------------------------------------
 \section{Stand der Technik}\label{sec:stand}
@@ -353,7 +355,7 @@ sowie den Rechenzentrums-GPUs L40S und H100 des DACHS-Clusters der Hochschule
 Esslingen. Jedes Programm wird je Rechner einmal übersetzt, ohne es auf eine GPU
 festzulegen, und läuft dort unverändert auf allen Geräten. Als Vergleich sind die
 wichtigsten Varianten aller Fallbeispiele zusätzlich in CUDA umgesetzt, mit
-demselben Verfahren und derselben Zeitmessung. Als Obergrenze dienen die
+demselben Verfahren und derselben Zeitmessung~(F3). Als Obergrenze dienen die
 NVIDIA-Bibliotheken cuBLAS \cite{nvidia_cublas} und CUB \cite{nvidia_cub}.
 Details zu Hardware, Compilern und Problemgrößen stehen in
 Anhang~\ref{sec:messbedingungen}.
@@ -816,19 +818,28 @@ messbar, bei speichergebundenen Programmen 23 bis 74\,\% Bandbreite.
 
 \paragraph{F2 -- Performance-Portabilität.}
 Funktionale Portabilität ist über alle Stufen gegeben, gleich gute Leistung
-stellt sich jedoch nicht von selbst ein. Zum einen bleiben Kachel- und
-Gruppengröße an die Hardware gebunden. Die auf der CPU beste Kachelgröße
-überschreitet die Grenze aller GPUs, dort startet das Programm gar nicht, und
-beim Stencil entscheidet allein die Gruppengröße zwischen 81 und 101\,\% der
+stellt sich jedoch nicht von selbst ein. Kachel- und Gruppengröße bleiben an
+die Hardware gebunden: Die auf der CPU beste Kachelgröße überschreitet die
+Grenze aller GPUs, dort startet das Programm gar nicht, und beim Stencil
+entscheidet allein die Gruppengröße zwischen 81 und 101\,\% der
 CUDA-Leistung. Geräteabfragen in Stufe~5 verhindern solche Abbrüche und finden
 überall brauchbare Werte, die Auswahl der Stellschrauben nehmen sie dem
-Entwickler aber nicht ab. Zum anderen hängt der Abstand zu CUDA davon ab, wie gut
-die Implementierung für das Zielgerät übersetzt \cite{deakin2020sycl}. Einfache
-Programme erreichen 81 bis 108\,\%, während nachgebildete statt direkt
-umgesetzte Sprachmittel -- vor allem atomare Gleitkommaoperationen -- bis auf
-5\,\% einbrechen. Welche Stufe sich lohnt, hängt zudem vom Problem ab, bei
-rechengebundener Last die Kachelung, bei speichergebundener das Speichermodell
-und die Vermeidung atomarer Engpässe.
+Entwickler aber nicht ab. Welche Stufe sich lohnt, hängt zudem vom Problem ab:
+bei rechengebundener Last die Kachelung, bei speichergebundener das
+Speichermodell und die Vermeidung atomarer Engpässe.
+
+\paragraph{F3 -- Leistungsabstand zu nativem CUDA.}
+Der Abstand zu nativem CUDA entsteht nicht durch das SYCL-Sprachmodell an sich,
+sondern durch die Codeerzeugung der verwendeten Implementierung für das
+Zielgerät \cite{deakin2020sycl}. Im globalen Speicher erreichen die portablen
+SYCL-Programme 81 bis 108\,\% der CUDA-Leistung -- die Abstraktion ist hier
+kostenlos. Messbare Einbrüche treten gezielt dort auf, wo DPC++ Sprachmittel im
+PTX-Backend nachbildet oder ungünstiger übersetzt: beim lokalen Speicher der
+Matrixmultiplikation (69 bis 80\,\%), bei Specialization Constants (5 bis
+43\,\% Verlust auf GPUs) und vor allem bei atomaren Gleitkommaoperationen, die
+durch eine Compare-and-Swap-Schleife bis auf 5\,\% abfallen. Gegenüber den
+hochoptimierten Herstellerbibliotheken cuBLAS und CUB bleiben dagegen sowohl
+SYCL als auch die handgeschriebenen CUDA-Kernel deutlich zurück.
 
 \paragraph{Methodische Grenzen.}
 Untersucht wurden drei einfach gebaute Programme mit einer einzigen
