@@ -149,6 +149,43 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font
 .node.strip.hl-spez .ex-line[data-ep="spez"]{background:var(--c3-bg)}
 .node.strip.hl-peri .ex-line[data-ep="peri"]{background:var(--c4-bg)}
 
+/* 5.3.2 Relationen-SVG & Begriffsarten */
+.node.strip.net svg{max-height:420px;width:100%;height:auto}
+.node.strip.net svg .bx, .node.strip.net svg .ln, .node.strip.net svg .lb{transition:fill 360ms ease, stroke 360ms ease, stroke-width 360ms ease}
+.node.strip.hl-r-spez .rel-spez .bx{fill:var(--c4-bg);stroke:var(--c4);stroke-width:4}
+.node.strip.hl-r-spez .rel-spez .ln{stroke:var(--c4);stroke-width:5}
+.node.strip.hl-r-spez .rel-spez .lb{fill:var(--c4)}
+.node.strip.hl-r-vor .rel-vor .bx{fill:var(--c2-bg);stroke:var(--c2);stroke-width:4}
+.node.strip.hl-r-vor .rel-vor .ln{stroke:var(--c2);stroke-width:5}
+.node.strip.hl-r-vor .rel-vor .lb{fill:var(--c2)}
+.node.strip.hl-r-red .rel-red .bx{fill:var(--c3-bg);stroke:var(--c3);stroke-width:4}
+.node.strip.hl-r-red .rel-red .ln{stroke:var(--c3);stroke-width:5}
+.node.strip.hl-r-red .rel-red .lb{fill:var(--c3)}
+
+.node.strip.hl-b-emp .hl-w[data-b="emp"]{background:var(--c2-bg);color:var(--c2)}
+.node.strip.hl-b-vor .hl-w[data-b="vor"]{background:var(--c4-bg);color:var(--c4)}
+.node.strip.hl-b-t .hl-w[data-b="t"]{background:var(--c3-bg);color:var(--c3)}
+.node.strip.hl-b-ext .hl-w[data-b="ext"]{background:var(--c1-bg);color:var(--c1)}
+
+/* 5.4.1 Holismus & Logischer Kern */
+.node.strip.hl-c-bed .ex-line[data-hbed="1"]{background:var(--c3-bg)}
+.node.strip.hl-c-geh .ex-line[data-ax="1"]{background:var(--c4-bg)}
+.node.strip.hl-c-geh .ex-line[data-ax="0"]{background:var(--c2-bg)}
+.node.strip.hl-c-ueb .ex-line[data-ax="1"]{background:var(--c3-bg)}
+.node.strip.hl-c-ueb .ex-line[data-ax="0"]{background:var(--c5-bg)}
+.node.strip.hl-c-prob .ex-line[data-prob="1"]{background:var(--c1-bg)}
+
+/* 5.4.2 Tugenden & Hempels Dilemma */
+.node.strip.hl-d-ab .ex-line[data-k="ab"]{background:var(--c3-bg)}
+.node.strip.hl-d-sum .ex-line[data-k="sum"]{background:var(--c2-bg)}
+.node.strip.hl-d-uni1 .ex-line[data-u="urs"]{background:var(--c3-bg)}
+.node.strip.hl-d-uni2 .ex-line[data-u="phaen"]{background:var(--c4-bg)}
+.node.strip.hl-d-vor1 .ex-line[data-v="kern"]{background:var(--c5-bg)}
+.node.strip.hl-d-vor2 .ex-line[data-v="prog"]{background:var(--c2-bg)}
+.node.strip.hl-d-hd1 .ex-line[data-hd="ohne"]{background:var(--c5-bg)}
+.node.strip.hl-d-hd2 .hl-w[data-hd="faust"]{background:var(--c4-bg);color:var(--c4)}
+.node.strip.hl-d-hd3 .ex-line[data-hd="mit"]{background:var(--c2-bg)}
+
 /* Folienmodus: unterste Ebene sieht aus wie eine gewöhnliche Folie */
 #cam[data-mode="slide"] .node.head{background:transparent;border:2px solid transparent;border-bottom:4px solid var(--rule);
   border-radius:0;box-shadow:none;padding:0 0 26px 0}
@@ -250,7 +287,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font
    SZENE
    ===================================================================== */
 const REGIONS = [
-{ id:'A', kind:'root', title:'Theorie T', sub:'System von Gesetzeshypothesen · wir identifizieren T mit der Menge ihrer Axiome Ax(T)',
+{ id:'A', kind:'root', title:'Theorie T', sub:'System von theoretischen Sätzen, das auch empirische Begriffe enthält, um überprüfbar zu sein',
   chap:'5.3.1 · Struktur wissenschaftlicher Theorien',
   strip:{t:'Unsere Beispieltheorie',
          s:'<div class="ex-line" data-ax="1" data-st="theo" data-ep="kern"><b>K</b>&nbsp;&nbsp; <span class="hl-w" data-w="log">Immer wenn</span> eine <span class="hl-w" data-w="theo">Infektion</span> vorliegt, löst sie eine <span class="hl-w" data-w="theo">Immunreaktion</span> aus, die die <span class="hl-w" data-w="theo">Körpertemperatur</span> erhöht.</div>'+
@@ -300,98 +337,106 @@ const REGIONS = [
   qnote:'Rückfallfragen: Warum darf man die Theorie nicht als ein einziges Axiom schreiben? Ist „Temperatur“ empirisch oder theoretisch? → Überleitung zu 5.3.2.'
 },
 
-{ id:'B', kind:'sec', title:'5.3.2  Theoriennetze', sub:'Intertheoretische Relationen und Arten theoretischer Begriffe · 5 min',
+{ id:'B', kind:'sec', title:'5.3.2  Theoriennetze', sub:'Intertheoretische Relationen und Arten theoretischer Begriffe',
   chap:'5.3.2 · Theoriennetze',
   strip:{t:'Unsere Beispieltheorie',
-         s:'<b>K</b>&nbsp;&nbsp; Immer wenn eine Infektion vorliegt, löst sie eine Immunreaktion aus, die die Körpertemperatur erhöht. &nbsp;<em>Kerngesetz</em><br>'+
-           '<b>S</b>&nbsp;&nbsp; Wenn eine bakterielle Infektion vorliegt, steigt die Körpertemperatur über 38 °C. &nbsp;<em>Spezialgesetz</em><br>'+
-           '<b>I</b>&nbsp;&nbsp; Wenn ein Thermometer drei Minuten unter der Zunge liegt, dann besteht eine erhöhte Körpertemperatur genau dann, wenn die Anzeige über 38 °C steht. &nbsp;<em>Indikatorgesetz</em><br>'+
-           '<b>H</b>&nbsp;&nbsp; Anna hat eine bakterielle Infektion, das Thermometer ist geeicht und sie hat zuvor nichts Heißes getrunken. &nbsp;<em>Hilfshypothesen</em><br>'+
-           '<b>P</b>&nbsp;&nbsp; Das Thermometer zeigt mehr als 38 °C an. &nbsp;<em>Prognose</em>'},
+         s:'<div class="ex-line"><b>K</b>&nbsp;&nbsp; Immer wenn eine <span class="hl-w" data-b="t">Infektion</span> vorliegt, löst sie eine <span class="hl-w" data-b="t">Immunreaktion</span> aus, die die <span class="hl-w" data-b="t">Körpertemperatur</span> erhöht.</div>'+
+           '<div class="ex-line"><b>S</b>&nbsp;&nbsp; Wenn eine <span class="hl-w" data-b="ext">bakterielle</span> <span class="hl-w" data-b="t">Infektion</span> vorliegt, steigt die <span class="hl-w" data-b="t">Körpertemperatur</span> über <span class="hl-w" data-b="vor">38 °C</span>.</div>'+
+           '<div class="ex-line"><b>I</b>&nbsp;&nbsp; Wenn ein <span class="hl-w" data-b="emp">Thermometer</span> <span class="hl-w" data-b="vor">drei Minuten</span> unter der <span class="hl-w" data-b="emp">Zunge</span> liegt, dann besteht eine <span class="hl-w" data-b="t">erhöhte Körpertemperatur</span> genau dann, wenn die <span class="hl-w" data-b="emp">Anzeige</span> über <span class="hl-w" data-b="vor">38 °C</span> steht.</div>'+
+           '<div class="ex-line"><b>H</b>&nbsp;&nbsp; Anna hat eine <span class="hl-w" data-b="ext">bakterielle</span> <span class="hl-w" data-b="t">Infektion</span>, das <span class="hl-w" data-b="emp">Thermometer ist geeicht</span> und sie hat zuvor <span class="hl-w" data-b="emp">nichts Heißes getrunken</span>.</div>'+
+           '<div class="ex-line"><b>P</b>&nbsp;&nbsp; Das <span class="hl-w" data-b="emp">Thermometer zeigt</span> mehr als <span class="hl-w" data-b="vor">38 °C</span> an.</div>'},
   intro:'Bisher stand T isoliert da. Das war eine Idealisierung — reale Theorien hängen in einem Netz. Daraus folgt: „theoretisch“ ist keine Eigenschaft, sondern eine Relation.',
   heads:[
    { n:'', t:'Drei Relationen', s:'wie Theorien im Netz verbunden sind', note:'1,5 min. Nicht in den Relationen versinken — sie sind das Vehikel für die Begriffstypologie.',
+     strip:{cls:'net', t:'Unser Beispiel im Netz',
+            s:'<svg viewBox="0 0 2900 700" xmlns="http://www.w3.org/2000/svg">'+
+              '<g class="rel-spez"><path class="ln" d="M1450 140 V280"/><rect class="bx" x="1030" y="20" width="840" height="120" rx="14"/><text class="ti" x="1450" y="97" text-anchor="middle">Theorie der Immunreaktion</text><text class="lb" x="1478" y="222" text-anchor="start">Spezialisierung</text></g>'+
+              '<g class="rel-vor"><path class="ln" d="M680 350 H1080"/><rect class="bx" x="40" y="295" width="640" height="110" rx="14"/><text x="360" y="345" text-anchor="middle" style="font-size:42px;font-weight:600">Temperatur- und</text><text x="360" y="389" text-anchor="middle" style="font-size:42px;font-weight:600">Zeitmessung</text><text class="lb" x="880" y="322" text-anchor="middle">Vortheorie</text></g>'+
+              '<g class="rel-ext"><path class="ln" d="M1820 350 H2220"/><rect class="bx" x="2220" y="295" width="640" height="110" rx="14"/><text class="ti" x="2540" y="367" text-anchor="middle">Mikrobiologie</text><text class="lb" x="2020" y="322" text-anchor="middle">externe Theorie</text></g>'+
+              '<g class="rel-red"><path class="ln" d="M1450 420 V560"/><rect class="bx" x="1030" y="560" width="840" height="120" rx="14"/><text class="ti" x="1450" y="618" text-anchor="middle">Immunologie</text><text class="su" x="1450" y="662" text-anchor="middle">Pyrogene, Sollwert im Hypothalamus</text><text class="lb" x="1478" y="502" text-anchor="start">Reduktion</text></g>'+
+              '<rect class="me" x="1080" y="280" width="740" height="140" rx="14"/><text class="ti" x="1450" y="343" text-anchor="middle">Fiebertheorie</text><text class="su" x="1450" y="392" text-anchor="middle">unser Theorieelement</text>'+
+              '</svg>'},
      kids:[
-      {t:'Spezialisierung', s:'hierarchische Theorienverbände', note:'Allgemeine Mechanik → Gravitationsmechanik → Planetenbewegung.'},
-      {t:'Vortheoretizität', s:'die nichtbeobachtbaren Begriffe der einen sind eine Teilmenge der anderen', note:'Kinematik (Ort, Zeit) ist Vortheorie der Mechanik (Ort, Zeit, Masse, Kraft).'},
-      {t:'Reduktion', s:'strikt oder approximativ · verbindet <em>heterogene</em> Theorien', note:'Gasgesetz → statistische Mechanik; klassische Mechanik → SRT für v ≪ c. Die ersten beiden Relationen identifizieren gleichlautende Begriffe, die Reduktion muss sie erst umdeuten.'},
-      {k:'ex net', ex:1, t:'Unser Beispiel im Netz', s:'<svg viewBox="0 0 2900 700" xmlns="http://www.w3.org/2000/svg"><path class="ln" d="M1450 140 V280"/><path class="ln" d="M680 350 H1080"/><path class="ln" d="M1820 350 H2220"/><path class="ln" d="M1450 420 V560"/><rect class="bx" x="1030" y="20" width="840" height="120" rx="14"/><text class="ti" x="1450" y="97" text-anchor="middle">Theorie der Immunreaktion</text><rect class="me" x="1080" y="280" width="740" height="140" rx="14"/><text class="ti" x="1450" y="343" text-anchor="middle">Fiebertheorie</text><text class="su" x="1450" y="392" text-anchor="middle">unser Theorieelement</text><rect class="bx" x="40" y="295" width="640" height="110" rx="14"/><text x="360" y="345" text-anchor="middle" style="font-size:42px;font-weight:600">Temperatur- und</text><text x="360" y="389" text-anchor="middle" style="font-size:42px;font-weight:600">Zeitmessung</text><rect class="bx" x="2220" y="295" width="640" height="110" rx="14"/><text class="ti" x="2540" y="367" text-anchor="middle">Mikrobiologie</text><rect class="bx" x="1030" y="560" width="840" height="120" rx="14"/><text class="ti" x="1450" y="618" text-anchor="middle">Immunologie</text><text class="su" x="1450" y="662" text-anchor="middle">Pyrogene, Sollwert im Hypothalamus</text><text class="lb" x="1478" y="222" text-anchor="start">Spezialisierung</text><text class="lb" x="880" y="322" text-anchor="middle">Vortheorie</text><text class="lb" x="2020" y="322" text-anchor="middle">externe Theorie</text><text class="lb" x="1478" y="502" text-anchor="start">Reduktion</text></svg>', note:'Jetzt der Perspektivwechsel: Bisher war die Fiebertheorie das Ganze. Ab hier ist sie ein Theorieelement unter anderen. Die vier Nachbarn einzeln benennen und jeweils die Relation dazusagen — oben Spezialisierung, links Vortheorie, rechts externe Theorie, unten Reduktion.'}
+      {k:'hl-c4', hl:'hl-r-spez', t:'Spezialisierung', s:'hierarchische Theorienverbände — gemeinsame Begriffe werden direkt übernommen', note:'Oben im Netz: Allgemeine Theorie der Immunreaktion → Fiebertheorie (wie Mechanik → Gravitationsmechanik).'},
+      {k:'hl-c2', hl:'hl-r-vor', t:'Vortheoretizität', s:'die nichtempirischen Begriffe der Vortheorie bilden eine Teilmenge von T', note:'Links im Netz: Temperatur- und Zeitmessung liefert Grad Celsius und Minute (wie Kinematik für die Mechanik).'},
+      {k:'hl-c3', hl:'hl-r-red', t:'Reduktion', s:'strikt oder approximativ — führt heterogene Theorien auf tiefere Mechanismen zurück', note:'Unten im Netz: Rückführung auf Immunologie (Pyrogene, Hypothalamus) — wie Gasgesetz → statistische Mechanik.'},
      ]},
-   { n:'', t:'Begriffsarten', s:'fünf disjunkte Kategorien theoretischer Begriffe', note:'2 min. Das ist der Ertrag des Abschnitts.',
+   { n:'', t:'Begriffsarten', s:'fünf disjunkte Kategorien nicht-logischer Begriffe', note:'2 min. Das ist der Ertrag des Abschnitts.',
      kids:[
-      {t:'empirisch', s:'rot, Zeigerstellung', note:'Beobachtungs- und empirische Dispositionsbegriffe.'},
-      {t:'vortheoretisch', s:'Ortsfunktion — erklärt in der Kinematik', note:'Durch eine unproblematische Vortheorie erklärt, oft über eine Messkette.'},
-      {t:'T-theoretisch', s:'Masse, Kraft — T selbst liefert das Zuordnungsgesetz', note:'Hier schließt sich der Kreis zu Achse (3).'},
-      {t:'extern theoretisch', s:'Ladung in der chemischen Atomtheorie', note:'Von einer anderen Theorie im Netz erklärt, die KEINE Vortheorie von T ist. Ohne diese Kategorie müsste man sich immer auf das ganze Netz beziehen — „enorm unpraktisch“.'},
-      {k:'key', t:'spekulativ', s:'nirgends im Netz an ein Zuordnungsgesetz angebunden', note:'Kein Aufzählungsrest, sondern ein Kritikinstrument: solche Begriffe sind ohne empirischen Gehalt.'},
-      {k:'ex', ex:1, t:'Lösung für unser Beispiel', s:'<b>empirisch</b> die Anzeige auf dem Display &nbsp;&nbsp; <b>vortheoretisch</b> Grad Celsius, Minute &nbsp;&nbsp; <b>T-theoretisch</b> Infektion, erhöhte Körpertemperatur — I liefert die Messvorschrift<br><b>extern theoretisch</b> „bakteriell“ aus H — was eine bakterielle Infektion ist, erklärt die Mikrobiologie &nbsp;&nbsp; <b>spekulativ</b> ein „Krankheitsdämon“ — nirgends eine Messvorschrift', note:'Die fünf Kategorien einmal an unserer Theorie durchgehen. Die letzte ist der Testfall: Wer einen Krankheitsdämon annimmt, erklärt nichts, weil der Begriff an keiner Stelle des Netzes messbar wird.'}
+      {k:'hl-c2', hl:'hl-b-emp', t:'empirisch', s:'direkt beobachtbar oder einfache Disposition — Thermometer, Zunge, Anzeige', note:'Beobachtungs- und empirische Dispositionsbegriffe.'},
+      {k:'hl-c4', hl:'hl-b-vor', t:'vortheoretisch', s:'durch eine unproblematische Vortheorie erklärt — Grad Celsius, drei Minuten', note:'Durch eine Vortheorie im Netz erklärt, oft über eine Messkette.'},
+      {k:'hl-c3', hl:'hl-b-t', t:'T-theoretisch', s:'T selbst liefert mindestens ein Zuordnungsgesetz — Infektion, Körpertemperatur', note:'Hier schließt sich der Kreis zu Achse (3) und Indikatorgesetz I.'},
+      {k:'hl-c1', hl:'hl-b-ext', t:'extern theoretisch', s:'von einer anderen Theorie im Netz erklärt, die keine Vortheorie ist — „bakteriell“', note:'Erklärt in der Mikrobiologie (wie „elektrische Ladung“ aus der Elektrodynamik in der Chemie).'},
+      {k:'hl-c5', hl:'hl-b-spek', t:'spekulativ', s:'nirgends im Netz an ein Zuordnungsgesetz angebunden — ohne empirischen Gehalt', note:'Mündliche Pointe: Oben färbt sich nichts rot! Unsere Theorie hat keinen spekulativen Begriff — erst ein „Krankheitsdämon“ wäre spekulativ.'},
      ]}
   ],
   qnote:'Rückfallfrage: Ist „Gen“ T-theoretisch oder extern theoretisch? Je nachdem, ob man Genetik oder Biochemie als T nimmt — genau das ist der Punkt.'
 },
 
-{ id:'C', kind:'sec', title:'5.4.1  Systemcharakter', sub:'Holismus der Bedeutung, des Gehalts und der Überprüfung · 5 min',
+{ id:'C', kind:'sec', title:'5.4.1  Systemcharakter', sub:'Holismus der Bedeutung, des Gehalts und der Überprüfung',
   chap:'5.4.1 · Systemcharakter und Holismus',
   strip:{t:'Unsere Beispieltheorie',
-         s:'<b>K</b>&nbsp;&nbsp; Immer wenn eine Infektion vorliegt, löst sie eine Immunreaktion aus, die die Körpertemperatur erhöht. &nbsp;<em>Kerngesetz</em><br>'+
-           '<b>S</b>&nbsp;&nbsp; Wenn eine bakterielle Infektion vorliegt, steigt die Körpertemperatur über 38 °C. &nbsp;<em>Spezialgesetz</em><br>'+
-           '<b>I</b>&nbsp;&nbsp; Wenn ein Thermometer drei Minuten unter der Zunge liegt, dann besteht eine erhöhte Körpertemperatur genau dann, wenn die Anzeige über 38 °C steht. &nbsp;<em>Indikatorgesetz</em><br>'+
-           '<b>H</b>&nbsp;&nbsp; Anna hat eine bakterielle Infektion, das Thermometer ist geeicht und sie hat zuvor nichts Heißes getrunken. &nbsp;<em>Hilfshypothesen</em><br>'+
-           '<b>P</b>&nbsp;&nbsp; Das Thermometer zeigt mehr als 38 °C an. &nbsp;<em>Prognose</em>'},
+         s:'<div class="ex-line" data-ax="1" data-hbed="1"><b>K</b>&nbsp;&nbsp; Immer wenn eine Infektion vorliegt, löst sie eine Immunreaktion aus, die die Körpertemperatur erhöht.</div>'+
+           '<div class="ex-line" data-ax="1"><b>S</b>&nbsp;&nbsp; Wenn eine bakterielle Infektion vorliegt, steigt die Körpertemperatur über 38 °C.</div>'+
+           '<div class="ex-line" data-ax="1" data-hbed="1"><b>I</b>&nbsp;&nbsp; Wenn ein Thermometer drei Minuten unter der Zunge liegt, dann besteht eine erhöhte Körpertemperatur genau dann, wenn die Anzeige über 38 °C steht.</div>'+
+           '<div class="ex-line" data-ax="1" data-prob="1"><b>H</b>&nbsp;&nbsp; Anna hat eine bakterielle Infektion, das Thermometer ist geeicht und sie hat zuvor nichts Heißes getrunken.</div>'+
+           '<div class="ex-line" data-ax="0"><b>P</b>&nbsp;&nbsp; Das Thermometer zeigt mehr als 38 °C an.</div>'},
   intro:'Ein einzelnes Axiom hat im Regelfall noch gar keinen empirischen Gehalt. Erst die Konjunktion mehrerer Hypothesen erzeugt ihn. Daraus folgen drei Arten von Holismus.',
   heads:[
-   { n:'', t:'Drei Holismen', s:'eine Ableitungskette, keine Liste', note:'2 min. Betonen: aus 1 folgt 2, aus 2 folgt 3.',
+   { n:'', t:'Drei Holismen', s:'eine Ableitungskette, keine bloße Liste', hlReplace:true, note:'2 min. Betonen: aus 1 folgt 2, aus 2 folgt 3.',
      kids:[
-      {t:'Holismus der Bedeutung', s:'theoretische Begriffe bekommen Bedeutung durch die Kernaxiome', note:'Folge: analytisch und synthetisch sind in Theoriensystemen nicht mehr trennbar.'},
-      {t:'Holismus des Gehalts', s:'nur das ganze System ist mit Erfahrung konfrontierbar', note:'Weil nur das ganze System empirischen Gehalt erzeugt.'},
-      {t:'Holismus der Überprüfung', s:'bei Konflikt steckt <em>irgendwo</em> ein Fehler — logisch unbestimmt, wo', note:'Das ist der am Ende von 5.2 schon angekündigte Punkt.'},
-      {k:'ex', ex:1, t:'Lösung für unser Beispiel', s:'<b>Bedeutung</b> Was „erhöhte Körpertemperatur“ heißt, legen K und I gemeinsam fest — kein Lexikon<br><b>Gehalt</b> K allein sagt nichts Beobachtbares; erst K, S, I und H zusammen erzeugen P<br><b>Überprüfung</b> Zeigt das Thermometer 36,8, weiß man nur: irgendwo im Paket steckt der Fehler', note:'Die drei Holismen sind eine Kette: aus dem ersten folgt der zweite, aus dem zweiten der dritte. Am Beispiel laut durchsprechen.'}
+      {k:'hl-c3', hl:'hl-c-bed', t:'Holismus der Bedeutung', s:'theoretische Begriffe erhalten ihre Bedeutung erst durch die Gesetze im System', note:'K und I legen gemeinsam fest, was „erhöhte Körpertemperatur“ heißt — kein isoliertes Lexikon.'},
+      {k:'hl-c4', hl:'hl-c-geh', t:'Holismus des Gehalts', s:'erst das gesamte Paket von Annahmen erzeugt prüfbare Konsequenzen', note:'K allein sagt nichts Beobachtbares; erst K, S, I und H zusammen (blau) erzeugen die Prognose P (grün).'},
+      {k:'hl-c5', hl:'hl-c-ueb', t:'Holismus der Überprüfung', s:'bei Konflikt mit Daten steckt irgendwo im Paket ein Fehler — logisch unbestimmt, wo', note:'Zeigt das Thermometer 36,8 °C (P rot), weiß man nur: irgendwo in K, S, I oder H (orange) liegt der Fehler.'},
      ]},
-   { n:'', t:'Der logische Kern', s:'Ms. 5.4-1', note:'2 min. Die Formel langsam vorlesen, sie ist das Herz des Kapitels.',
+   { n:'', t:'Der logische Kern', s:'Modus Tollens im Hypothesensystem (Ms. 5.4-1)', hlReplace:true, note:'2 min. Die logische Struktur langsam erklären — das Herz des Kapitels.',
      kids:[
-      {k:'form', t:'Aus allen Annahmen zusammen folgt die Prognose', s:'So kommt jede Vorhersage zustande', note:'Ausgangslage.'},
-      {k:'form key', t:'Prognose trifft nicht ein → mindestens eine Annahme ist falsch', s:'Mehr sagt die Logik nicht. Sie nennt keinen Schuldigen, nur: <em>irgendeine</em>', note:'Mindestens eine Prämisse ist falsch — aber welche, sagt die Logik nicht. Das ist die ganze Pointe.'},
-      {t:'probabilistisch noch schwächer', s:'eine neue Hilfshypothese H* genügt, um die Folgerung zu blockieren', note:'Man muss dann nicht einmal eine Hypothese verwerfen.'},
-      {k:'ex', ex:1, t:'Lösung für unser Beispiel', s:'<b>K, S, I und H zusammen ergeben P.</b> &nbsp; Die Anzeige lautet 36,8 &nbsp;→&nbsp; <b>mindestens eines von K, S, I, H ist falsch</b><br>Anna ist gar nicht infiziert (H) · das Thermometer ist kaputt (H) · unter der Zunge misst man zu ungenau (I) · die Schwelle liegt nicht bei 38 °C (S) · <b>nicht jede Infektion erzeugt Fieber (K)</b>', note:'Die vier Kandidaten einzeln nennen und zeigen, dass die Logik keinen davon auszeichnet. Die letzte Möglichkeit ist die, die die Medizin tatsächlich gewählt hat.'}
+      {k:'hl-c4', hl:'hl-c-geh', t:'Alle Annahmen zusammen implizieren die Prognose', s:'K, S, I und H zusammen liefern logisch P', note:'Ausgangslage: {H1, …, Hn} ⊨ P — erst das Paket trägt die Vorhersage.'},
+      {k:'hl-c5', hl:'hl-c-ueb', t:'Trifft P nicht ein, ist mindestens eine Annahme falsch', s:'die Logik nennt keinen Schuldigen — nur: irgendeine Prämisse fällt', note:'¬P ⊨ ¬H1 ∨ … ∨ ¬Hn: Anna nicht infiziert (H)? Thermometer defekt (H)? Messung ungenau (I)? Schwelle falsch (S)? Nicht jede Infektion macht Fieber (K)?'},
+      {k:'hl-c1', hl:'hl-c-prob', t:'Probabilistisch noch schwächer', s:'eine neue Hilfshypothese H* genügt, um die Folgerung zu blockieren', note:'Bei nichtmonotonen/probabilistischen Schlüssen muss man nicht einmal eine Annahme verwerfen — eine neue Hilfsannahme in H genügt.'},
      ]}
   ],
   qnote:null
 },
 
-{ id:'D', kind:'sec', title:'5.4.2  Drei epistemische Tugenden', sub:'Empirische Kreativität, Vereinheitlichung, neuartige Voraussagen · 5 min',
+{ id:'D', kind:'sec', title:'5.4.2  Drei epistemische Tugenden', sub:'Empirische Kreativität, Vereinheitlichung und neuartige Voraussagen',
   chap:'5.4.2 · Tugenden und Hempels Dilemma',
-  strip:{t:'Unsere Beispieltheorie',
-         s:'<b>K</b>&nbsp;&nbsp; Immer wenn eine Infektion vorliegt, löst sie eine Immunreaktion aus, die die Körpertemperatur erhöht. &nbsp;<em>Kerngesetz</em><br>'+
-           '<b>S</b>&nbsp;&nbsp; Wenn eine bakterielle Infektion vorliegt, steigt die Körpertemperatur über 38 °C. &nbsp;<em>Spezialgesetz</em><br>'+
-           '<b>I</b>&nbsp;&nbsp; Wenn ein Thermometer drei Minuten unter der Zunge liegt, dann besteht eine erhöhte Körpertemperatur genau dann, wenn die Anzeige über 38 °C steht. &nbsp;<em>Indikatorgesetz</em><br>'+
-           '<b>H</b>&nbsp;&nbsp; Anna hat eine bakterielle Infektion, das Thermometer ist geeicht und sie hat zuvor nichts Heißes getrunken. &nbsp;<em>Hilfshypothesen</em><br>'+
-           '<b>P</b>&nbsp;&nbsp; Das Thermometer zeigt mehr als 38 °C an. &nbsp;<em>Prognose</em>'},
   intro:'Wenn Theorien nur zusammenfassen, was man ohnehin beobachtet — wozu dann theoretische Begriffe? Drei Tugenden geben die Antwort.',
   heads:[
-   { n:'', t:'Kreativität', s:'die Konjunktion erzeugt mehr als die Summe', note:'2 min. Die stärkste Idee des Abschnitts.',
+   { n:'', t:'Empirische Kreativität', s:'die Konjunktion erzeugt mehr als die Summe der Einzelgehalte', note:'2 min. Die stärkste Idee des Abschnitts (Ms. 5.4-2).',
+     strip:{t:'Beispiel für empirische Kreativität',
+            s:'<div class="ex-line" data-k="ab"><b>A</b>&nbsp;&nbsp; Wer Kontakt mit einem Erkrankten hatte, hat eine <b>Infektion</b>.</div>'+
+              '<div class="ex-line" data-k="ab"><b>B</b>&nbsp;&nbsp; Wer eine <b>Infektion</b> hat, zeigt über 38 °C an.</div>'+
+              '<div class="ex-line" data-k="sum"><b>A + B</b>&nbsp;&nbsp; Wer Kontakt mit einem Erkrankten hatte, zeigt über 38 °C an.</div>'},
      kids:[
-      {k:'form', t:'Zwei Sätze zusammen sagen mehr voraus als beide einzeln', s:'Ms. 5.4-2 — der gemeinsame Gehalt ist <em>echt größer</em> als die Summe der einzelnen', note:'Der empirische Gehalt der Konjunktion geht über die Vereinigung der Einzelgehalte hinaus.'},
-      {k:'form key', t:'Satz 1: Wenn A, dann etwas Unbeobachtbares &nbsp;— sagt nichts voraus<br>Satz 2: Wenn dasselbe Unbeobachtbare, dann B &nbsp;— sagt nichts voraus<br>Zusammen: Wenn A, dann B &nbsp;— prüfbar', s:'zwei gehaltlose Sätze erzeugen ein prüfbares Gesetz', note:'Der unbeobachtbare Begriff in der Mitte wirkt als Brücke. Am Whiteboard-Tempo vorrechnen — das überzeugt mehr als jede Behauptung.'},
-      {t:'Folge', s:'auch Spekulationen können später fruchtbar werden', note:'Für sich genommen sagt die Spekulation nichts voraus, zusammen mit einer späteren Theorie sehr wohl. Daher die mögliche Fruchtbarkeit metaphysischer Spekulationen (Kap. 1.2.2).'},
-      {k:'ex', ex:1, t:'Lösung für unser Beispiel', s:'<b>A</b> Wer Kontakt mit einem Erkrankten hatte, hat eine Infektion &nbsp;— sagt für sich nichts voraus<br><b>B</b> Wer eine Infektion hat, zeigt über 38 °C &nbsp;— sagt für sich nichts voraus<br><b>A und B zusammen:</b> Wer Kontakt hatte, zeigt über 38 °C &nbsp;—&nbsp; ein prüfbares Gesetz aus zwei gehaltlosen Sätzen', note:'Das ist die stärkste Folie des Abschnitts. Langsam vorrechnen: Beide Sätze enden bzw. beginnen bei „Infektion“ — unbeobachtbar. Zusammen entsteht ein Gesetz, das nur Beobachtbares verbindet.'}
+      {k:'hl-c3', hl:'hl-d-ab', t:'Zwei theoretische Sätze allein', s:'einzeln nicht prüfbar — beide enden bzw. beginnen beim unbeobachtbaren Begriff', note:'Weder A noch B hat für sich allein empirischen Gehalt — „Infektion“ ist unbeobachtbar.'},
+      {k:'hl-c2', hl:'hl-d-sum', t:'Zusammen ein prüfbares Gesetz', s:'der gemeinsame empirische Gehalt ist echt größer als die Summe der Einzelgehalte', note:'Über die Brücke „Infektion“ entsteht ein direkt prüfbares Gesetz zwischen zwei Beobachtungen.'},
+      {t:'Fruchtbarkeit von Spekulationen', s:'gehaltlose Annahmen können später im Verbund neuen empirischen Gehalt erzeugen', note:'Erklärt die historische Fruchtbarkeit metaphysischer Spekulationen (Kap. 1.2.2).'},
      ]},
-   { n:'', t:'Vereinheitlichung', s:'viele empirische Gesetze auf wenige Prinzipien', note:'1 min.',
+   { n:'', t:'Vereinheitlichung', s:'viele empirische Gesetze auf wenige Prinzipien zurückführen', note:'1 min.',
+     strip:{t:'Beispiel für Vereinheitlichung',
+            s:'<div class="ex-line" data-u="urs"><b>Eine theoretische Ursache</b>&nbsp;&nbsp; Infektion &amp; Immunreaktion</div>'+
+              '<div class="ex-line" data-u="phaen"><b>Vier verschiedene Phänomene</b>&nbsp;&nbsp; Fieber · Schüttelfrost · erhöhte Leukozytenzahl · Abgeschlagenheit</div>'},
      kids:[
-      {t:'qualitativ Verschiedenes einheitlich erklären', s:'Newton: Fall, Pendel, Planeten, Gezeiten', note:'Zurückverweisen auf Kepler als Konsequenz aus Achse (2).'},
-      {t:'präzise nur über Gehaltselemente', s:'irrelevante und redundante Konsequenzen ausscheiden', note:'Sonst drohen Paradoxien (Kap. 6.4.3). Ein Halbsatz genügt.'},
-      {k:'ex', ex:1, t:'Lösung für unser Beispiel', s:'Fieber · Schüttelfrost · erhöhte Leukozytenzahl · Abgeschlagenheit<br>Vier qualitativ verschiedene Phänomene, <b>eine</b> theoretische Ursache — das ist die Vereinheitlichungsleistung.', note:'Kurz halten. Der Punkt: Ohne den theoretischen Begriff „Infektion“ wären das vier unverbundene Regelmäßigkeiten.'}
+      {k:'hl-c3', hl:'hl-d-uni1', t:'Qualitativ Verschiedenes einheitlich erklären', s:'eine gemeinsame theoretische Ursache statt unverbundener Einzelregeln', note:'Wie Newton für Fall, Pendel, Planeten und Gezeiten — hier erklärt „Infektion“ vier ganz verschiedene Symptome.'},
+      {k:'hl-c4', hl:'hl-d-uni2', t:'Präzise nur über Gehaltselemente', s:'irrelevante und redundante Konsequenzen müssen ausgeschieden werden', note:'Sonst drohen logische Paradoxien (Kap. 6.4.3). Ein Halbsatz genügt.'},
      ]},
-   { n:'', t:'Voraussagen', s:'neuartig, über den Ausgangsbereich hinaus', note:'30 Sekunden.',
+   { n:'', t:'Neuartige Voraussagen', s:'bereichsübergreifend, über den Ausgangsbereich hinaus', note:'30 Sekunden.',
+     strip:{t:'Beispiel für neuartige Voraussagen',
+            s:'<div class="ex-line" data-v="kern"><b>Theoretischer Kern</b>&nbsp;&nbsp; Fieber ist eine aktive Abwehrreaktion — nicht bloß ein passives Symptom.</div>'+
+              '<div class="ex-line" data-v="prog"><b>Neuartige Voraussage</b>&nbsp;&nbsp; Künstliche Fiebersenkung müsste den Krankheitsverlauf verlängern.</div>'},
      kids:[
-      {t:'bereichsübergreifend', s:'bedeutsam für Theorienbestätigung (Kap. 5.9–5.10)', note:'Kurz halten, die Vorarbeit steckt in 5.1 und 5.2.'},
-      {k:'ex', ex:1, t:'Lösung für unser Beispiel', s:'Wenn Fieber eine <b>Abwehrreaktion</b> ist und nicht bloß ein Symptom, dann müsste Fiebersenkung den Krankheitsverlauf <b>verlängern</b>.<br>Eine Voraussage über einen Bereich, aus dem die Theorie gar nicht gewonnen wurde.', note:'30 Sekunden. Genau das ist eine neuartige Voraussage: Sie folgt aus dem theoretischen Kern, nicht aus induktiver Verallgemeinerung der Ausgangsdaten.'}
+      {k:'hl-c5', hl:'hl-d-vor1', t:'Folgt aus dem theoretischen Kern', s:'keine bloße induktive Verallgemeinerung der bisherigen Beobachtungen', note:'Genau hier geht die Theorie über bloße Datenbeschreibung hinaus.'},
+      {k:'hl-c2', hl:'hl-d-vor2', t:'Überprüfbar in einem neuen Bereich', s:'zentral für echte Theorienbestätigung (Kap. 5.9–5.10)', note:'Vorhersage über eine Situation, aus der die Theorie ursprünglich gar nicht gewonnen wurde.'},
      ]},
-   { n:'', t:'Hempels Dilemma', s:'das <em>theoretician’s dilemma</em> — und die Antwort', note:'1,5 min. Pointe des ganzen Kapitels 5.4.',
+   { n:'', t:'Hempels Dilemma', s:'das <em>theoretician’s dilemma</em> — und die Antwort', hlReplace:true, note:'1,5 min. Pointe des ganzen Kapitels 5.4.',
+     strip:{t:'Was verloren ginge, wenn man „Infektion“ streicht',
+            s:'<div class="ex-line" data-hd="mit"><b>Mit Theorie</b>&nbsp;&nbsp; Kontakt → <b>Infektion</b> → über 38 °C · Schüttelfrost · Leukozyten · Wirkung von Fiebersenkern</div>'+
+              '<div class="ex-line" data-hd="ohne"><b>Ohne Theorie</b>&nbsp;&nbsp; <span class="hl-w" data-hd="faust">Wer Kontakt hatte, zeigt über 38 °C an.</span> &nbsp;<em>(bloße Faustregel)</em></div>'},
      kids:[
-      {t:'(a) keine empirische Rolle', s:'Dann werden theoretische Begriffe nicht benötigt', note:'Vorgeschichte: Putnams Herausforderung 1962.'},
-      {t:'(b) eine empirische Rolle', s:'Dann werden sie ebenfalls nicht benötigt — die beobachtbaren Folgerungen täten es auch', note:'Hempel 1958 verschärft Putnam.'},
-      {k:'key', t:'Antwort: alle drei Tugenden gingen verloren', s:'Die beobachtbaren Gehalte allein sind nicht kreativ, vereinheitlichen nicht und sagen nichts Neues voraus', note:'Gilt gegen Craigs Methode wie gegen Ramsey-Sätze: die Konjunktion der Ramsey-Sätze ist schwächer als der Ramsey-Satz der Konjunktion.'},
-      {k:'ex', ex:1, t:'Lösung für unser Beispiel', s:'Ersetzt man die Theorie durch ihren empirischen Gehalt — „wer Kontakt hatte, zeigt über 38 °C“ —, bleibt eine Faustregel.<br>Weg sind: die Verbindung zu Schüttelfrost und Leukozyten, die Voraussage über Fiebersenker, und jede Erklärung, <b>warum</b> das so ist.<br><b>„Infektion“ ist das Scharnier zwischen den beiden beobachtbaren Enden.</b>', note:'Pointe des ganzen Kapitels 5.4: Der unbeobachtbare Begriff ist nicht überflüssig, er trägt die Verbindung. Streicht man ihn, zerfällt das Gesetz in zwei Hälften, die nichts mehr sagen.'}
+      {k:'hl-c5', hl:'hl-d-hd1', t:'(a) Keine empirische Rolle', s:'dann werden theoretische Begriffe nicht benötigt', note:'Vorgeschichte: Putnams Herausforderung (1962).'},
+      {k:'hl-c4', hl:'hl-d-hd2', t:'(b) Eine empirische Rolle', s:'dann genügen angeblich die beobachtbaren Folgerungen allein', note:'Hempel (1958) verschärft Putnam: scheinbar reicht die empirische Faustregel (Craig / Ramsey-Satz).'},
+      {k:'hl-c2', hl:'hl-d-hd3', t:'Antwort: Alle drei Tugenden gingen verloren', s:'ohne den theoretischen Begriff als Scharnier zerfällt Kreativität, Vereinheitlichung und Voraussagekraft', note:'Gilt gegen Craig wie gegen Ramsey-Sätze: Die Konjunktion der Ramsey-Sätze ist schwächer als der Ramsey-Satz der Konjunktion.'},
      ]}
   ],
   qnote:'Rückfallfrage: Wenn eine Theorie nur das Beobachtbare zusammenfasst — was geht verloren? Antwort: genau diese drei Tugenden.'
@@ -517,6 +562,7 @@ const AG=[];
   });
 });
 
+const ALL_STRIPS=[];
 REGIONS.forEach(R=>{
   const ids=[];
   R.sec=mk({id:R.id, cls:R.kind==='root'?'root':'sec', num:'', t:R.title, s:R.sub,
@@ -529,6 +575,7 @@ REGIONS.forEach(R=>{
   }
   if(R.strip){
     R.stripNode=mk({id:R.id+'T', cls:'kid strip', num:'', t:R.strip.t, s:R.strip.s, tw:SL_W, tx:CW/2});
+    ALL_STRIPS.push(R.stripNode);
   }
   const parent=R.cardNode||R.sec;
   const c=R.heads.length, startX=CW/2-(c-1)*COLW/2;
@@ -537,6 +584,13 @@ REGIONS.forEach(R=>{
     const hid=R.id+(i+1);
     const hn=mk({id:hid, cls:'head', num:H.n, t:H.t, s:H.s, tw:NW, sw:SL_W, tx:startX+i*COLW});
     hn.kids=[]; R.headNodes.push(hn); ids.push(hid);
+    if(H.strip){
+      hn.stripNode=mk({id:hid+'T', cls:'kid strip'+(H.strip.cls?' '+H.strip.cls:''), num:'', t:H.strip.t, s:H.strip.s, tw:SL_W, tx:hn.tx});
+      hn.ownStrip=true;
+      ALL_STRIPS.push(hn.stripNode);
+    }else if(!H.noStrip && R.stripNode){
+      hn.stripNode=R.stripNode;
+    }
     edges.push({id:'e-'+parent.id+'-'+hid, a:parent.id, b:hid, kind:'curve'});
     const hasEx=H.kids.some(k=>k.ex);
     H.kids.forEach((K,j)=>{
@@ -660,17 +714,25 @@ function layout(){
       const top=hn.ty-hn.hT/2;
       hn.sx=cx; hn.sy=top+hn.hS/2;
       let y2=top+hn.hS+80;
-      if(R.stripNode){ hn.stripY=y2+R.stripNode.hS/2; y2+=R.stripNode.hS+76; }
+      if(hn.stripNode){
+        hn.stripY=y2+hn.stripNode.hS/2;
+        y2+=hn.stripNode.hS+76;
+        if(hn.ownStrip){
+          hn.stripNode.tx=cx; hn.stripNode.ty=hn.stripY;
+          hn.stripNode.sx=cx; hn.stripNode.sy=hn.stripY;
+        }
+      }
       hn.kids.forEach(k=>{ if(!k.ex){ k.sx=cx; k.sy=y2+k.hS/2; y2+=k.hS+SL_ROWGAP; } });
       y2=y2-SL_ROWGAP+86;
       hn.kids.forEach(k=>{ if(k.ex){ k.sx=cx; k.sy=y2+k.hS/2; y2+=k.hS; } });
       hn.slideBottom=y2;
     });
-    if(R.stripNode && R.headNodes[0]){
-      R.stripNode.tx=R.headNodes[0].sx;
-      R.stripNode.ty=R.headNodes[0].stripY;
-      R.stripNode.sx=R.headNodes[0].sx;
-      R.stripNode.sy=R.headNodes[0].stripY;
+    if(R.stripNode){
+      const firstShared=R.headNodes.find(hn=>hn.stripNode===R.stripNode);
+      if(firstShared){
+        R.stripNode.tx=firstShared.sx; R.stripNode.ty=firstShared.stripY;
+        R.stripNode.sx=firstShared.sx; R.stripNode.sy=firstShared.stripY;
+      }
     }
   });
 
@@ -762,14 +824,16 @@ REGIONS.forEach((R,ri)=>{
 
   R.heads.forEach((H,i)=>{
     const hid=R.id+(i+1);
+    const hn=R.headNodes[i];
     const kidIds=H.kids.map((k,j)=>hid+'k'+(j+1));
     const fit=[hid,...kidIds];
     const exIds=kidIds.filter((id,j)=>H.kids[j].ex);
     const norm=kidIds.filter((id,j)=>!H.kids[j].ex);
     const hasHl=H.kids.some(k=>k.hl);
-    const baseFit=fit.concat(R.stripNode?[R.stripNode.id]:[]);
+    const stArr=hn.stripNode?[hn.stripNode.id]:[];
+    const baseFit=fit.concat(stArr);
     if(hasHl){
-      STEPS.push({fit:baseFit, vis:[hid].concat(R.stripNode?[R.stripNode.id]:[]),
+      STEPS.push({fit:baseFit, vis:[hid,...stArr],
                   chap:R.chap, cue:(H.n?H.n+' ':'')+H.t,
                   note:H.note||''});
     }
@@ -778,7 +842,7 @@ REGIONS.forEach((R,ri)=>{
       if(K.ex) return;
       shown=shown.concat(kidIds[j]);
       STEPS.push({fit:baseFit,
-                  vis:[hid,...shown].concat(R.stripNode?[R.stripNode.id]:[]),
+                  vis:[hid,...shown,...stArr],
                   chap:R.chap, cue:(H.n?H.n+' ':'')+H.t,
                   note:(!hasHl&&shown.length===1?(H.note?H.note+'  ':''):'')+K.note});
     });
@@ -786,12 +850,12 @@ REGIONS.forEach((R,ri)=>{
       let litIds=[], litHl=[];
       H.kids.forEach((K,j)=>{
         if(!K.hl) return;
-        litIds=litIds.concat(kidIds[j]);
-        litHl=litHl.concat(K.hl);
+        litIds=H.hlReplace?[kidIds[j]]:litIds.concat(kidIds[j]);
+        litHl=H.hlReplace?[K.hl]:litHl.concat(K.hl);
         STEPS.push({fit:baseFit,
-                    vis:[hid,...norm].concat(R.stripNode?[R.stripNode.id]:[]),
+                    vis:[hid,...norm,...stArr],
                     lit:[...litIds],
-                    stripHl:R.stripNode?{id:R.stripNode.id, cls:[...litHl]}:null,
+                    stripHl:hn.stripNode?{id:hn.stripNode.id, cls:[...litHl]}:null,
                     chap:R.chap, cue:(H.n?H.n+' ':'')+H.t+' · Beispiel',
                     note:K.note});
       });
@@ -799,7 +863,7 @@ REGIONS.forEach((R,ri)=>{
     if(exIds.length){
       const exNote=H.kids.filter(k=>k.ex).map(k=>k.note||'').join('  ');
       STEPS.push({fit:baseFit,
-                  vis:[hid,...norm,...exIds].concat(R.stripNode?[R.stripNode.id]:[]),
+                  vis:[hid,...norm,...exIds,...stArr],
                   chap:R.chap, cue:(H.n?H.n+' ':'')+H.t+' · Lösung',
                   note:exNote});
     }
@@ -834,7 +898,10 @@ function fitTo(ids){
   const cx=(x1+x2)/2, cy=(y1+y2)/2;
   cam.style.transform=`translate(${vw/2}px,${vh/2}px) scale(${s}) translate(${-cx}px,${-cy}px)`;
 }
-const HL_CLS=['hl-w-log','hl-w-emp','hl-w-theo','hl-ax','hl-con','hl-s-theo','hl-s-mix','hl-s-emp','hl-kern','hl-spez','hl-peri'];
+const HL_CLS=['hl-w-log','hl-w-emp','hl-w-theo','hl-ax','hl-con','hl-s-theo','hl-s-mix','hl-s-emp','hl-kern','hl-spez','hl-peri',
+  'hl-r-spez','hl-r-vor','hl-r-red','hl-b-emp','hl-b-vor','hl-b-t','hl-b-ext','hl-b-spek',
+  'hl-c-bed','hl-c-geh','hl-c-ueb','hl-c-prob',
+  'hl-d-ab','hl-d-sum','hl-d-uni1','hl-d-uni2','hl-d-vor1','hl-d-vor2','hl-d-hd1','hl-d-hd2','hl-d-hd3'];
 let panTimer=null;
 function go(i){
   if(i<0||i>=STEPS.length) return;
@@ -847,11 +914,10 @@ function go(i){
   cam.dataset.mode = mode;
   if(mode==='slide'){
     const hn=byId[S.fit.find(id=>byId[id]&&byId[id].cls==='head')];
-    const R=REGIONS.find(r=>r.headNodes&&r.headNodes.indexOf(hn)>=0);
-    if(R&&R.stripNode&&hn.stripY!=null){ R.stripNode.sx=hn.sx; R.stripNode.sy=hn.stripY; }
+    if(hn&&hn.stripNode&&hn.stripY!=null){ hn.stripNode.sx=hn.sx; hn.stripNode.sy=hn.stripY; }
   }
   const applyStep=()=>{
-    REGIONS.forEach(R=>{ if(R.stripNode) R.stripNode.el.classList.remove(...HL_CLS); });
+    ALL_STRIPS.forEach(st=>st.el.classList.remove(...HL_CLS));
     if(S.stripHl && byId[S.stripHl.id]) byId[S.stripHl.id].el.classList.add(...S.stripHl.cls);
     const litSet=new Set(S.lit||[]);
     nodes.forEach(n=>{ place(n,mode); n.el.classList.toggle('on',vis.has(n.id)); n.el.classList.toggle('lit',litSet.has(n.id)); });
