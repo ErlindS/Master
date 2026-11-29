@@ -167,8 +167,20 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font
 .node.strip.hl-b-t .hl-w[data-b="t"]{background:var(--c3-bg);color:var(--c3)}
 .node.strip.hl-b-ext .hl-w[data-b="ext"]{background:var(--c1-bg);color:var(--c1)}
 
+.node.strip.hl-p-ok .hl-w[data-p="emp"]{background:var(--c2-bg);color:var(--c2)}
+.node.strip.hl-p-ok .hl-w[data-p="t"]{background:var(--c3-bg);color:var(--c3)}
+.node.strip.hl-p-rest .ex-line[data-p="rest"]{background:var(--c5-bg)}
+.node.strip.hl-p-split .hl-w[data-p="vor"]{background:var(--c4-bg);color:var(--c4)}
+.node.strip.hl-p-split .hl-w[data-p="ext"]{background:var(--c1-bg);color:var(--c1)}
+.node.strip.hl-p-split .hl-w[data-p="spek"]{background:var(--c5-bg);color:var(--c5)}
+
 /* 5.4.1 Holismus & Logischer Kern */
 .node.strip.hl-c-bed .ex-line[data-hbed="1"]{background:var(--c3-bg)}
+.node.strip .x-swap{display:none}
+.node.strip.hl-c-bed .x-orig{display:none}
+.node.strip.hl-c-bed .x-swap{display:inline}
+.node.strip .x-badge{display:inline-block;font-weight:700;color:var(--c3);background:var(--surface);
+  border:2px solid var(--c3);border-radius:8px;padding:0 12px;line-height:1.25;margin:0 2px}
 .node.strip.hl-c-geh .ex-line[data-ax="1"]{background:var(--c4-bg)}
 .node.strip.hl-c-geh .ex-line[data-ax="0"]{background:var(--c2-bg)}
 .node.strip.hl-c-ueb .ex-line[data-ax="1"]{background:var(--c3-bg)}
@@ -200,6 +212,15 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font
 #cam[data-mode="slide"] .node.kid:not(.ex):not(.strip):not(.form) .s{display:inline;font-size:40px;margin-left:36px}
 /* Lösungsband */
 #cam[data-mode="slide"] .node.ex .s{font-size:38px;line-height:1.5}
+
+/* Formale Definition (Schwenk nach unten) */
+.node.defbox{background:var(--surface2);border:2px solid var(--rule);border-left:6px solid var(--accent);
+  border-radius:16px;padding:42px 52px;min-height:0}
+.node.defbox .num{font-size:34px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.node.defbox .t{font-size:52px;font-weight:600;line-height:1.2}
+.node.defbox .s{font-size:38px;line-height:1.62;margin-top:22px;color:var(--ink2)}
+.node.defbox .s code{font-family:var(--mono);font-size:36px;background:var(--surface);border:1px solid var(--line);
+  border-radius:8px;padding:3px 12px;color:var(--ink)}
 
 .node.q{background:transparent;border:none;box-shadow:none;align-items:flex-start}
 .node.q .t{font-size:170px;letter-spacing:-.035em;font-weight:600}
@@ -361,7 +382,27 @@ const REGIONS = [
       {k:'hl-c2', hl:'hl-r-vor', t:'Vortheoretizität', s:'die nichtempirischen Begriffe der Vortheorie bilden eine Teilmenge von T', note:'Links im Netz: Temperatur- und Zeitmessung liefert Grad Celsius und Minute (wie Kinematik für die Mechanik).'},
       {k:'hl-c3', hl:'hl-r-red', t:'Reduktion', s:'strikt oder approximativ — führt heterogene Theorien auf tiefere Mechanismen zurück', note:'Unten im Netz: Rückführung auf Immunologie (Pyrogene, Hypothalamus) — wie Gasgesetz → statistische Mechanik.'},
      ]},
+   { n:'', t:'Warum „sichtbar vs. unsichtbar“ nicht reicht', s:'Alltagsbeispiel: Warum drei unsichtbare Begriffe völlig verschieden sind', hlReplace:true,
+     note:'1,5 min. Bewusst ein kurzes Alltagsbeispiel ohne Fachjargon — erst das Problem spürbar machen, dann auf der nächsten Folie Schurz’ fünf Fachbegriffe einführen.',
+     strip:{t:'Alltagsbeispiel · Warum geht mein Handy so schnell aus?',
+            s:'<div class="ex-line" data-p="ok"><b>Klar zuzuordnen</b>&nbsp;&nbsp; <span class="hl-w" data-p="emp">Display geht aus</span> (direkt sichtbar) &nbsp;·&nbsp; <span class="hl-w" data-p="t">Akku-Verschleiß</span> (erklärt diese Theorie selbst)</div>'+
+              '<div class="ex-line" data-p="rest"><b>Aber wohin damit?</b>&nbsp;&nbsp; <span class="hl-w" data-p="vor">2 Stunden</span> &nbsp;·&nbsp; <span class="hl-w" data-p="ext">elektrische Spannung</span> &nbsp;·&nbsp; <span class="hl-w" data-p="spek">„schlechtes Karma“</span></div>'},
+     kids:[
+      {k:'hl-c2', hl:'hl-p-ok', t:'Die grobe Trennung reicht nur für zwei Fälle', s:'direkt sichtbar („Display geht aus“) oder von unserer Theorie selbst messbar („Akku-Verschleiß“)', note:'Mit der groben Trennung „sichtbar“ vs. „von unserer Theorie selbst erklärt“ kommen wir nur bei diesen beiden weiter.'},
+      {k:'hl-c5', hl:'hl-p-rest', t:'Alles andere fällt in denselben Topf', s:'2 Stunden, elektrische Spannung und „schlechtes Karma“ sind alle unsichtbar — und unsere Akku-Theorie erklärt keines davon', note:'Keines dieser drei Dinge sieht man direkt, und keines wird von einer kleinen Handy-Akku-Theorie erklärt. Ohne feinere Unterscheidung landen alle drei im selben Rest-Topf — obwohl jeder sofort merkt, dass sie völlig verschieden sind.'},
+      {k:'hl-c1', hl:'hl-p-split', t:'Erst das Netz trennt sauber, woher ein Begriff kommt', s:'Basis-Messung (2 Stunden) · geliehen aus der Physik (Spannung) · nirgends messbar („Karma“)', note:'Ohne Theoriennetz müssten wir die komplette Zeitmessung und Elektrotechnik in unsere kleine Akku-Theorie mit hineinkopieren — wie in der Informatik, wenn man jede importierte Library mitkopieren müsste, um „definiert“ von „undefined“ zu trennen. Genau diese fünf Farben sind Schurz’ fünf Begriffsarten auf der nächsten Folie.'},
+     ]},
    { n:'', t:'Begriffsarten', s:'fünf disjunkte Kategorien nicht-logischer Begriffe', note:'2 min. Das ist der Ertrag des Abschnitts.',
+     detour:{
+       num:'Gerhard Schurz · Kap. 5.3.2, S. 289 f.',
+       cue:'Def. 5.3-1 (formal)',
+       t:'(Def. 5.3-1)  Arten theoretischer Begriffe',
+       s:'Ein theoretischer Begriff τ von T i. w. S. (im Theoriennetz N) heißt:<br>'+
+         '<b>(i) vortheoretisch</b> in N g. d. w. τ nicht T-theoretisch ist, aber T*-theoretisch für eine Vortheorie T* von T in N;<br>'+
+         '<b>(ii) T-theoretisch</b> g. d. w. aus T mindestens ein Zuordnungsgesetz für τ folgt, d. h. ein gesetzesartiger synthetischer Satz der Form <code>∀x∀t(B<sub>ixt</sub> → (τ(x) ↔ R<sub>ixt</sub>))</code>, mit B<sub>ixt</sub> und R<sub>ixt</sub> als empirischen oder vortheoretischen Ausdrücken von T in N;<br>'+
+         '<b>(iii) extern theoretisch</b> in N g. d. w. τ nicht T-theoretisch ist, aber T*-theoretisch für eine andere Theorie T* in N, die keine Vortheorie von T ist.',
+       note:'Kamera schweift nach unten: „Hier ist die Definition aus dem Buch — aber die hilft uns gerade nicht wirklich, ich erkläre es euch lieber in einfacheren, nicht-formalen Wörtern.“ Beim nächsten Klick schwenkt es wieder hoch.'
+     },
      kids:[
       {k:'hl-c2', hl:'hl-b-emp', t:'empirisch', s:'direkt beobachtbar oder einfache Disposition — Thermometer, Zunge, Anzeige', note:'Beobachtungs- und empirische Dispositionsbegriffe.'},
       {k:'hl-c4', hl:'hl-b-vor', t:'vortheoretisch', s:'durch eine unproblematische Vortheorie erklärt — Grad Celsius, drei Minuten', note:'Durch eine Vortheorie im Netz erklärt, oft über eine Messkette.'},
@@ -376,16 +417,16 @@ const REGIONS = [
 { id:'C', kind:'sec', title:'5.4.1  Systemcharakter', sub:'Holismus der Bedeutung, des Gehalts und der Überprüfung',
   chap:'5.4.1 · Systemcharakter und Holismus',
   strip:{t:'Unsere Beispieltheorie',
-         s:'<div class="ex-line" data-ax="1" data-hbed="1"><b>K</b>&nbsp;&nbsp; Immer wenn eine Infektion vorliegt, löst sie eine Immunreaktion aus, die die Körpertemperatur erhöht.</div>'+
-           '<div class="ex-line" data-ax="1"><b>S</b>&nbsp;&nbsp; Wenn eine bakterielle Infektion vorliegt, steigt die Körpertemperatur über 38 °C.</div>'+
-           '<div class="ex-line" data-ax="1" data-hbed="1"><b>I</b>&nbsp;&nbsp; Wenn ein Thermometer drei Minuten unter der Zunge liegt, dann besteht eine erhöhte Körpertemperatur genau dann, wenn die Anzeige über 38 °C steht.</div>'+
+         s:'<div class="ex-line" data-ax="1" data-hbed="1"><b>K</b>&nbsp;&nbsp; Immer wenn eine Infektion vorliegt, löst sie eine Immunreaktion aus, die <span class="x-orig">die Körpertemperatur erhöht</span><span class="x-swap"><span class="x-badge">X</span> erzeugt</span>.</div>'+
+           '<div class="ex-line" data-ax="1" data-hbed="1"><b>S</b>&nbsp;&nbsp; Wenn eine bakterielle Infektion vorliegt, <span class="x-orig">steigt die Körpertemperatur über 38 °C</span><span class="x-swap">tritt <span class="x-badge">X</span> auf</span>.</div>'+
+           '<div class="ex-line" data-ax="1" data-hbed="1"><b>I</b>&nbsp;&nbsp; Wenn ein Thermometer drei Minuten unter der Zunge liegt, dann besteht <span class="x-orig">eine erhöhte Körpertemperatur</span><span class="x-swap"><span class="x-badge">X</span></span> genau dann, wenn die Anzeige über 38 °C steht.</div>'+
            '<div class="ex-line" data-ax="1" data-prob="1"><b>H</b>&nbsp;&nbsp; Anna hat eine bakterielle Infektion, das Thermometer ist geeicht und sie hat zuvor nichts Heißes getrunken.</div>'+
            '<div class="ex-line" data-ax="0"><b>P</b>&nbsp;&nbsp; Das Thermometer zeigt mehr als 38 °C an.</div>'},
   intro:'Ein einzelnes Axiom hat im Regelfall noch gar keinen empirischen Gehalt. Erst die Konjunktion mehrerer Hypothesen erzeugt ihn. Daraus folgen drei Arten von Holismus.',
   heads:[
    { n:'', t:'Drei Holismen', s:'eine Ableitungskette, keine bloße Liste', hlReplace:true, note:'2 min. Betonen: aus 1 folgt 2, aus 2 folgt 3.',
      kids:[
-      {k:'hl-c3', hl:'hl-c-bed', t:'Holismus der Bedeutung', s:'theoretische Begriffe erhalten ihre Bedeutung erst durch die Gesetze im System', note:'K und I legen gemeinsam fest, was „erhöhte Körpertemperatur“ heißt — kein isoliertes Lexikon.'},
+      {k:'hl-c3', hl:'hl-c-bed', t:'Holismus der Bedeutung', s:'theoretische Begriffe erhalten ihre Bedeutung erst durch die Gesetze im System', note:'K, S und I legen gemeinsam fest, was „X“ (= erhöhte Körpertemperatur) bedeutet — kein isoliertes Lexikon.'},
       {k:'hl-c4', hl:'hl-c-geh', t:'Holismus des Gehalts', s:'erst das gesamte Paket von Annahmen erzeugt prüfbare Konsequenzen', note:'K allein sagt nichts Beobachtbares; erst K, S, I und H zusammen (blau) erzeugen die Prognose P (grün).'},
       {k:'hl-c5', hl:'hl-c-ueb', t:'Holismus der Überprüfung', s:'bei Konflikt mit Daten steckt irgendwo im Paket ein Fehler — logisch unbestimmt, wo', note:'Zeigt das Thermometer 36,8 °C (P rot), weiß man nur: irgendwo in K, S, I oder H (orange) liegt der Fehler.'},
      ]},
@@ -408,6 +449,20 @@ const REGIONS = [
             s:'<div class="ex-line" data-k="ab"><b>A</b>&nbsp;&nbsp; Wer Kontakt mit einem Erkrankten hatte, hat eine <b>Infektion</b>.</div>'+
               '<div class="ex-line" data-k="ab"><b>B</b>&nbsp;&nbsp; Wer eine <b>Infektion</b> hat, zeigt über 38 °C an.</div>'+
               '<div class="ex-line" data-k="sum"><b>A + B</b>&nbsp;&nbsp; Wer Kontakt mit einem Erkrankten hatte, zeigt über 38 °C an.</div>'},
+     detour:{
+       num:'Gerhard Schurz · Kap. 5.4.2, S. 293 (Ms. 5.4-2)',
+       cue:'Ms. 5.4-2 · Formel & Operatoren',
+       t:'(Ms. 5.4-2)  Empirische Kreativität — formal',
+       s:'<b>Formel:</b>&nbsp; <code>E(H<sub>1</sub> ∧ H<sub>2</sub>) ⊃ C(E(H<sub>1</sub>) ∪ E(H<sub>2</sub>))</code><br>'+
+         '<b>Beispiel:</b>&nbsp; <code>H<sub>1</sub>: ∀x(Fx → φ(x))</code> &nbsp;und&nbsp; <code>H<sub>2</sub>: ∀x(φ(x) → Gx)</code> &nbsp;⇒&nbsp; <code>∀x(Fx → Gx)</code><br><br>'+
+         '<code>E(H)</code>&nbsp; <b>Empirischer Gehalt</b> — alle beobachtbaren Vorhersagen von H <em>(bei H<sub>1</sub> und H<sub>2</sub> einzeln: leer)</em><br>'+
+         '<code>C(…)</code>&nbsp; <b>Logischer Gehalt</b> — alles, was logisch aus einer Satzmenge folgt<br>'+
+         '<code>∧</code>&nbsp; <b>Konjunktion („und“)</b> — beide Hypothesen gemeinsam als Paket<br>'+
+         '<code>∪</code>&nbsp; <b>Vereinigung</b> — die einzelnen empirischen Gehalte nur nebeneinander gesammelt<br>'+
+         '<code>⊃</code>&nbsp; <b>Echte Obermenge</b> — „enthält echt <em>mehr</em> als …“<br>'+
+         '<code>∀x</code>&nbsp; <b>Allquantor („für alle x“)</b> &nbsp;·&nbsp; <code>→</code>&nbsp; <b>Implikation („wenn …, dann …“)</b> &nbsp;·&nbsp; <code>φ(x)</code>&nbsp; <b>theoretischer Begriff</b> (z. B. Infektion)',
+       note:'Kamera schwenkt nach unten zur Formel Ms. 5.4-2 und erklärt kurz die logischen Operatoren (E, C, ∧, ∪, ⊃, ∀x, →, φ). Beim nächsten Klick schwenkt sie wieder hoch zur Folie.'
+     },
      kids:[
       {k:'hl-c3', hl:'hl-d-ab', t:'Zwei theoretische Sätze allein', s:'einzeln nicht prüfbar — beide enden bzw. beginnen beim unbeobachtbaren Begriff', note:'Weder A noch B hat für sich allein empirischen Gehalt — „Infektion“ ist unbeobachtbar.'},
       {k:'hl-c2', hl:'hl-d-sum', t:'Zusammen ein prüfbares Gesetz', s:'der gemeinsame empirische Gehalt ist echt größer als die Summe der Einzelgehalte', note:'Über die Brücke „Infektion“ entsteht ein direkt prüfbares Gesetz zwischen zwei Beobachtungen.'},
@@ -591,6 +646,9 @@ REGIONS.forEach(R=>{
     }else if(!H.noStrip && R.stripNode){
       hn.stripNode=R.stripNode;
     }
+    if(H.detour){
+      hn.detourNode=mk({id:hid+'D', cls:'defbox', num:H.detour.num||'', t:H.detour.t, s:H.detour.s, tw:SL_W, sw:SL_W, tx:hn.tx});
+    }
     edges.push({id:'e-'+parent.id+'-'+hid, a:parent.id, b:hid, kind:'curve'});
     const hasEx=H.kids.some(k=>k.ex);
     H.kids.forEach((K,j)=>{
@@ -726,6 +784,10 @@ function layout(){
       y2=y2-SL_ROWGAP+86;
       hn.kids.forEach(k=>{ if(k.ex){ k.sx=cx; k.sy=y2+k.hS/2; y2+=k.hS; } });
       hn.slideBottom=y2;
+      if(hn.detourNode){
+        hn.detourNode.sx=cx; hn.detourNode.sy=hn.slideBottom+460+hn.detourNode.hS/2;
+        hn.detourNode.tx=cx; hn.detourNode.ty=hn.detourNode.sy;
+      }
     });
     if(R.stripNode){
       const firstShared=R.headNodes.find(hn=>hn.stripNode===R.stripNode);
@@ -837,6 +899,12 @@ REGIONS.forEach((R,ri)=>{
                   chap:R.chap, cue:(H.n?H.n+' ':'')+H.t,
                   note:H.note||''});
     }
+    if(hn.detourNode){
+      STEPS.push({fit:[hn.detourNode.id], vis:[hid,...stArr,hn.detourNode.id],
+                  forceMode:'slide', slideHead:hid,
+                  chap:R.chap, cue:(H.detour.cue||'Definition'),
+                  note:H.detour.note||''});
+    }
     let shown=[];
     H.kids.forEach((K,j)=>{
       if(K.ex) return;
@@ -899,7 +967,7 @@ function fitTo(ids){
   cam.style.transform=`translate(${vw/2}px,${vh/2}px) scale(${s}) translate(${-cx}px,${-cy}px)`;
 }
 const HL_CLS=['hl-w-log','hl-w-emp','hl-w-theo','hl-ax','hl-con','hl-s-theo','hl-s-mix','hl-s-emp','hl-kern','hl-spez','hl-peri',
-  'hl-r-spez','hl-r-vor','hl-r-red','hl-b-emp','hl-b-vor','hl-b-t','hl-b-ext','hl-b-spek',
+  'hl-r-spez','hl-r-vor','hl-r-red','hl-p-ok','hl-p-rest','hl-p-split','hl-b-emp','hl-b-vor','hl-b-t','hl-b-ext','hl-b-spek',
   'hl-c-bed','hl-c-geh','hl-c-ueb','hl-c-prob',
   'hl-d-ab','hl-d-sum','hl-d-uni1','hl-d-uni2','hl-d-vor1','hl-d-vor2','hl-d-hd1','hl-d-hd2','hl-d-hd3'];
 let panTimer=null;
@@ -909,11 +977,11 @@ function go(i){
   const prev=cur;
   cur=i; const S=STEPS[i], vis=new Set(S.vis);
   const solo=(S.fit.filter(id=>byId[id]&&byId[id].cls==='head').length===1);
-  const mode=solo?'slide':'tree';
-  cam.dataset.z = solo?'near':'far';
+  const mode=S.forceMode||(solo?'slide':'tree');
+  cam.dataset.z = (mode==='slide')?'near':'far';
   cam.dataset.mode = mode;
   if(mode==='slide'){
-    const hn=byId[S.fit.find(id=>byId[id]&&byId[id].cls==='head')];
+    const hn=byId[S.slideHead||S.fit.find(id=>byId[id]&&byId[id].cls==='head')];
     if(hn&&hn.stripNode&&hn.stripY!=null){ hn.stripNode.sx=hn.sx; hn.stripNode.sy=hn.stripY; }
   }
   const applyStep=()=>{
