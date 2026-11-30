@@ -1,51 +1,72 @@
-Erstmal die Frage.
+Erstmal eine Frage an euch:
 
-Weiß jemand von euch was "Holismus" bedeutet
+Weiß jemand von euch, was „Holismus“ bedeutet?
 
-**Ins Publikum schauen**
+**Ins Publikum schauen / Mit dem Publikum sprechen**
 
-Unter dem Systemcharakter von Theorien verstehen wir die Tatsache, dass man eine Theorie nicht verstehen kann, wenn man die einzelnen Gesetzeshypothesen der Theorie in Isolation betrachtet, sondern nur, wenn man das Zusammenwirken ihrer Gesetzeshypothesen betrachtet.
+Genau – Holismus heißt im Kern einfach: **Es geht nur im Ganzen**, nicht Satz für Satz.
 
-=> Sätze dürfen nicht mehr einzelnd angeschaut werden. 
+Und genau das meint Schurz mit dem **Systemcharakter von Theorien**: Man kann eine Theorie nicht verstehen, wenn man die einzelnen Gesetzeshypothesen isoliert betrachtet – sondern nur, wenn man ihr **Zusammenwirken** anschaut. Sätze dürfen also nicht mehr einzeln betrachtet werden.
 
-Der Holismus der Bedeutung theoretischer Begriffe besteht darin, dass theoretischer Begriffe durch die Kernaxiome der dafür zuständigen Hintergrundtheorien bestimmt wird.
+Aus diesem Systemcharakter folgen **drei Arten des Holismus**, die direkt aufeinander aufbauen:
 
-Das heißt wenn wir jetzt einen Theoretischen Sätze haben wie K, dann müsste man schauen, auf welcher Theorien sich diese Theorie jetzt bezieht, damit die Bedeutung klar wird.  
+---
 
-Drei Arten des Holismus von Theorien folgen aus ihrem Systemcharakter.
+### 1. Holismus der Bedeutung
 
-Heißt auch, dass zwischen analytischen und synthetischen Sätzen nicht mehr unterschieden werden kann.
+**Klick → Holismus der Bedeutung (K, S und I leuchten auf, „X“ erscheint)**
 
-Was war nochmal, ein analytischer und ein synthetischer Satz 
+Der erste ist der **Holismus der Bedeutung** theoretischer Begriffe. Der besagt: Theoretische Begriffe bekommen ihre Bedeutung erst durch die Gesetze bzw. Kernaxiome der dafür zuständigen Theorie.
+
+Schaut dazu oben auf unsere Beispieltheorie: Ich habe „erhöhte Körpertemperatur“ in **K, S und I** bewusst durch ein unbekanntes **X** ersetzt.
+* Wenn ihr nur **K** lest, wisst ihr bloß: Eine Infektion löst X aus – X könnte also genauso gut Husten sein.
+* Wenn ihr nur **I** lest, wisst ihr bloß: Ein Thermometer zeigt über 38 Grad an.
+* Erst **K, S und I zusammen** legen überhaupt fest, was X bedeutet.
+
+Und genau daraus folgt eine wichtige Konsequenz: In wissenschaftlichen Theoriensystemen lässt sich bei den Axiomen nicht mehr sauber zwischen **analytischen** und **synthetischen** Sätzen unterscheiden.
+
+Kurze Rückfrage an euch: Was war nochmal ein analytischer und was ein synthetischer Satz?
 
 **Mit dem Publikum sprechen**
 
+Genau:
+* **Analytische Sätze** sind allein durch die Bedeutung ihrer Wörter wahr – man muss dafür nichts in der Welt nachschauen, z. B. „Alle Junggesellen sind männlich“ oder „Das Urmeter in Paris ist ein Meter lang“.
+* **Synthetische Sätze** muss man dagegen an der Realität prüfen, z. B. „Alle Eisbären sind weiß“ oder „Die Länge von Peters Hose ist ein Meter“.
 
-"Alle Eisbären sind weiß"
-"Die Länge von Peters Hose ist ein Meter" 
+Bei theoretischen Gesetzen lässt sich das aber nicht mehr sauber trennen – sie legen einerseits erst die Bedeutung der Begriffe fest und behaupten andererseits etwas über die Welt.
 
-Ihre Wahrheit folgt allein aus der Bedeutung der verwendeten Begriffe
+---
 
+### 2. Holismus des empirischen Gehalts
 
-**Klick**
+**Klick → Holismus des empirischen Gehalts (K, S, I, H blau → P grün)**
 
+Der zweite ist der **Holismus des empirischen Gehalts**. Der besagt: Wir können immer nur ein **ganzes System** von theoretischen Hypothesen mit der Erfahrung konfrontieren – also messen und an der Realität überprüfen –, weil erst das ganze System empirischen Gehalt erzeugt.
 
-Der Holismus der Bedeutung spricht davon, dass ein ganzes System von theoretischen Hypothesen mit der Erfahrung konfrontieren können, weil nur
-das ganze System empirischen Gehalt erzeugt.
+Empirischer Gehalt sind dabei die konkreten, überprüfbaren Prognosen, die wir aus der Theorie ableiten können. Ein einzelner Satz wie **K** allein liefert noch gar nichts Messbares – erst **K, S, I und H zusammen** erzeugen die prüfbare Prognose **P**: *Das Thermometer zeigt mehr als 38 °C an.*
 
-=> Hier ist mit Erfahrung konfrontieren "messen gemeint"
-=> empirischer Gehalt sind dann die Prognosen, die man daraus zieht, die überprüft werden können
+---
 
-**Klick**
+### 3. Holismus der Überprüfung
 
-Holismus der Überprüfbarkeit
-=> Der Holismus der Überprüfbarkeit sagt einfach aus, dass wenn eine Prognose hat, die nicht aus dem Hypothesen system gechlossen werden kann, wird ausgesagt, dass die Kernhypothese nicht unbedingt falsch ist. So reicht es aus eine neue Hilfshypothese hinzuzufügen.  
+**Klick → Holismus der Überprüfung (P rot, K–H orange)**
 
-Bei unserem Beispiel wäre das jetzt, dass die Prognose sagt. "Das Thermometer erreicht 36,8 grad celsius" 
+Und daraus folgt unmittelbar der dritte Punkt: der **Holismus der Überprüfung** (auch Überprüfungsholismus).
 
-Das jetzt wieder eine Aufgabe an euch. Wie könnte eine Hilfshypothese jetzt aussehen? 
+Stellt euch vor, unsere Prognose **P** (*über 38 °C*) widerspricht der tatsächlichen Messung – das Thermometer zeigt nämlich nur **36,8 °C** an. Dann wissen wir logisch (über den Modus Tollens) nur eines: **Irgendwo** im Hypothesensystem aus K, S, I und H muss mindestens eine Annahme falsch sein. Welche einzelne Annahme es ist – ob wirklich das Kerngesetz **K** falsch ist oder nur eine Hilfsannahme in **H** –, sagt uns die Logik nicht.
 
-z.B. Anna hat davor ein kaltes getränk getrunken.
+**Klick → Logischer Kern / probabilistischer Fall**
 
+Bei probabilistischen, also wahrscheinlichen statt streng deduktiven Schlüssen kommt noch etwas dazu: Man muss nicht einmal zwingend eine bestehende Hypothese verwerfen – es reicht schon aus, eine neue **Hilfshypothese** hinzuzufügen, die die bisherige Folgerung blockiert.
 
-Schurz spricht auch von einem moderaten Holismus.Das bedeutet, dass die die Bedeutung theoretischer Begriffe von all unseren Hintergrundüberzeugungen abhängt, noch dass die Bedeutung aller Begriffe theorienabhängig ist.
+Jetzt wieder eine kleine Aufgabe an euch: Das Thermometer zeigt bei Anna 36,8 °C statt über 38 °C – wie könnte so eine Hilfshypothese aussehen, mit der wir unser Kerngesetz K retten können?
+
+**Mit dem Publikum sprechen**
+
+Genau – zum Beispiel: *Anna hat kurz vor dem Messen ein kaltes Getränk getrunken*, oder *das Thermometer lag nicht richtig unter der Zunge*.
+
+---
+
+### Abschluss: Moderater Holismus
+
+Zum Schluss betont Schurz noch einen wichtigen Punkt: Alle drei Arten sind Formen eines **moderaten Holismus**. Das bedeutet: Wir behaupten **weder**, dass die Bedeutung theoretischer Begriffe von *all* unseren Hintergrundüberzeugungen abhängt, **noch**, dass die Bedeutung *aller* Begriffe theorieabhängig ist – ganz normale Beobachtungsbegriffe wie „Eisbär“ oder „weiß“ bleiben davon völlig unberührt.
