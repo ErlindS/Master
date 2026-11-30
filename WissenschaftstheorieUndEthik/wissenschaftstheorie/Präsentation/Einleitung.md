@@ -19,6 +19,9 @@ die ›rein geistige‹ Betrachtung von Ideen, Sachverhalten
 oder abstrakten Zusammenhängen, die der sinnlichen
 Wahrnehmung nicht zugänglich sind
 
+
+Eine Theorie ist ein **System von theoretischen Sätzen** – das aber auch **empirische Begriffe** enthalten muss, damit wir es überhaupt an der Realität überprüfen können.
+
 Statik - Lehre vom Gleichgewicht der Kräfte und ihrer Wirkung auf ruhende Körper [Physik] Die meisten menschen verstehen darunter halt was von der Baustatik. Also wie gut etwas zusammenhält. 
 
 Bevor wir direkt einsteigen, schauen wir kurz, wo wir uns im Buch von Gerhard Schurz überhaupt befinden.

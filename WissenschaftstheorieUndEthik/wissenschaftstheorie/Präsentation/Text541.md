@@ -33,7 +33,7 @@ Genau:
 * **Analytische Sätze** sind allein durch die Bedeutung ihrer Wörter wahr – man muss dafür nichts in der Welt nachschauen, z. B. „Alle Junggesellen sind männlich“ oder „Das Urmeter in Paris ist ein Meter lang“.
 * **Synthetische Sätze** muss man dagegen an der Realität prüfen, z. B. „Alle Eisbären sind weiß“ oder „Die Länge von Peters Hose ist ein Meter“.
 
-Bei theoretischen Gesetzen lässt sich das aber nicht mehr sauber trennen – sie legen einerseits erst die Bedeutung der Begriffe fest und behaupten andererseits etwas über die Welt.
+Bei unserer **erhöhten Körpertemperatur** (unserem **X**) geht diese saubere Trennung aber nicht mehr: Sätze wie **K** und **I** erklären uns erstens, **was** „erhöhte Körpertemperatur“ überhaupt bedeutet (analytisch) – und zweitens behaupten sie etwas über den Körper und das Thermometer, das man **messen** kann (synthetisch). Beides steckt im selben Satz.
 
 ---
 
@@ -47,19 +47,19 @@ Empirischer Gehalt sind dabei die konkreten, überprüfbaren Prognosen, die wir 
 
 ---
 
-### 3. Holismus der Überprüfung
+### 3. Holismus der Überprüfung & kein *experimentum crucis*
 
-**Klick → Holismus der Überprüfung (P rot, K–H orange)**
+**Klick → Holismus der Überprüfung (P rot mit 36,6 °C, K–H orange)**
 
 Und daraus folgt unmittelbar der dritte Punkt: der **Holismus der Überprüfung** (auch Überprüfungsholismus).
 
-Stellt euch vor, unsere Prognose **P** (*über 38 °C*) widerspricht der tatsächlichen Messung – das Thermometer zeigt nämlich nur **36,8 °C** an. Dann wissen wir logisch (über den Modus Tollens) nur eines: **Irgendwo** im Hypothesensystem aus K, S, I und H muss mindestens eine Annahme falsch sein. Welche einzelne Annahme es ist – ob wirklich das Kerngesetz **K** falsch ist oder nur eine Hilfsannahme in **H** –, sagt uns die Logik nicht.
+Stellt euch vor, unsere Prognose **P** (*über 38 °C*) widerspricht der tatsächlichen Messung – das Thermometer zeigt nämlich nur **36,6 °C** an. Dann wissen wir logisch (über den Modus Tollens) nur eines: **Irgendwo** im Hypothesensystem aus K, S, I und H muss mindestens eine Annahme falsch sein. Welche einzelne Annahme es ist – ob wirklich das Kerngesetz **K** falsch ist oder nur eine Hilfsannahme in **H** –, sagt uns die Logik nicht.
 
-**Klick → Logischer Kern / probabilistischer Fall**
+Genau das hat **Duhem** auf die berühmte Formel gebracht: Es gibt **kein *experimentum crucis*** – also kein einzelnes entscheidendes Experiment, das uns jemals endgültig zwingen könnte, den Theoriekern **K** aufzugeben.
 
-Bei probabilistischen, also wahrscheinlichen statt streng deduktiven Schlüssen kommt noch etwas dazu: Man muss nicht einmal zwingend eine bestehende Hypothese verwerfen – es reicht schon aus, eine neue **Hilfshypothese** hinzuzufügen, die die bisherige Folgerung blockiert.
+Und bei probabilistischen, also wahrscheinlichen statt streng deduktiven Schlüssen gilt sogar noch mehr: Man muss nicht einmal zwingend eine bestehende Hypothese streichen – es reicht schon aus, eine neue **Hilfshypothese H\*** hinzuzufügen, die die bisherige Folgerung blockiert.
 
-Jetzt wieder eine kleine Aufgabe an euch: Das Thermometer zeigt bei Anna 36,8 °C statt über 38 °C – wie könnte so eine Hilfshypothese aussehen, mit der wir unser Kerngesetz K retten können?
+Jetzt wieder eine kleine Aufgabe an euch: Das Thermometer zeigt bei Anna 36,6 °C statt über 38 °C – wie könnte so eine Hilfshypothese aussehen, mit der wir unser Kerngesetz K retten können?
 
 **Mit dem Publikum sprechen**
 
