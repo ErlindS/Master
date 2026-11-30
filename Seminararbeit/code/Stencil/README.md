@@ -20,11 +20,11 @@ gegen eine Host-Referenz geprüft.
 | `1_2D/` | `stencil1_2d_sync` | gleiche Quelle mit `-DSYNC_JEDE`: `q.wait()` nach jedem Zeitschritt | – |
 | `2_1D/` | `stencil2_1d` | linearisierter 1D-Indexraum | – |
 | `3_Lokal/` | `stencil3_lokal` | Kachel mit Halo im lokalen Speicher | `cuda_stencil_shared` |
-| `4_Gemeinsam/` | `stencil4_gemeinsam` | gemeinsamer Speicher (USM shared) statt Gerätespeicher | – |
+| `4_Gemeinsam/` | `stencil4_gemeinsam` | gemeinsamer Speicher (USM shared) statt Gerätespeicher | `cuda_stencil_managed` |
 | `5_Buffer/` | `stencil5_buffer` | Buffer und Accessoren, Abhängigkeiten automatisch (Buffer je Messung neu) | – |
 | `5_Buffer/` | `stencil5_buffer_wieder` | gleiche Quelle mit `-DBUFFER_WIEDER`: Buffer einmal angelegt | – |
-| `6_Gruppe/` | `stencil6_gruppe` | `nd_range` mit selbst gewählter Gruppengröße, **ohne** lokalen Speicher | – |
-| `7_Geraet/` | `stencil7_geraet` | Kachelgröße zur Laufzeit: Geräteabfragen, Specialization Constant, Fehlerbehandlung; Halo-Laden ohne Division | – |
+| `6_Gruppe/` | `stencil6_gruppe` | `nd_range` mit selbst gewählter Gruppengröße, **ohne** lokalen Speicher | `cuda_stencil_gruppe` (W als Argument) |
+| `7_Geraet/` | `stencil7_geraet` | Kachelgröße zur Laufzeit: Geräteabfragen, Specialization Constant, Fehlerbehandlung; Halo-Laden ohne Division | `cuda_stencil_geraet` (dyn. Shared Memory) |
 | `7_Geraet/` | `stencil7_geraet_flach` | gleiche Quelle mit `-DLADEN_FLACH`: Halo-Laden mit Division wie Variante 3 | – |
 
 ### Zuordnung zu den Stufen der Matrixmultiplikation
@@ -57,6 +57,16 @@ anderswo – sie sind pro Kernelstart konstant.
 Parameter übergeben: `./stencil6_gruppe <n> <wiederholungen> <W>` und
 `./stencil7_geraet <n> <wiederholungen> [B]` (ohne `B` wählt das Programm
 selbst). `messen.sh` fährt `GRUPPEN="8 16 32"` für die Gruppengröße ab.
+Die CUDA-Gegenstücke nehmen dieselben Argumente: `./cuda_stencil_gruppe <n>
+<wiederholungen> <W>` und `./cuda_stencil_geraet <n> <wiederholungen> [B]`.
+
+CUDA hat keine Specialization Constants. Das Gegenstück in
+`cuda_stencil_geraet` ist **dynamischer Shared Memory**: Die Kachelgröße steht
+erst beim Kernelstart fest und ist dem PTX-Compiler keine Konstante — dieselbe
+Lage, die DPC++ auf dem CUDA-Backend durch Emulation herstellt. Der Vergleich
+mit `cuda_stencil_shared_B16` (festes `B`) trennt deshalb die Kosten der
+Laufzeitgröße von den Kosten des DPC++-Backends. Zu Stufe 2b (Buffer) gibt es
+kein CUDA-Gegenstück; Buffer und Accessoren sind ein SYCL-Begriff.
 
 Der gemeinsame Messrahmen (`sycl_rahmen.hpp`, `cuda_rahmen.cuh`,
 `probleme.hpp`, `common.hpp`) liegt in `../gemeinsam`.

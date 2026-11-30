@@ -68,11 +68,14 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font
 .node.kid .s{font-size:36px;margin-top:12px}
 
 .node.form{background:var(--surface2);border-style:solid}
-.node.form .t{font-family:var(--mono);font-size:44px;font-weight:500;letter-spacing:-.015em;line-height:1.45}
-.node.form .s{font-family:var(--font);font-size:34px}
+.node.form .t{font-family:var(--font);font-size:46px;font-weight:600;letter-spacing:-.015em;line-height:1.25}
+.node.form .s{font-family:var(--font);font-size:38px;line-height:1.48;color:var(--ink)}
 .node.card{padding:48px 58px}
 .node.card .t{font-family:var(--font);font-size:66px;font-weight:600;line-height:1.18}
 .node.card .s{font-size:52px;line-height:1.52;margin-top:26px;color:var(--ink)}
+.node.card.hide-laws .law-tag{display:none}
+.node.card .prog-line{transition:opacity 420ms ease}
+.node.card.hide-prog .prog-line{opacity:0}
 
 .node.key{border-color:var(--accent);background:var(--accent-soft)}
 /* Beispielkasten — der rote Faden */
@@ -174,6 +177,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font
 .node.strip.hl-b-emp .hl-w[data-b="emp"]{background:var(--c2-bg);color:var(--c2)}
 .node.strip.hl-b-vor .hl-w[data-b="vor"]{background:var(--c4-bg);color:var(--c4)}
 .node.strip.hl-b-t .hl-w[data-b="t"]{background:var(--c3-bg);color:var(--c3)}
+.node.strip .t-hint{display:none;font-size:34px;color:var(--muted);margin-top:10px;padding:6px 16px}
+.node.strip.hl-b-t .t-hint{display:block}
 .node.strip.hl-b-ext .hl-w[data-b="ext"]{background:var(--c1-bg);color:var(--c1)}
 
 .node.strip.hl-p-ok .hl-w[data-p="emp"]{background:var(--c2-bg);color:var(--c2)}
@@ -328,13 +333,13 @@ const REGIONS = [
            '<div class="ex-line" data-ax="1" data-st="mix" data-ep="spez"><b>I</b>&nbsp;&nbsp; <span class="hl-w" data-w="log">Wenn</span> ein <span class="hl-w" data-w="emp">Thermometer drei Minuten unter der Zunge</span> liegt, <span class="hl-w" data-w="log">dann</span> besteht eine <span class="hl-w" data-w="theo">erhöhte Körpertemperatur</span> <span class="hl-w" data-w="log">genau dann, wenn</span> die <span class="hl-w" data-w="emp">Anzeige</span> <span class="hl-w" data-w="log">über</span> <span class="hl-w" data-w="emp">38 °C</span> steht.</div>'+
            '<div class="ex-line" data-ax="1" data-st="mix" data-ep="peri"><b>H</b>&nbsp;&nbsp; Anna hat eine <span class="hl-w" data-w="theo">bakterielle Infektion</span>, das <span class="hl-w" data-w="emp">Thermometer ist geeicht</span> <span class="hl-w" data-w="log">und</span> sie hat zuvor <span class="hl-w" data-w="emp">nichts Heißes getrunken</span>.</div>'+
            '<div class="ex-line" data-ax="0" data-st="emp" data-ep="none"><b>P</b>&nbsp;&nbsp; Das <span class="hl-w" data-w="emp">Thermometer zeigt</span> <span class="hl-w" data-w="log">mehr als</span> <span class="hl-w" data-w="emp">38 °C</span> an.</div>'},
-  card:{t:'Unser Beispiel: die Fiebertheorie',
-        s:'<b>K</b>&nbsp; <em>Kerngesetz</em> — Immer wenn eine Infektion vorliegt, löst sie eine Immunreaktion aus, die die Körpertemperatur erhöht.<br>'+
-          '<b>S</b>&nbsp; <em>Spezialgesetz</em> — Wenn eine bakterielle Infektion vorliegt, steigt die Körpertemperatur über 38 °C.<br>'+
-          '<b>I</b>&nbsp; <em>Indikatorgesetz</em> — Wenn ein Thermometer drei Minuten unter der Zunge liegt, dann besteht eine erhöhte Körpertemperatur genau dann, wenn die Anzeige über 38 °C steht.<br>'+
-          '<b>H</b>&nbsp; <em>Hilfshypothesen</em> — Anna hat eine bakterielle Infektion, das Thermometer ist geeicht und sie hat zuvor nichts Heißes getrunken.<br>'+
-          '<b>P</b>&nbsp; <em>Prognose</em> — Das Thermometer zeigt mehr als 38 °C an.',
-        note:'Die fünf Sätze vorlesen. Dann ansagen: Wir stellen jetzt vier verschiedene Fragen an genau diese Liste — die Liste ändert sich nie, nur die Frage.'},
+  card:{t:'Unser Beispiel: die Fiebertheorie', revealLaws:true,
+        s:'<span class="law-tag"><b>K</b>&nbsp; <em>Kerngesetz</em> — </span>Immer wenn eine Infektion vorliegt, löst sie eine Immunreaktion aus, die die Körpertemperatur erhöht.<br>'+
+          '<span class="law-tag"><b>S</b>&nbsp; <em>Spezialgesetz</em> — </span>Wenn eine bakterielle Infektion vorliegt, steigt die Körpertemperatur über 38&nbsp;°C.<br>'+
+          '<span class="law-tag"><b>I</b>&nbsp; <em>Indikatorgesetz</em> — </span>Wenn ein Thermometer drei Minuten unter der Zunge liegt, dann besteht eine erhöhte Körpertemperatur genau dann, wenn die Anzeige über 38&nbsp;°C steht.<br>'+
+          '<span class="law-tag"><b>H</b>&nbsp; <em>Hilfshypothesen</em> — </span>Anna hat eine bakterielle Infektion, das Thermometer ist geeicht und sie hat zuvor nichts Heißes getrunken.'+
+          '<span class="prog-line"><br><span class="law-tag"><b>P</b>&nbsp; <em>Prognose</em> — </span>Das Thermometer zeigt mehr als 38&nbsp;°C an.</span>',
+        note:'Erst die vier Ausgangssätze pur vorlesen. Klick 2 blendet die Prognose ein, Klick 3 ergänzt K, S, I, H und P.'},
   intro:'Kapitel 5 fragt: Wie sind Theorien gebaut und wie bewertet man sie empirisch? Schurz gliedert T auf viererlei Weise. Entscheidend: das sind vier Schnitte durch dasselbe Objekt, keine Hierarchie.',
   heads:[
    { n:'(1.)', t:'Sprache', s:'Welche Begriffe sind zugelassen?',
@@ -349,7 +354,7 @@ const REGIONS = [
      kids:[
       {k:'hl-c4', hl:'hl-ax', t:'Axiome — Ax(T)', s:'Werden vorausgesetzt, nicht abgeleitet — Kernaxiome ebenso wie Hilfshypothesen', note:'Schurz identifiziert die Theorie mit Ax(T). Betonen: Auch die banale Annahme „das Thermometer ist geeicht“ ist hier ein Axiom — nicht heilig, sondern nicht abgeleitet.'},
       {k:'hl-c2', hl:'hl-con', t:'Konsequenzen — C(T)', s:'Folgen logisch oder probabilistisch aus den Axiomen — der <em>relevante</em> Gehalt zählt', note:'Der relevante Gehalt filtert leere Mitläufer heraus (Def. 3.12-3). Im Beispiel folgt P aus K, S, I und H.'},
-      {t:'„natürliche“ Axiome', s:'Konjunktiv unzerlegbar — sonst ist nicht sagbar, <em>welcher</em> Teil falsifiziert wurde', note:'Man darf die Theorie NICHT als einen Riesensatz schreiben. Mündlich ergänzen: „Axiom“ ist eine Rolle im System (z. B. Lagrange vs. Hamilton), keine Eigenschaft des Satzes.'},
+      {t:'„natürliche“ Axiome', s:'Konjunktiv unzerlegbar — sonst ist nicht sagbar, <em>welcher</em> Teil falsifiziert wurde', note:'Unterschied: Ein normales Axiom könnte auch ein zusammengeklebter Riesensatz (K ∧ S ∧ I ∧ H) sein — logisch äquivalent, aber bei einem Fehler (36,6 °C) wäre das ganze Paket auf einmal falsch. Natürliche Axiome zerlegen die Theorie in kleinste, eigenständige Bausteine (K, S, I und die Einzelannahmen in H getrennt). Manchmal gibt es mehrere natürliche Axiomatisierungen (z. B. Lagrange vs. Hamilton).'},
      ]},
    { n:'(3.)', t:'Satzarten', s:'Begriffliche Natur der Sätze — welche Begriffe stehen im Satz?',
      note:'Achse 3 ist das Scharnier: Achse 1 angewandt auf einzelne Sätze. 2 min.',
@@ -373,11 +378,12 @@ const REGIONS = [
 { id:'B', kind:'sec', title:'5.3.2  Theoriennetze', sub:'Intertheoretische Relationen und Arten theoretischer Begriffe',
   chap:'5.3.2 · Theoriennetze',
   strip:{t:'Unsere Beispieltheorie',
-         s:'<div class="ex-line"><b>K</b>&nbsp;&nbsp; Immer wenn eine <span class="hl-w" data-b="t">Infektion</span> vorliegt, löst sie eine <span class="hl-w" data-b="t">Immunreaktion</span> aus, die die <span class="hl-w" data-b="t">Körpertemperatur</span> erhöht.</div>'+
-           '<div class="ex-line"><b>S</b>&nbsp;&nbsp; Wenn eine <span class="hl-w" data-b="ext">bakterielle</span> <span class="hl-w" data-b="t">Infektion</span> vorliegt, steigt die <span class="hl-w" data-b="t">Körpertemperatur</span> über <span class="hl-w" data-b="vor">38 °C</span>.</div>'+
+         s:'<div class="ex-line"><b>K</b>&nbsp;&nbsp; Immer wenn eine Infektion vorliegt, löst sie eine Immunreaktion aus, die die <span class="hl-w" data-b="t">Körpertemperatur</span> erhöht.</div>'+
+           '<div class="ex-line"><b>S</b>&nbsp;&nbsp; Wenn eine <span class="hl-w" data-b="ext">bakterielle</span> Infektion vorliegt, steigt die <span class="hl-w" data-b="t">Körpertemperatur</span> über <span class="hl-w" data-b="vor">38 °C</span>.</div>'+
            '<div class="ex-line"><b>I</b>&nbsp;&nbsp; Wenn ein <span class="hl-w" data-b="emp">Thermometer</span> <span class="hl-w" data-b="vor">drei Minuten</span> unter der <span class="hl-w" data-b="emp">Zunge</span> liegt, dann besteht eine <span class="hl-w" data-b="t">erhöhte Körpertemperatur</span> genau dann, wenn die <span class="hl-w" data-b="emp">Anzeige</span> über <span class="hl-w" data-b="vor">38 °C</span> steht.</div>'+
-           '<div class="ex-line"><b>H</b>&nbsp;&nbsp; Anna hat eine <span class="hl-w" data-b="ext">bakterielle</span> <span class="hl-w" data-b="t">Infektion</span>, das <span class="hl-w" data-b="emp">Thermometer ist geeicht</span> und sie hat zuvor <span class="hl-w" data-b="emp">nichts Heißes getrunken</span>.</div>'+
-           '<div class="ex-line"><b>P</b>&nbsp;&nbsp; Das <span class="hl-w" data-b="emp">Thermometer zeigt</span> mehr als <span class="hl-w" data-b="vor">38 °C</span> an.</div>'},
+           '<div class="ex-line"><b>H</b>&nbsp;&nbsp; Anna hat eine <span class="hl-w" data-b="ext">bakterielle</span> Infektion, das <span class="hl-w" data-b="emp">Thermometer ist geeicht</span> und sie hat zuvor <span class="hl-w" data-b="emp">nichts Heißes getrunken</span>.</div>'+
+           '<div class="ex-line"><b>P</b>&nbsp;&nbsp; Das <span class="hl-w" data-b="emp">Thermometer zeigt</span> mehr als <span class="hl-w" data-b="vor">38 °C</span> an.</div>'+
+           '<div class="t-hint">Hinweis: Explizit über <b>I</b> messbar ist hier nur „(erhöhte) Körpertemperatur“ — für „Infektion“ und „Immunreaktion“ liefert die vollständige Theorie eigene Tests (z. B. Blutbild / Abstrich).</div>'},
   intro:'Bisher stand T isoliert da. Das war eine Idealisierung — reale Theorien hängen in einem Netz. Daraus folgt: „theoretisch“ ist keine Eigenschaft, sondern eine Relation.',
   heads:[
    { n:'', t:'Drei Relationen', s:'wie Theorien im Netz verbunden sind', stripAfterKids:true, note:'1,5 min. Erst die drei Begriffe einführen, dann erscheint das Netzbild darunter — ohne Achsenbeschriftung.',
@@ -413,7 +419,20 @@ const REGIONS = [
          '<b>(i) vortheoretisch</b> in N g. d. w. τ nicht T-theoretisch ist, aber T*-theoretisch für eine Vortheorie T* von T in N;<br>'+
          '<b>(ii) T-theoretisch</b> g. d. w. aus T mindestens ein Zuordnungsgesetz für τ folgt, d. h. ein gesetzesartiger synthetischer Satz der Form <code>∀x∀t(B<sub>ixt</sub> → (τ(x) ↔ R<sub>ixt</sub>))</code>, mit B<sub>ixt</sub> und R<sub>ixt</sub> als empirischen oder vortheoretischen Ausdrücken von T in N;<br>'+
          '<b>(iii) extern theoretisch</b> in N g. d. w. τ nicht T-theoretisch ist, aber T*-theoretisch für eine andere Theorie T* in N, die keine Vortheorie von T ist.',
-       note:'Kamera schweift nach unten: „Hier ist die Definition aus dem Buch — aber die hilft uns gerade nicht wirklich, ich erkläre es euch lieber in einfacheren, nicht-formalen Wörtern.“ Beim nächsten Klick schwenkt es wieder hoch.'
+       note:'Kamera schweift nach unten: „Hier ist die Definition aus dem Buch — aber die hilft uns gerade nicht wirklich, schauen wir uns die Formel gleich an unserem Beispiel an.“'
+     },
+     detour2:{
+       num:'Zuordnungsgesetz · Bilateraler Reduktionssatz',
+       cue:'Formel entschlüsselt',
+       t:'Die Formel auf unser Beispiel angewandt',
+       s:'<code>∀x∀t(B<sub>ixt</sub> → (τ(x) ↔ R<sub>ixt</sub>))</code><br>'+
+         '<em>Operatoren: <b>∀</b> Allquantor („für alle“) · <b>→</b> Implikation („wenn …, dann …“) · <b>↔</b> Äquivalenz („genau dann, wenn …“)</em><br><br>'+
+         '<b>Passt auf „erhöhte Körpertemperatur“ (Satz I):</b><br>'+
+         '<b>B<sub>ixt</sub></b> Thermometer 3 Min. unter der Zunge &nbsp;<b>→</b>&nbsp; (<b>τ(x)</b> erhöhte Körpertemperatur &nbsp;<b>↔</b>&nbsp; <b>R<sub>ixt</sub></b> Anzeige über 38 °C).<br>'+
+         '<em>Testbedingung B und Reaktion R sind beobachtbar bzw. vortheoretisch, und die Äquivalenz ↔ gilt in beide Richtungen.</em><br><br>'+
+         '<b>Warum NICHT für „Infektion“ und „Immunreaktion“?</b><br>'+
+         'In <b>K</b> und <b>S</b> steht nur eine einseitige <b>Implikation (→)</b>, keine <b>Äquivalenz (↔)</b> (Fieber kann auch andere Ursachen haben). Außerdem fehlt in unserer Kurzfassung ein eigenes Testgesetz B/R für beide Begriffe (z. B. Blutbild oder Abstrich).',
+       note:'Kamera schwenkt nach rechts: Erst die Operatoren (∀, →, ↔) nennen, dann zeigen, wie Satz I 1:1 in die Formel passt, und begründen, warum Infektion und Immunreaktion hier nicht hineinpassen (nur → statt ↔ und kein eigenes Testgesetz).'
      },
      kids:[
       {k:'hl-c2', hl:'hl-b-emp', t:'empirisch', s:'direkt beobachtbar oder einfache empirische Disposition', note:'Beobachtungs- und empirische Dispositionsbegriffe.'},
@@ -497,12 +516,7 @@ const REGIONS = [
      kids:[
       {t:'(a) Keine empirische Rolle', s:'dann werden theoretische Begriffe nicht benötigt', note:'Vorgeschichte: Putnams Herausforderung (1962).'},
       {t:'(b) Eine empirische Rolle', s:'dann genügen angeblich die beobachtbaren Folgerungen allein', note:'Hempel (1958) verschärft Putnam: scheinbar reicht die empirische Faustregel (Craig / Ramsey-Satz).'},
-      {t:'Antwort: Fall (b) stimmt nicht — alle drei Tugenden gingen verloren', s:'ohne den theoretischen Begriff als Scharnier zerfallen Kreativität, Vereinheitlichung und Voraussagekraft', note:'Gilt gegen Craig wie gegen Ramsey-Sätze: Die Konjunktion der Ramsey-Sätze ist schwächer als der Ramsey-Satz der Konjunktion.'},
-      {k:'ex', ex:1, t:'Warum Fall (b) am Beispiel „Infektion“ zerfällt',
-       s:'<b>1. Kreativität weg:</b> T<sub>1</sub> (Kontakt → Infektion) und T<sub>2</sub> (Infektion → &gt; 38 °C &amp; Leukozyten) sind ohne „Infektion“ einzeln leer — es fehlt das Scharnier, an dem auch T<sub>3</sub> (Antibiotikum bekämpft Infektion) andocken kann.<br>'+
-         '<b>2. Vereinheitlichung weg:</b> Statt <em>einer</em> gemeinsamen Ursache bleiben nur unverbundene Einzelregeln (Kontakt → Fieber, Kontakt → Schüttelfrost, …).<br>'+
-         '<b>3. Neuartige Voraussagen weg:</b> Aus der platten Regel „Kontakt → &gt; 38 °C“ folgt niemals die neue Vorhersage „Fiebersenker verzögern die Heilung“.',
-       note:'Auf einen Blick, warum das Dilemma bei (b) zusammenbricht: Streicht man das Scharnier „Infektion“, verliert man alle drei Tugenden auf einmal.'},
+      {t:'Antwort: Fall (b) stimmt nicht — alle drei Tugenden gingen verloren', s:'ohne den theoretischen Begriff als Scharnier zerfallen Kreativität, Vereinheitlichung und Voraussagekraft', note:'1. Kreativität weg: T1 (Kontakt → Infektion) und T2 (Infektion → > 38 °C & Leukozyten) sind ohne „Infektion“ einzeln leer — es fehlt das Scharnier, an dem auch T3 (Antibiotikum bekämpft Infektion) andocken kann. 2. Vereinheitlichung weg: Statt einer gemeinsamen Ursache bleiben nur unverbundene Einzelregeln. 3. Neuartige Voraussagen weg: Aus „Kontakt → > 38 °C“ folgt niemals „Fiebersenker verzögern die Heilung“. (Gilt gegen Craig wie gegen Ramsey-Sätze.)'},
      ]}
   ],
   qnote:'Rückfallfrage: Wenn eine Theorie nur das Beobachtbare zusammenfasst — was geht verloren? Antwort: genau diese drei Tugenden.'
@@ -519,11 +533,26 @@ const REGIONS = [
   heads:[
    { n:'', t:'Aufbau der Theorie', s:'K1–4, S1–4, I1–3 → P · Kapitel 5.3 in Aktion', noStrip:true, note:'2 min. Jedes Gesetz von Piagets Theorie erscheint hier zum ersten Mal Schritt für Schritt.',
      kids:[
-      {k:'key', t:'K1–K4 · Kerngesetze', s:'Intelligenz entwickelt sich in Stufen über <em>allgemeine</em> logische Fähigkeiten (Perspektivenwechsel · Reversibilität · Invarianz)', note:'Einmal ausgebildet, sofort überall anwendbar — vorher wird die Aufgabe schlicht „nicht begriffen“. Ändert man K1, entsteht eine neue Theorie.'},
-      {t:'S1–S4 · Spezialgesetze', s:'Konkret-operationelle Stufe mit <b>6–7 Jahren</b> (S1, normisch) · Konkretisierung der drei Fähigkeiten (S2–4)', note:'S1 gilt wegen Ausnahmen als normische Regel (⇒). Auch S2–4 sind noch theoretisch — es fehlen noch die Tests.'},
-      {t:'I1–I3 · Indikatorgesetze', s:'Gebirgstest (I1) · Münz-/Zahltest (I2) · Tonkugeltest (I3) — die Zuordnungsgesetze', note:'Machen die unsichtbaren Fähigkeiten erst messbar. Ohne sie wären Piagets Begriffe rein spekulativ (5.3.2).'},
-      {k:'form key', t:'P · Empirische Prognose', s:'Fast alle Kinder scheitern <b>vor 6 Jahren</b> an den Tests und bestehen sie <b>nach 7 Jahren</b>', note:'Nur P ist der empirische Gehalt — der einzige Satz, der direkt mit Beobachtungen kollidieren kann.'},
-      {k:'ex', ex:1, t:'Werkzeug: 5.3.1 & 5.3.2', s:'<b>Aufbau wie beim Fieber:</b> K1–4, S1–4 und I1–3 sind die Axiome Ax(T).<br>Erst die <b>Tests (I1–3)</b> liefern die Messbrücke — ohne sie wären „Stufe“ und „Invarianz“ rein <b>spekulativ</b>.', note:'Alles aus 5.3.1 und 5.3.2 liegt hier an einem realen Forschungsbeispiel vor.'},
+      {k:'form key', t:'K1–K4 · Kerngesetze',
+       s:'<b>K1:</b> Die kindliche Intelligenzentwicklung beruht primär auf der stufenförmigen Entwicklung allgemein anwendbarer logisch-struktureller Fähigkeiten.<br>'+
+         '<b>K2:</b> Die konkret-operationelle Stufe ist gekennzeichnet durch den Perspektivenwechsel.<br>'+
+         '<b>K3:</b> … durch die Erkenntnis der Reversibilität von Operationen.<br>'+
+         '<b>K4:</b> … und durch die Invariantenerkennung.',
+       note:'Einmal ausgebildet, sofort überall anwendbar. Ändert man K1, entsteht eine neue Theorie.'},
+      {k:'form', t:'S1–S4 · Spezialgesetze',
+       s:'<b>S1:</b> Mit 6 bis 7 Jahren erreichen fast alle Kinder die konkret-operationelle Stufe.<br>'+
+         '<b>S2:</b> Perspektivenwechsel zeigt sich als Fähigkeit zur Koordination verschiedener Sehperspektiven.<br>'+
+         '<b>S3:</b> Reversibilität und Invarianz zeigen sich als Erkennen der Invarianz der Anzahl gegenüber unterschiedlicher Anordnung.<br>'+
+         '<b>S4:</b> … sowie als Erkennen der Invarianz der Substanzmenge gegenüber Formveränderung.',
+       note:'S1 gilt wegen Ausnahmen als normische Regel (⇒). Auch S2–S4 sind noch theoretisch — es fehlen noch die Tests.'},
+      {k:'form', t:'I1–I3 · Indikatorgesetze (Zuordnungsgesetze)',
+       s:'<b>I1:</b> Selektiver Test für den visuellen Perspektivenwechsel ist Piagets Gebirgstest.<br>'+
+         '<b>I2:</b> Selektiver Test für die Invarianz der Anzahl ist Piagets Zahl- bzw. Münztest.<br>'+
+         '<b>I3:</b> Selektiver Test für die Invarianz der Substanzmenge ist Piagets Tonkugeltest.',
+       note:'Machen die unsichtbaren Fähigkeiten erst messbar. Ohne sie wären Piagets Begriffe rein spekulativ (5.3.2).'},
+      {k:'form key', t:'P · Empirische Prognose',
+       s:'Fast alle Kinder scheitern an Piagets Tests <b>vor dem 6. Lebensjahr</b> und beherrschen sie <b>nach dem 7. Lebensjahr</b>.',
+       note:'Nur P ist der empirische Gehalt — der einzige Satz, der direkt mit Beobachtungen kollidieren kann. K1–4, S1–4 und I1–3 sind die Axiome Ax(T).'},
      ]},
    { n:'', t:'Konflikt & Fraktion 1', s:'Neue Experimente — Peripherie ändern, Kern K1 retten', note:'2 min. Replikationsstudien der 1960er/70er Jahre bringen P ins Wanken.',
      kids:[
@@ -661,6 +690,9 @@ REGIONS.forEach(R=>{
     if(H.detour){
       hn.detourNode=mk({id:hid+'D', cls:'defbox', num:H.detour.num||'', t:H.detour.t, s:H.detour.s, tw:SL_W, sw:SL_W, tx:hn.tx});
     }
+    if(H.detour2){
+      hn.detour2Node=mk({id:hid+'D2', cls:'defbox', num:H.detour2.num||'', t:H.detour2.t, s:H.detour2.s, tw:SL_W, sw:SL_W, tx:hn.tx+SL_W+260});
+    }
     edges.push({id:'e-'+parent.id+'-'+hid, a:parent.id, b:hid, kind:'curve'});
     const hasEx=H.kids.some(k=>k.ex);
     H.kids.forEach((K,j)=>{
@@ -689,13 +721,6 @@ const A_WHY=mk({id:'AWHY', cls:'kid form key card', num:'', t:'Warum vier versch
     '<b>(3.) Satzarten:</b> Wie wird Unsichtbares überhaupt messbar?<br>'+
     '<b>(4.) Kern / Peripherie:</b> Was darf man ändern, wenn eine Messung schiefgeht?',
   tw:2500, tx:CW/2+2900});
-const B_DIFF=mk({id:'BDIFF', cls:'kid form key card', num:'', t:'Vortheoretisch · T-theoretisch · Extern theoretisch',
-  s:'<em>Alle drei sind nicht direkt sichtbar. Die Abgrenzung entscheidet eine einzige Frage: <b>Welche Theorie erklärt und misst den Begriff?</b></em><br><br>'+
-    '<b>Vortheoretisch (Fundament):</b> Eine unproblematische Basistheorie davor liefert die Grundlage (z. B. 38 °C, 3 Minuten).<br>'+
-    '<b>T-theoretisch (eigene Theorie T):</b> Unsere Theorie T selbst liefert die Messbrücke (z. B. erhöhte Körpertemperatur über I).<br>'+
-    '<b>Extern theoretisch (Nachbarfach):</b> Eine andere eigenständige Fachtheorie erklärt den Begriff (z. B. „bakteriell“ aus der Mikrobiologie).<br><br>'+
-    '<b>Wichtig:</b> „T-theoretisch“ gilt für <b>einzelne Wörter</b>, nicht für ganze Sätze. Das Indikatorgesetz <b>I</b> ist nur das Messwerkzeug, das den Begriff messbar macht. Deshalb leuchtet das Wort überall in K, S, I und H orange.',
-  tw:2600, tx:CW/2+2950});
 const FIN=mk({id:'FN', cls:'kid final', num:'', t:'Die Fiebertheorie durch das ganze Kapitel',
   s:'<b>5.3.1</b>&nbsp;&nbsp; Vier Fragen an K, S, I, H, P — und P allein ist der empirische Gehalt.<br>'+
     '<b>5.3.2</b>&nbsp;&nbsp; Dieselbe Theorie als <em>ein Element im Netz</em>: Vortheorie, externe Theorie, Reduktion.<br>'+
@@ -779,7 +804,6 @@ function layout(){
   y=agBottom+720;
   REGIONS.forEach(R=>{
     R.sec.ty=y+R.sec.hT/2;
-    if(R.id==='B') B_DIFF.ty=R.sec.ty+420;
     let headTop=y+R.sec.hT+GAP_SEC;
     if(R.cardNode){
       R.cardNode.ty=y+R.sec.hT+170+R.cardNode.hT/2;
@@ -835,6 +859,11 @@ function layout(){
       if(hn.detourNode){
         hn.detourNode.sx=cx; hn.detourNode.sy=hn.slideBottom+460+hn.detourNode.hS/2;
         hn.detourNode.tx=cx; hn.detourNode.ty=hn.detourNode.sy;
+      }
+      if(hn.detour2Node){
+        const baseY=hn.detourNode?hn.detourNode.sy:(hn.slideBottom+460+hn.detour2Node.hS/2);
+        hn.detour2Node.sx=cx+SL_W+260; hn.detour2Node.sy=baseY;
+        hn.detour2Node.tx=hn.detour2Node.sx; hn.detour2Node.ty=baseY;
       }
     });
     if(R.stripNode){
@@ -928,11 +957,13 @@ REGIONS.forEach((R,ri)=>{
       chap:'Wissenschaftstheorie', cue:'Gliederung',
       note:'Zurück zur Gliederung: Als Nächstes kommt '+agTarget.num+' '+agTarget.t+'.'});
     if(ri===4){
-      STEPS.push({fit:[...agNodes,...agSubNodes],
-        vis:[...agNodes,...agEdges,'e-BK5-AG',...agSubNodes,...agSubEdges],
+      const agBodyNodes=agNodes.filter(id=>id!=='AG');
+      const agBodyEdges=agEdges.filter(id=>!id.startsWith('e-AG-'));
+      STEPS.push({fit:[...agBodyNodes,...agSubNodes],
+        vis:[...agBodyNodes,...agBodyEdges,...agSubNodes,...agSubEdges],
         agExpand:true, done:['AGB3','AG5'],
-        chap:'Gesamtansicht · Kap. 5.3–5.4', cue:'Gliederung (aufgeklappt)',
-        note:'Der Gliederungsbaum klappt auf und zeigt alle bisher besprochenen Unterpunkte (5.3.1 bis 5.4.2) auf einen Blick. Falls die Zeit nach 5.4 um ist, kannst du hier sauber abschließen — der nächste Klick klappt wieder ein und führt weiter zu 5.5 Piaget.'});
+        chap:'Gesamtansicht · Kap. 5.3–5.4', cue:'Gesamtansicht 5.3–5.4',
+        note:'Der Baum klappt ohne die Gliederungs-Überschrift auf und zeigt alle bisher besprochenen Unterpunkte (5.3.1 bis 5.4.2) groß auf einen Blick. Falls die Zeit nach 5.4 um ist, kannst du hier sauber abschließen — der nächste Klick klappt wieder ein und führt weiter zu 5.5 Piaget.'});
     }
     STEPS.push({fit:[agTarget.id], vis:[agTarget.id], focus:agTarget.id,
       chap:R.chap, cue:agTarget.num+' · '+agTarget.t,
@@ -941,8 +972,23 @@ REGIONS.forEach((R,ri)=>{
   const firstStep={fit:[R.secId], vis:R.id==='A'?[R.secId,'e-AG1-A']:[R.secId], chap:R.chap, cue:R.title.replace(/\s+/g,' '), note:R.intro};
   if(R.id==='A'){ firstStep.leadEdge='e-AG1-A'; firstStep.leadDelay=460; }
   STEPS.push(firstStep);
-  if(R.cardNode) STEPS.push({fit:[R.cardNode.id], vis:[R.secId,R.cardNode.id,'e-'+R.secId+'-'+R.cardNode.id],
-    chap:R.chap, cue:(R.card.cue||'Die Theorie'), note:R.card.note});
+  if(R.cardNode){
+    if(R.card.revealLaws){
+      STEPS.push({fit:[R.cardNode.id], vis:[R.secId,R.cardNode.id,'e-'+R.secId+'-'+R.cardNode.id],
+        hideLaws:R.cardNode.id, hideProg:R.cardNode.id,
+        chap:R.chap, cue:(R.card.cue||'Die Theorie'), note:R.card.note});
+      STEPS.push({fit:[R.cardNode.id], vis:[R.secId,R.cardNode.id,'e-'+R.secId+'-'+R.cardNode.id],
+        hideLaws:R.cardNode.id,
+        chap:R.chap, cue:(R.card.cue||'Die Theorie')+' · Prognose',
+        note:'Jetzt erscheint die beobachtbare Prognose: Das Thermometer zeigt mehr als 38 °C an.'});
+      STEPS.push({fit:[R.cardNode.id], vis:[R.secId,R.cardNode.id,'e-'+R.secId+'-'+R.cardNode.id],
+        chap:R.chap, cue:(R.card.cue||'Die Theorie')+' · Gesetze',
+        note:'Jetzt stehen die Bezeichnungen K, S, I, H und P davor. Wir stellen jetzt vier verschiedene Fragen an genau diese Liste — die Liste ändert sich nie, nur die Frage.'});
+    }else{
+      STEPS.push({fit:[R.cardNode.id], vis:[R.secId,R.cardNode.id,'e-'+R.secId+'-'+R.cardNode.id],
+        chap:R.chap, cue:(R.card.cue||'Die Theorie'), note:R.card.note});
+    }
+  }
   if(R.heads.length>1){
     STEPS.push({fit:ov(R).filter(x=>!x.startsWith('e-')), vis:ov(R), chap:R.chap, cue:'Überblick',
                 note:(R.id==='A')?'Die vier Kästen stehen jetzt da. WICHTIG: das sind vier Schnitte durch dasselbe Objekt, keine Gliederungsebenen. Ankündigen, dass wir in jeden einzeln hineingehen und jedes Mal hierher zurückkehren.':'Überblick über den Abschnitt. Ankündigen, in welcher Reihenfolge wir hineingehen.'});
@@ -969,6 +1015,12 @@ REGIONS.forEach((R,ri)=>{
                   forceMode:'slide', slideHead:hid,
                   chap:R.chap, cue:(H.detour.cue||'Definition'),
                   note:H.detour.note||''});
+    }
+    if(hn.detour2Node){
+      STEPS.push({fit:[hn.detour2Node.id], vis:[hid,...(afterStrip?[]:stArr),hn.detour2Node.id],
+                  forceMode:'slide', slideHead:hid,
+                  chap:R.chap, cue:(H.detour2.cue||'Erklärung'),
+                  note:H.detour2.note||''});
     }
     let shown=[];
     H.kids.forEach((K,j)=>{
@@ -1023,11 +1075,6 @@ REGIONS.forEach((R,ri)=>{
       chap:R.chap, cue:'Warum vier Sichtweisen?',
       note:'Kurz zusammenfassen, warum eine einzige Brille nicht reicht: Wie beim Bauplan eines Hauses braucht man alle vier Blickwinkel: Sprache, Axiom/Konsequenz, Satzarten und Kern/Peripherie.'});
   }
-  if(R.id==='B'){
-    STEPS.push({fit:['BDIFF'], vis:['BDIFF'],
-      chap:R.chap, cue:'Abgrenzung in einfach',
-      note:'Die klare Abgrenzung der drei unsichtbaren Begriffsarten auf einen Blick: Basis davor (vortheoretisch), eigenes Messgesetz (T-theoretisch) oder aus einem Nachbarfach geliehen (extern theoretisch).'});
-  }
   if(R.synthId) STEPS.push({fit:all, vis:[...all,...allE], chap:R.chap, cue:'Zielaussage', note:R.synth.note});
   if(R.counterNode) STEPS.push({fit:[R.counterNode.id], vis:[R.counterNode.id], chap:R.chap, cue:'Gegenprobe', note:R.counter.note});
   if(R.qnote) STEPS[STEPS.length-1].note += '  ·  Danach kurz Fragen anbieten, ohne eigene Folie. ' + R.qnote;
@@ -1076,7 +1123,7 @@ function go(i){
     ALL_STRIPS.forEach(st=>st.el.classList.remove(...HL_CLS));
     if(S.stripHl && byId[S.stripHl.id]) byId[S.stripHl.id].el.classList.add(...S.stripHl.cls);
     const litSet=new Set(S.lit||[]);
-    nodes.forEach(n=>{ place(n,mode); n.el.classList.toggle('on',vis.has(n.id)); n.el.classList.toggle('lit',litSet.has(n.id)); });
+    nodes.forEach(n=>{ place(n,mode); n.el.classList.toggle('on',vis.has(n.id)); n.el.classList.toggle('lit',litSet.has(n.id)); n.el.classList.toggle('hide-laws', S.hideLaws===n.id); n.el.classList.toggle('hide-prog', S.hideProg===n.id); });
     TS.el.classList.toggle('split', !!S.split);
     const doneSet=new Set(S.done||[]);
     AG_BRANCHES.forEach(n=>{ n.el.classList.toggle('done', doneSet.has(n.id)); });

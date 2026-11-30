@@ -25,7 +25,7 @@ run() {   # run <programm> <n> <name falls Start scheitert>
 }
 
 for n in $SIZES; do
-  for p in cuda1_managed cuda2_device cuda4_tiling cuda_cublas; do
+  for p in cuda1_managed cuda2_device cuda4_tiling cuda5_anpassung cuda_cublas; do
     [ -x "$B/$p" ] && run "$p" "$n" "$p"
   done
   for t in $TILES; do

@@ -12,7 +12,17 @@ liegen bei ihrer Stufe (`Stufe1/Cuda`, `Stufe2/Cuda`, `Stufe4/Cuda`) bzw. in
 | `cuda1_managed.cu` | Stufe 1 (USM shared) | `cudaMallocManaged` = `malloc_shared` |
 | `cuda2_device.cu` | Stufe 2 + 3 (USM device, nd_range) | `cudaMalloc`/`cudaMemcpy` = `malloc_device`/`memcpy`; Block = Work-Group |
 | `cuda4_tiling.cu` | Stufe 4 (Kachelung) | `__shared__` = `local_accessor`, `__syncthreads()` = `group_barrier` |
+| `cuda5_anpassung.cu` | Stufe 5 (Anpassung zur Laufzeit) | `cudaGetDeviceProperties` = `device::get_info`; dynamischer Shared Memory statt Specialization Constant |
 | `cuda_cublas.cu` | – (Obergrenze) | cuBLAS SGEMM, FP32 ohne TF32 (`CUBLAS_PEDANTIC_MATH`) |
+
+Zu Stufe 2b (Buffer und Accessoren) gibt es kein CUDA-Gegenstück — das ist
+ein reiner SYCL-Begriff. `cuda5_anpassung` wählt die Kachelgröße erst auf dem
+Gerät (Abfrage, Aussortieren, kurze Probemessung der Kandidaten 8/16/32/64).
+Specialization Constants kennt CUDA nicht; das direkte Gegenstück ist
+dynamischer Shared Memory, dessen Größe erst beim Kernelstart feststeht und
+dem PTX-Compiler damit keine Konstante ist. Der Vergleich mit
+`cuda4_tiling_T16` (festes `TILE`) trennt die Kosten der Laufzeitgröße von
+den Kosten des DPC++-Backends.
 
 CUDA verlangt bei jedem Kernelstart eine Blockgröße. Eine Entsprechung zum
 einfachen SYCL-Indexraum (`range`), bei dem die Laufzeit die Work-Group-Größe

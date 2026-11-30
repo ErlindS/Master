@@ -111,5 +111,20 @@ echo "--- Reduktion (bestehende Variante als Gegenprobe) ---"
 pruefe Reduktion reduktion1_atomar "$N_RED"
 
 echo
+echo "--- CUDA-Gegenstücke der Stufen 1, 3 und 5 ---"
+if command -v nvcc >/dev/null 2>&1 || [ -x Stencil/bin/cuda_stencil_managed ]; then
+  for p in cuda_stencil_managed cuda_stencil_geraet; do
+    pruefe Stencil "$p" "$N_STENCIL"
+  done
+  pruefe Stencil cuda_stencil_gruppe "$N_STENCIL" 16
+  for p in cuda_reduktion_managed cuda_reduktion_geraet; do
+    pruefe Reduktion "$p" "$N_RED"
+  done
+  pruefe Matmul cuda5_anpassung 512
+else
+  echo "übersprungen (keine CUDA-Programme gebaut)"
+fi
+
+echo
 echo "=== Ergebnis: $ok korrekt, $schlecht fehlerhaft, $fehlt nicht gebaut ==="
 [ "$schlecht" -eq 0 ] && [ "$fehlt" -eq 0 ]

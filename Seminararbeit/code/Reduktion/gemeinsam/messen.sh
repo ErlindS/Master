@@ -53,9 +53,17 @@ for dev in $DEVICES; do
   done
 done
 
+# CUDA-Gegenstücke: managed = Stufe 1, atomar = Stufe 2, shared = Stufe 3/4,
+# geraet = Stufe 5, cub = eingebaute Reduktion
 if command -v nvidia-smi >/dev/null && [ -x "$B/cuda_reduktion_atomar" ]; then
   for n in $SIZES; do
-    for b in cuda_reduktion_atomar cuda_reduktion_shared cuda_reduktion_cub; do run cuda "$B/$b" "$n"; done
+    for b in cuda_reduktion_managed cuda_reduktion_atomar cuda_reduktion_shared \
+             cuda_reduktion_geraet cuda_reduktion_cub; do
+      [ -x "$B/$b" ] && run cuda "$B/$b" "$n"
+    done
+    for w in $GRUPPEN; do
+      [ -x "$B/cuda_reduktion_geraet" ] && run cuda "$B/cuda_reduktion_geraet" "$n" "$w"
+    done
   done
 fi
 

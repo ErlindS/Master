@@ -53,9 +53,17 @@ for dev in $DEVICES; do
   done
 done
 
+# CUDA-Gegenstücke: dieselbe Stufenfolge wie in SYCL
+#   managed = Stufe 1, global = Stufe 2, gruppe = Stufe 3 (W),
+#   shared  = Stufe 4, geraet = Stufe 5
 if command -v nvidia-smi >/dev/null && [ -x "$B/cuda_stencil_global" ]; then
   for n in $SIZES; do
-    for b in cuda_stencil_global cuda_stencil_shared; do run cuda "$B/$b" "$n"; done
+    for b in cuda_stencil_managed cuda_stencil_global cuda_stencil_shared cuda_stencil_geraet; do
+      [ -x "$B/$b" ] && run cuda "$B/$b" "$n"
+    done
+    for w in $GRUPPEN; do
+      [ -x "$B/cuda_stencil_gruppe" ] && run cuda "$B/cuda_stencil_gruppe" "$n" "$w"
+    done
   done
 fi
 

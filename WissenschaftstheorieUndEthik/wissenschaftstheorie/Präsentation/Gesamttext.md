@@ -240,7 +240,7 @@ Mit dem Theoriennetz im Hintergrund teilt Schurz alle **nicht-logischen Begriffe
 
 * **Grün (empirisch):** In unserer Fiebertheorie oben sind das die grün markierten Begriffe: *Thermometer*, *Zunge*, *Anzeige*, *geeicht* oder *nichts Heißes getrunken* – Dinge, die man direkt sehen oder feststellen kann.
 * **Blau (vortheoretisch):** In Blau sind das *38 °C* und *drei Minuten*. Was ein Grad Celsius oder eine Minute ist, erklärt nicht die Fiebertheorie, sondern die Vortheorie der Temperatur- und Zeitmessung.
-* **Orange (T-theoretisch):** In Orange sind das *Infektion*, *Immunreaktion* und *Körpertemperatur*. Und hier schließt sich der Kreis zu 5.3.1: Genau unser Indikatorgesetz **I** stellt die Verbindung zwischen der erhöhten Körpertemperatur und der Anzeige auf dem Thermometer her.
+* **Orange (T-theoretisch):** In Orange ist das die *erhöhte Körpertemperatur*. Und hier schließt sich der Kreis zu 5.3.1: Genau unser Indikatorgesetz **I** stellt die Messbrücke zwischen der erhöhten Körpertemperatur und der Anzeige auf dem Thermometer her. *(Für „Infektion“ und „Immunreaktion“ steht in unserer 5-Zeilen-Kurzfassung kein eigenes Zuordnungsgesetz da – in der vollständigen Theorie gäbe es dafür eigene Tests wie Blutbild oder Abstrich.)*
 * **Lila (extern theoretisch):** In Lila ist das das Wort *„bakteriell“* in **S** und **H**. Was Bakterien sind und wie man sie nachweist, erklärt nicht unsere Fiebertheorie, sondern die Mikrobiologie. Bei Schurz ist das analoge Beispiel die „elektrische Ladung“ in der Chemie, die aus der Elektrodynamik stammt. *(Kurz zur Einordnung: Kategorie 3 und 4 – also T-theoretisch und extern theoretisch – nennt Schurz zusammen die theoretischen Begriffe im engeren Sinne.)*
 * **Rot (spekulativ – Pointe):** Und schaut mal nach oben auf unsere Fiebertheorie: **Da färbt sich nichts rot.** Unsere Fiebertheorie enthält keinen einzigen spekulativen Begriff – alle Begriffe sind sauber verankert. Spekulativ wäre erst etwas wie ein *„Krankheitsdämon“*, für den es nirgendwo im Netz eine Messvorschrift gibt.
 
@@ -395,6 +395,10 @@ In unserem Beispiel: Wenn der theoretische Kern besagt, dass Fieber eine aktive 
 
 ### 4. Putnam und Hempels Dilemma
 
+> **ℹ️ Hintergrundinfo (nur für dich, nicht vorlesen):**
+> * **Hilary Putnam (1926–2016):** US-Philosoph (Harvard), Kritiker des Logischen Empirismus und Vertreter des *wissenschaftlichen Realismus* (*„What Theories Are Not“*, 1962; Informatik-Fun-Fact: Mitentwickler des Davis-Putnam-Algorithmus für SAT-Solver & Begründer des Funktionalismus).
+> * **Carl Gustav Hempel (1905–1997):** Deutsch-amerikanischer Wissenschaftstheoretiker aus dem *Logischen Empirismus* (Berliner Kreis, 1934 emigriert, Prof. in Yale/Princeton/Pittsburgh; berühmt für das DN-Erklärungsmodell, das Rabenparadoxon und *The Theoretician’s Dilemma*, 1958).
+
 Genau diese drei Tugenden beantworten eine berühmte Kritik von **Putnam** aus dem Jahr 1962. Er warf der Wissenschaftstheorie vor, gar nicht richtig erklären zu können, worin überhaupt der positive Beitrag theoretischer Begriffe liegt – außer man nimmt an, dass sie sich wirklich auf reale Dinge in der Welt beziehen.
 
 **Hempel** hat diesen Einwand noch weiter zugespitzt und ihn das **Dilemma des Theoretikers** genannt. Es besteht aus einer Entweder-oder-Falle:
@@ -406,13 +410,13 @@ Also im Sinne von – schauen wir auf unser Beispiel oben:
 * **Fall (a):** Wenn ich einen Begriff wie „Krankheitsdämon“ habe, der überhaupt keine messbaren Folgen hat – weg damit, den brauchen wir nicht.
 * **Fall (b):** Wenn ich dagegen einen Begriff wie „Infektion“ habe, der am Ende zu der Beobachtung „Kontakt führt zu über 38 Grad“ führt – dann sagt Hempel scheinbar: Warum schleppen wir das unsichtbare Wort „Infektion“ überhaupt mit? Es reicht doch die reine Faustregel „Wer Kontakt hatte, zeigt über 38 Grad an“.
 
-**Klick → Antwort / Kasten unten einblenden**
+**Klick → Antwort**
 
 Und genau hier zerfällt das Dilemma – denn **Fall (b) stimmt nicht!** Sobald wir das Wort „Infektion“ streichen, verlieren wir nämlich **alle drei Tugenden auf einmal**:
 
 * **Erstens** geht die **empirische Kreativität** verloren – denn „Infektion“ ist das Scharnier, das verschiedene Theorien überhaupt erst verbindet, zum Beispiel wenn später eine neue Theorie über Antibiotika dazukommt.
 * **Zweitens** geht die **Vereinheitlichung** verloren – statt *einer* gemeinsamen Ursache haben wir nur noch eine unverbundene Liste einzelner Faustregeln für Fieber, Schüttelfrost und Blutwerte.
-* **Und drittens** gehen die **neuartigen Voraussagen** verloren – aus der platten Regel „Kontakt führt zu über 38 Grad“ käme man niemals auf die Idee, dass Fiebersenker die Heilung verzögern könnten.
+* **Und drittens** gehen die **neuartigen Voraussagen** verloren: Die bloße Beobachtungsregel *„Kontakt führt zu über 38 Grad“* beschreibt ja nur, was wir bisher schon gesehen haben – sie verrät uns aber nichts über den Mechanismus dahinter. Erst durch die Theorie (*„eine Infektion löst eine aktive Immunabwehr aus, und Fieber ist Teil dieser Abwehr“*) kommt man überhaupt auf die neuartige Voraussage für eine ganz neue Situation: Wenn man diese Abwehr mit einem Fiebersenker künstlich unterdrückt, könnte das die Heilung verzögern. Aus einer reinen Beobachtungsliste lässt sich so etwas niemals ableiten.
 
 Kurz gesagt: Theoretische Begriffe sind kein überflüssiger Umweg – sie sind genau das, was aus bloßen Beobachtungslisten überhaupt erst eine starke wissenschaftliche Theorie macht.
 

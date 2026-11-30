@@ -40,7 +40,8 @@ all: sycl
 sycl: $(BIN)/reduktion1_atomar $(BIN)/reduktion2_lokal $(BIN)/reduktion3_gruppe \
       $(BIN)/reduktion4_builtin $(BIN)/reduktion5_gemeinsam $(BIN)/reduktion6_buffer \
       $(BIN)/reduktion6_buffer_wieder $(BIN)/reduktion7_geraet
-cuda: $(BIN)/cuda_reduktion_atomar $(BIN)/cuda_reduktion_shared $(BIN)/cuda_reduktion_cub
+cuda: $(BIN)/cuda_reduktion_atomar $(BIN)/cuda_reduktion_shared $(BIN)/cuda_reduktion_cub \
+      $(BIN)/cuda_reduktion_managed $(BIN)/cuda_reduktion_geraet
 
 $(BIN):
 	mkdir -p $(BIN)
@@ -76,6 +77,14 @@ $(BIN)/cuda_reduktion_shared: 2_Lokal/Cuda/cuda_reduktion_shared.cu $(CUDEPS) | 
 	$(NVCC) $(NVFLAGS) -o $@ $<
 
 $(BIN)/cuda_reduktion_cub: 4_Eingebaut/Cuda/cuda_reduktion_cub.cu $(CUDEPS) | $(BIN)
+	$(NVCC) $(NVFLAGS) -o $@ $<
+
+# Stufe 1: gemeinsamer Speicher (cudaMallocManaged)
+$(BIN)/cuda_reduktion_managed: 5_Gemeinsam/Cuda/cuda_reduktion_managed.cu $(CUDEPS) | $(BIN)
+	$(NVCC) $(NVFLAGS) -o $@ $<
+
+# Stufe 5: Blockgröße zur Laufzeit (Geräteabfrage + Probemessung)
+$(BIN)/cuda_reduktion_geraet: 7_Geraet/Cuda/cuda_reduktion_geraet.cu $(CUDEPS) | $(BIN)
 	$(NVCC) $(NVFLAGS) -o $@ $<
 
 clean:

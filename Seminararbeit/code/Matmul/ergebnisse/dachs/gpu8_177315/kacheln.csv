@@ -1,0 +1,11 @@
+auswahl;geraet;tile;n;median_ms;gflops;status;gewaehlt
+cuda:gpu;NVIDIA H100 80GB HBM3;8;1024;0.527;4078.08;ok;
+cuda:gpu;NVIDIA H100 80GB HBM3;16;1024;0.368;5832.16;ok;
+cuda:gpu;NVIDIA H100 80GB HBM3;32;1024;0.399;5384.32;ok;
+cuda:gpu;;64;1024;;;startet_nicht;
+cuda:gpu;NVIDIA H100 80GB HBM3;auto;1024;0.638;3363.91;ok;16
+cuda:gpu;NVIDIA H100 80GB HBM3;8;2048;3.957;4341.25;ok;
+cuda:gpu;NVIDIA H100 80GB HBM3;16;2048;2.712;6334.80;ok;
+cuda:gpu;NVIDIA H100 80GB HBM3;32;2048;2.981;5762.38;ok;
+cuda:gpu;;64;2048;;;startet_nicht;
+cuda:gpu;NVIDIA H100 80GB HBM3;auto;2048;3.121;5504.13;ok;16

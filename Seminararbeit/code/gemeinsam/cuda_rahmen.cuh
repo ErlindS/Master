@@ -126,6 +126,130 @@ int reduktion(const std::string& name, const bench::Config& cfg, Launch launch) 
   return ok ? 0 : 1;
 }
 
+// ---------------------------------------------------------------------------
+// Gegenstück zu Stufe 1 (gemeinsamer Speicher)
+//
+// cudaMallocManaged entspricht sycl::malloc_shared: derselbe Zeiger gilt auf
+// Host und Gerät, das Verschieben übernimmt der Treiber. Gemessen wird genau
+// dasselbe Zeitfenster wie in den Fassungen mit eigenem Gerätespeicher,
+// damit die Zahlen vergleichbar bleiben.
+// ---------------------------------------------------------------------------
+
+template <class Launch>
+int stencil_managed(const std::string& name, const bench::Config& cfg, Launch launch) {
+  const std::size_t n = cfg.n;
+  const std::vector<float> start = bench::stencil::init(n);
+  const std::vector<float> ref = bench::stencil::reference(n, ITER);
+
+  float *a, *b;
+  CUDA_CHECK(cudaMallocManaged(&a, n * n * sizeof(float)));
+  CUDA_CHECK(cudaMallocManaged(&b, n * n * sizeof(float)));
+
+  auto reset = [&] {   // der Host schreibt direkt in den gemeinsamen Speicher
+    std::copy(start.begin(), start.end(), a);
+    std::copy(start.begin(), start.end(), b);
+  };
+  float* result = nullptr;
+  auto run = [&] {
+    float* in = a;
+    float* out = b;
+    for (int it = 0; it < ITER; ++it) {
+      launch(in, out);
+      std::swap(in, out);
+    }
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    result = in;
+  };
+
+  reset();
+  bench::Timer t0;
+  run();
+  const double first = t0.ms();
+
+  std::vector<double> times;
+  for (int r = 0; r < cfg.reps; ++r) {
+    reset();
+    bench::Timer t;
+    run();
+    times.push_back(t.ms());
+  }
+
+  const bool ok = bench::stencil::verify(result, ref, n);   // direkt lesbar, kein Kopieren
+  bench::report_bw(name, device_name(), n, first, bench::median(times),
+                   bench::stencil::bytes(n, ITER), ok);
+
+  CUDA_CHECK(cudaFree(a));
+  CUDA_CHECK(cudaFree(b));
+  return ok ? 0 : 1;
+}
+
+template <class Launch>
+int reduktion_managed(const std::string& name, const bench::Config& cfg, Launch launch) {
+  const std::size_t n = cfg.n;
+  const std::vector<float> hx = bench::reduktion::init(n);
+  const double ref = bench::reduktion::reference(hx);
+
+  float *x, *sum;
+  CUDA_CHECK(cudaMallocManaged(&x, n * sizeof(float)));
+  CUDA_CHECK(cudaMallocManaged(&sum, sizeof(float)));
+  std::copy(hx.begin(), hx.end(), x);   // Host schreibt direkt, kein memcpy
+
+  auto once = [&] {
+    launch(x, sum, n);
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+  };
+
+  *sum = 0.0f;
+  bench::Timer t0;
+  once();
+  const double first = t0.ms();
+
+  std::vector<double> times;
+  for (int r = 0; r < cfg.reps; ++r) {
+    *sum = 0.0f;   // nicht mitgemessen
+    bench::Timer t;
+    once();
+    times.push_back(t.ms());
+  }
+
+  const bool ok = bench::reduktion::verify(*sum, ref);
+  bench::report_bw(name, device_name(), n, first, bench::median(times),
+                   bench::reduktion::bytes(n), ok);
+
+  CUDA_CHECK(cudaFree(x));
+  CUDA_CHECK(cudaFree(sum));
+  return ok ? 0 : 1;
+}
+
+// ---------------------------------------------------------------------------
+// Gegenstück zu Stufe 5 (Parameter zur Laufzeit wählen)
+//
+// CUDA kennt keine Specialization Constants. Das Gegenstück ist dynamischer
+// Shared Memory: Die Größe steht erst beim Kernelstart fest (dritter Parameter
+// der <<<...>>>-Syntax), dem PTX-Compiler ist sie keine Konstante -- genau die
+// Lage, die DPC++ auf dem CUDA-Backend durch Emulation herstellt.
+// geraet_grenzen() liefert die Abfragen, die in SYCL device::get_info sind.
+// ---------------------------------------------------------------------------
+struct Grenzen {
+  std::size_t max_threads;   // info::device::max_work_group_size
+  std::size_t max_dim_x;     // info::device::max_work_item_sizes
+  std::size_t max_dim_y;
+  std::size_t shared_byte;   // info::device::local_mem_size
+  std::size_t einheiten;     // info::device::max_compute_units
+};
+
+inline Grenzen geraet_grenzen() {
+  int dev = 0;
+  CUDA_CHECK(cudaGetDevice(&dev));
+  cudaDeviceProp p{};
+  CUDA_CHECK(cudaGetDeviceProperties(&p, dev));
+  return Grenzen{std::size_t(p.maxThreadsPerBlock), std::size_t(p.maxThreadsDim[0]),
+                 std::size_t(p.maxThreadsDim[1]), std::size_t(p.sharedMemPerBlock),
+                 std::size_t(p.multiProcessorCount)};
+}
+
 inline std::size_t global_size(std::size_t n, std::size_t wg) {
   const std::size_t g = std::min<std::size_t>(n, std::size_t(1) << 20);
   return (g + wg - 1) / wg * wg;

@@ -40,7 +40,8 @@ all: sycl
 sycl: $(BIN)/stencil1_2d $(BIN)/stencil1_2d_sync $(BIN)/stencil2_1d $(BIN)/stencil3_lokal \
       $(BIN)/stencil4_gemeinsam $(BIN)/stencil5_buffer $(BIN)/stencil5_buffer_wieder \
       $(BIN)/stencil6_gruppe $(BIN)/stencil7_geraet $(BIN)/stencil7_geraet_flach
-cuda: $(BIN)/cuda_stencil_global $(BIN)/cuda_stencil_shared
+cuda: $(BIN)/cuda_stencil_global $(BIN)/cuda_stencil_shared $(BIN)/cuda_stencil_managed \
+      $(BIN)/cuda_stencil_gruppe $(BIN)/cuda_stencil_geraet
 
 $(BIN):
 	mkdir -p $(BIN)
@@ -79,6 +80,18 @@ $(BIN)/cuda_stencil_global: 1_2D/Cuda/cuda_stencil_global.cu $(CUDEPS) | $(BIN)
 	$(NVCC) $(NVFLAGS) -o $@ $<
 
 $(BIN)/cuda_stencil_shared: 3_Lokal/Cuda/cuda_stencil_shared.cu $(CUDEPS) | $(BIN)
+	$(NVCC) $(NVFLAGS) -o $@ $<
+
+# Stufe 1: gemeinsamer Speicher (cudaMallocManaged)
+$(BIN)/cuda_stencil_managed: 4_Gemeinsam/Cuda/cuda_stencil_managed.cu $(CUDEPS) | $(BIN)
+	$(NVCC) $(NVFLAGS) -o $@ $<
+
+# Stufe 3: Blockgröße W als Kommandozeilenargument
+$(BIN)/cuda_stencil_gruppe: 6_Gruppe/Cuda/cuda_stencil_gruppe.cu $(CUDEPS) | $(BIN)
+	$(NVCC) $(NVFLAGS) -o $@ $<
+
+# Stufe 5: Kachelgröße zur Laufzeit (dynamischer Shared Memory)
+$(BIN)/cuda_stencil_geraet: 7_Geraet/Cuda/cuda_stencil_geraet.cu $(CUDEPS) | $(BIN)
 	$(NVCC) $(NVFLAGS) -o $@ $<
 
 clean:

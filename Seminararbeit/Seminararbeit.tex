@@ -7,7 +7,18 @@
 \usepackage[english, ngerman]{babel}
 \usepackage[autostyle=true,german=quotes]{csquotes}
 \usepackage[onehalfspacing]{setspace}
-\usepackage[expansion=false]{microtype}
+\usepackage{microtype}   % Protrusion und Font-Expansion: mehr Spielraum im Umbruch
+
+% Seitenumbruch: keine einzelnen Zeilen am Seitenanfang oder -ende,
+% Ueberschriften nie allein am Seitenfuss, Absaetze lieber etwas weiter
+% dehnen als eine Restzeile auf die naechste Seite schieben.
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=10000
+\interlinepenalty=0
+\predisplaypenalty=10000
+\emergencystretch=2em
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{enumitem}
@@ -137,14 +148,19 @@
 
 Heterogene Rechnersysteme verbinden CPUs mit spezialisierten Beschleunigern wie GPUs, erschweren die Softwareentwicklung jedoch durch herstellerspezifische Schnittstellen, doppelte Codebasen und den Zielkonflikt zwischen Abstraktion und hardwarenaher Kontrolle. Der offene Standard SYCL verspricht eine einheitliche Codebasis in Standard-C++ für Geräte verschiedener Hersteller. Diese Arbeit untersucht, welche Konzepte des SYCL-Programmiermodells bei einer schrittweisen Portierung benötigt werden und ob neben funktionaler Portabilität auch Performance-Portabilität zwischen CPU und GPU erreicht wird.
 
-Dazu wird eine Matrixmultiplikation in fünf aufbauenden Stufen von sequentiellem C++ nach SYCL portiert. Dieselbe Stufenfolge durchlaufen ein 2D-Stencil und eine Reduktion, beide speichergebunden, sodass sich jeder Schritt bei einem rechen- und bei einem speichergebundenen Problem vergleichen lässt. Gemessen wird mit DPC++~7.2 auf einer AMD-CPU und drei NVIDIA-GPUs (RTX~5060~Ti, L40S, H100) im direkten Vergleich zu handgeschriebenem CUDA und den Bibliotheken des Herstellers. Sämtliche Programme laufen ohne Codeänderung korrekt auf allen vier Geräten. Die erreichte Leistung hängt jedoch davon ab, ob Größen wie die Kachelgröße zum Gerät passen und wie gut die verwendete SYCL-Implementierung für das Zielgerät übersetzt. Einfache Programme erreichen 81 bis 108\,\% der CUDA-Leistung, während nachgebildete statt direkt umgesetzte Sprachmittel -- vor allem atomare Gleitkommaoperationen -- bis auf 5\,\% einbrechen. Welche Stufe sich lohnt, entscheidet zudem das Problem. Bei den speichergebundenen Fallbeispielen kosten die bequemen Speichermodelle 23 bis 74\,\% Bandbreite, und allein die selbst gewählte Gruppengröße hebt den Stencil auf der H100 von 81 auf 101\,\% der CUDA-Leistung.
+Dazu wird eine Matrixmultiplikation in fünf aufbauenden Stufen von sequentiellem C++ nach SYCL portiert. Dieselbe Stufenfolge durchlaufen ein 2D-Stencil und eine Reduktion, beide speichergebunden, sodass sich jeder Schritt bei einem rechen- und bei einem speichergebundenen Problem vergleichen lässt. Gemessen wird mit DPC++~7.2 auf einer AMD-CPU und drei NVIDIA-GPUs (RTX~5060~Ti, L40S, H100) im direkten Vergleich zu handgeschriebenem CUDA und den Bibliotheken des Herstellers. Sämtliche Programme laufen ohne Codeänderung korrekt auf allen vier Geräten. Die erreichte Leistung hängt jedoch davon ab, ob Größen wie die Kachelgröße zum Gerät passen und wie gut die verwendete SYCL-Implementierung für das Zielgerät übersetzt. Einfache Programme erreichen 81 bis 104\,\% der CUDA-Leistung, während nachgebildete statt direkt umgesetzte Sprachmittel -- vor allem atomare Gleitkommaoperationen -- bis auf 5\,\% einbrechen. Wählt das Programm seine Parameter erst auf dem Gerät, bleiben gegenüber einem ebenso flexiblen CUDA-Programm 86 bis 96\,\%; der dabei oft berichtete Einbruch entsteht zu einem erheblichen Teil durch den Laufzeit-Parameter selbst und nicht durch die SYCL-Implementierung. Welche Stufe sich lohnt, entscheidet zudem das Problem. Bei den speichergebundenen Fallbeispielen kosten die bequemen Speichermodelle 23 bis 76\,\% Bandbreite, und allein die selbst gewählte Gruppengröße hebt den Stencil auf der H100 von 81 auf 100\,\% der CUDA-Leistung.
 
 \newpage
 \markboth{Inhaltsverzeichnis}{}
+% Verzeichnisse einzeilig: sonst laufen sie durch den 1,5-fachen
+% Zeilenabstand des Fliesstextes um wenige Zeilen auf eine neue Seite.
+\begingroup
+\singlespacing
 \tableofcontents
 \newpage
 \listoffigures
 \listoftables
+\endgroup
 \markboth{Abbildungs- und Tabellenverzeichnis}{}
 \newpage
 
@@ -229,20 +245,18 @@ Leistungsunterschiede?
 SYCL basiert auf C++17 \cite{khronos2020sycl} und ist zunächst eine
 Spezifikation, die von konkreten Compilern und Laufzeitumgebungen umgesetzt
 wird. Die beiden wichtigsten Open-Source-Implementierungen sind DPC++ und
-AdaptiveCpp. DPC++ ist eine LLVM-basierte
-SYCL-Implementierung von Intel, die neben
-Intel-Hardware über entsprechende Plugins auch NVIDIA- und AMD-GPUs unterstützt
+AdaptiveCpp. DPC++ ist eine LLVM-basierte Implementierung von Intel, die über
+Plugins neben Intel-Hardware auch NVIDIA- und AMD-GPUs unterstützt
 \cite{intel_llvm, reinders2023dpcpp}. AdaptiveCpp (ehemals hipSYCL) ist eine
 herstellerunabhängige Implementierung der Universität Heidelberg, die
 Gerätecode in einem einzigen Compiler-Durchlauf für verschiedene Backends
 erzeugt \cite{alpay2020hipsycl, adaptivecpp, alpay2023sscp}. Beide bilden
 den Standard über Backends wie CUDA, HIP, Level~Zero, OpenCL oder OpenMP auf
-die Zielhardware ab und übersetzen den Gerätecode meist erst beim ersten
-Start just in time für das konkrete Gerät \cite{alpay2023sscp}.
+die Zielhardware ab und übersetzen den Gerätecode meist erst beim ersten Start
+just in time \cite{alpay2023sscp}.
 
-SYCL verfolgt vier Entwurfsziele, nämlich Portabilität, Offenheit,
-Produktivität und Kontrolle. Tabelle~\ref{tab:vergleich} ordnet
-SYCL entlang dieser Ziele ein. Kokkos \cite{edwards2014kokkos} und RAJA
+SYCL verfolgt vier Entwurfsziele: Portabilität, Offenheit, Produktivität und
+Kontrolle. Tabelle~\ref{tab:vergleich} ordnet es entlang dieser Ziele ein. Kokkos \cite{edwards2014kokkos} und RAJA
 \cite{beckingsale2019raja} verfolgen ähnliche Ziele als C++-Bibliotheken, sind
 aber kein offener Industriestandard.
 
@@ -267,15 +281,14 @@ SYCL            & \ja     & \ja     & \ja    & \ja \\
 \end{tabular}
 \end{table}
 
-Eingesetzt wird SYCL vor allem im wissenschaftlichen Rechnen auf Systemen
-verschiedener Hersteller, etwa auf dem Supercomputer Aurora oder in GROMACS,
-bei der Migration von CUDA-Anwendungen mit dem Werkzeug SYCLomatic sowie in
-portablen Bibliotheken wie oneMKL \cite{reinders2023dpcpp}. Frühere Studien
-zeigen im Vergleich zu nativem CUDA auf NVIDIA-GPUs, dass SYCL über das
-CUDA-Backend für viele HPC- und Lernalgorithmen nahe an die
-herstellerspezifische Leistung heranreicht, die tatsächlich erreichte
-Geschwindigkeit jedoch deutlich von Implementierung, Codeerzeugung und
-Parametrierung abhängt \cite{deakin2020sycl, breyer2022svm}. Für CPUs
+Eingesetzt wird SYCL vor allem im wissenschaftlichen Rechnen, etwa auf dem
+Supercomputer Aurora oder in GROMACS, bei der Migration von CUDA-Anwendungen
+mit SYCLomatic sowie in portablen Bibliotheken wie oneMKL
+\cite{reinders2023dpcpp}. Frühere Studien zeigen, dass SYCL über das
+CUDA-Backend für viele HPC- und Lernalgorithmen nahe an die native
+CUDA-Leistung heranreicht, die erreichte Geschwindigkeit jedoch deutlich von
+Implementierung, Codeerzeugung und Parametrierung abhängt
+\cite{deakin2020sycl, breyer2022svm}. Für CPUs
 beobachten Abram et al.\ \cite{abram2025sycl} zudem erhebliche Unterschiede
 zwischen eindimensionalen und mehrdimensionalen Indexräumen bei DPC++ und
 AdaptiveCpp. Offen bleibt in diesen Arbeiten meist, welcher Schritt einer
@@ -672,8 +685,8 @@ SYCL das Modell um drei Laufzeitmechanismen
 
 Sämtliche Stufen und Varianten liefen ohne Codeänderung auf allen vier
 Zielgeräten und lieferten korrekte Ergebnisse. Abbildung~\ref{fig:cuda_vergleich}
-vergleicht sie mit denselben Programmen in CUDA, der herstellereigenen Sprache
-für NVIDIA-GPUs, die Einzelwerte stehen in Anhang~\ref{sec:messungen}.
+vergleicht sie mit denselben Programmen in nativem CUDA, die Einzelwerte stehen
+in Anhang~\ref{sec:messungen}.
 
 \begin{figure}[htbp]
 \centering
@@ -689,7 +702,7 @@ für NVIDIA-GPUs, die Einzelwerte stehen in Anhang~\ref{sec:messungen}.
 }
 \begin{tikzpicture}
 \begin{axis}[
-    width=13.5cm, height=4.2cm, ybar, bar width=6pt, enlarge x limits=0.11,
+    width=13.5cm, height=3.7cm, ybar, bar width=6pt, enlarge x limits=0.11,
     ymin=0, ymax=180, ytick={0,50,100,150},
     symbolic x coords={m3,m4,s2d,slok,rbaum,rbuilt}, xtick=data,
     xticklabels={
@@ -709,10 +722,10 @@ für NVIDIA-GPUs, die Einzelwerte stehen in Anhang~\ref{sec:messungen}.
     coordinates {(m3,104) (m4,69) (s2d,97) (slok,101) (rbaum,96) (rbuilt,85)};
 \addlegendentry{RTX 5060 Ti}
 \addplot[fill=black!75, draw=black, line width=0.4pt]
-    coordinates {(m3,108) (m4,72) (s2d,100) (slok,98) (rbaum,28) (rbuilt,77)};
+    coordinates {(m3,103) (m4,69) (s2d,100) (slok,98) (rbaum,28) (rbuilt,85)};
 \addlegendentry{L40S}
 \addplot[fill=black!15, draw=black, line width=0.4pt]
-    coordinates {(m3,100) (m4,80) (s2d,81) (slok,162) (rbaum,5) (rbuilt,37)};
+    coordinates {(m3,99) (m4,79) (s2d,81) (slok,162) (rbaum,5) (rbuilt,33)};
 \addlegendentry{H100}
 \draw[dashed, black!60, line width=0.5pt] ({rel axis cs:0,0}|-{axis cs:m3,100}) -- ({rel axis cs:1,0}|-{axis cs:m3,100});
 \end{axis}
@@ -724,58 +737,62 @@ für NVIDIA-GPUs, die Einzelwerte stehen in Anhang~\ref{sec:messungen}.
 \subsection{Matrixmultiplikation}\label{sec:e-matmul}
 
 \paragraph{Grundparallelisierung und Speichermodell.}
-Den größten Sprung bringt die Parallelisierung selbst (Stufe~1). Bei $n = 1024$
+Den größten Sprung bringt die Parallelisierung selbst (Stufe~1): Bei $n = 1024$
 rechnet sie 87-mal schneller als das sequentielle Programm auf einem CPU-Kern,
 auf der H100 15\,600-mal (Tabelle~\ref{tab:stufenmessung}). Eigener
 Gerätespeicher (Stufe~2) ändert die Rechenzeit nicht ($\le 0{,}4\,\%$), macht
-aber das Kopieren zwischen Rechner und Gerät sichtbar, das auf der H100 auf
-74\,\% der Rechenzeit anwächst (Tabelle~\ref{tab:zeiten}). Je Lauf neu angelegte Buffer (Stufe~2b) kosten 12 bis 64\,\% Gesamtzeit.
+aber das Kopieren sichtbar, das auf der H100 auf 74\,\% der Rechenzeit anwächst
+(Tabelle~\ref{tab:zeiten}); je Lauf neu angelegte Buffer (Stufe~2b) kosten 12
+bis 64\,\% Gesamtzeit.
 
 \paragraph{Gruppen, Kachelung und Kachelgröße.}
 Teilt das Programm die Arbeit selbst in Gruppen ein (Stufe~3), steigt der
-Durchsatz um 19 bis 89\,\%. Mit Kacheln im schnellen Speicher der Gruppe
-(Stufe~4) sind es 28 bis 68\,\% und auf der CPU das 3,5-Fache, auf RTX und L40S
-aber 11\,\% weniger als mit Stufe~3.
-
-Die beste Kachelgröße hängt vom Gerät ab (Abbildung~\ref{fig:ergebnisse},
-Tabelle~\ref{tab:kacheln}). Auf allen GPUs sind $16 \times 16$ Felder optimal,
-auf der CPU $32 \times 32$ bzw.\ $64 \times 64$. Eine 64er-Kachel braucht 4096
-Work-Items je Gruppe und überschreitet die GPU-Grenze von 1024, dort startet das
-Programm gar nicht (Portabilitätswert~0). Stufe~5 fragt die Grenze ab und
-vermeidet den Ausfall. Auf der CPU erreicht sie mit 179\,GFLOPS den
-besten Wert, auf den GPUs trotz gleicher Kachel 5 bis 43\,\% weniger als
-Stufe~4, weil DPC++ die erst beim Start gewählte Größe nachbilden muss
-\cite{dpcpp_spec_const}.
+Durchsatz um 19 bis 89\,\%, mit Kacheln im schnellen Speicher der Gruppe
+(Stufe~4) um 28 bis 68\,\% und auf der CPU um das 3,5-Fache -- auf RTX und L40S
+aber 11\,\% weniger als mit Stufe~3. Die beste Kachelgröße hängt vom Gerät ab
+(Abbildung~\ref{fig:ergebnisse}, Tabelle~\ref{tab:kacheln}): Auf allen GPUs sind
+$16 \times 16$ Felder optimal, auf der CPU $32 \times 32$ bzw.\ $64 \times 64$.
+Eine 64er-Kachel braucht 4096 Work-Items je Gruppe, überschreitet die
+GPU-Grenze von 1024 und startet dort gar nicht (Portabilitätswert~0); Stufe~5
+fängt das über die Geräteabfrage ab. Auf der CPU erreicht sie mit
+179\,GFLOPS den besten Wert, auf den GPUs trotz gleicher Kachel 5 bis 43\,\% weniger als
+Stufe~4. Das liegt nicht allein an der nachgebildeten Specialization Constant
+\cite{dpcpp_spec_const}: Ein CUDA-Programm mit ebenfalls erst auf dem Gerät
+gewählter Kachel verliert gegenüber dem fest übersetzten Kernel noch mehr
+(32\,\% auf der L40S, 29\,\% auf der H100, Tabelle~\ref{tab:matmul_cuda}).
+Gegen dieses gleich flexible Gegenstück erreicht SYCL 96 bzw.\ 90\,\%; ein Teil
+des Rückstands gehört also zum Laufzeit-Parameter selbst.\looseness=-1
 
 \paragraph{Abstand zu nativem CUDA.}
-In Stufe~3 liegt SYCL gleichauf (100 bis 108\,\%), fällt in Stufe~4 auf 69 bis
-80\,\% zurück (Tabelle~\ref{tab:matmul_cuda}), weil DPC++ den schnellen
-Gruppenspeicher schlechter übersetzt. Von der Herstellerbibliothek cuBLAS
-\cite{nvidia_cublas} sind beide um den Faktor~5 bis~7 entfernt, weil sie
-Zwischenwerte nicht in Registern halten \cite{volkov2008gemm}.
+In Stufe~3 liegt SYCL gleichauf (99 bis 104\,\%), fällt in Stufe~4 auf 69 bis
+79\,\% zurück (Tabelle~\ref{tab:matmul_cuda}), weil DPC++ den schnellen
+Gruppenspeicher schlechter übersetzt. Von cuBLAS \cite{nvidia_cublas} sind beide
+um den Faktor~5 bis~7 entfernt, weil sie Zwischenwerte nicht in Registern halten
+\cite{volkov2008gemm}.
 
 \subsection{Stencil}\label{sec:e-stencil}
 
 \paragraph{Speichermodell.}
 Stufe~2 erreicht 81 bis 100\,\% des CUDA-Programms
-(Tabellen~\ref{tab:stencil} und~\ref{tab:stencil_stufen}). Der Stencil rechnet
-kaum, deshalb verdeckt keine Rechenzeit die Kosten des Speichermodells.
-Automatisch verschobener Speicher
-kostet bis zu 74\,\% Bandbreite, ein je Lauf neu angelegter Buffer bis zu
-60\,\% und ein wiederverwendeter noch 23 bis 43\,\%.
+(Tabellen~\ref{tab:stencil} und~\ref{tab:stencil_stufen}). Weil der Stencil kaum
+rechnet, verdeckt keine Rechenzeit die Kosten des Speichermodells: Automatisch
+verschobener Speicher kostet bis zu 76\,\% Bandbreite, ein je Lauf neu
+angelegter Buffer bis zu 60\,\%, ein wiederverwendeter noch 23 bis 44\,\%.
 
 \paragraph{Gruppengröße und lokaler Speicher.}
 Den größten Gewinn bringt die selbst gewählte Gruppengröße. Mit 16 Work-Items je
-Gruppe erreicht die H100 101\,\% statt 81\,\%, der Rückstand entstand also
-allein aus der Gruppeneinteilung der Laufzeit. Kacheln samt Rand (Stufe~4)
-lohnen kaum, weil die Zwischenspeicher der Hardware dasselbe leisten. Auf der H100 schaden sie CUDA ($-60\,\%$) stärker als SYCL
-($-20\,\%$), das dort 62\,\% schneller ist.
+Gruppe erreicht die H100 100\,\% statt 81\,\% -- gegen ein CUDA-Gegenstück mit
+derselben Reihe von Gruppengrößen; der Rückstand entstand also allein aus der
+Gruppeneinteilung der Laufzeit. Kacheln samt Rand (Stufe~4) lohnen kaum, weil
+die Hardware-Caches dasselbe leisten; auf der H100 schaden sie CUDA ($-60\,\%$)
+stärker als SYCL ($-20\,\%$), das dort 62\,\% schneller ist.\looseness=-1
 
 \paragraph{Laufzeitanpassung und Indexraum.}
-Stufe~5 kostet durch dasselbe Nachbilden je Kernelstart 12\,\% (L40S) bzw.\
-54\,\% (H100). Nummeriert man das Gitter eindimensional statt zweidimensional,
-kostet das entgegen Abram et al.\ \cite{abram2025sycl} auf allen Geräten 25 bis
-73\,\% Bandbreite.
+Stufe~5 kostet je Kernelstart 12\,\% (L40S) bzw.\ 53\,\% (H100) und ist hier --
+anders als bei der Matrixmultiplikation -- tatsächlich dem Backend zuzurechnen:
+Das CUDA-Gegenstück mit Laufzeit-Kachel verliert nur 2\,\% (L40S) und gewinnt
+auf der H100 sogar 5\,\%. Ein eindimensionaler Indexraum kostet entgegen Abram
+et al.\ \cite{abram2025sycl} auf allen Geräten 25 bis 73\,\% Bandbreite.
 
 \subsection{Reduktion}\label{sec:e-reduktion}
 
@@ -783,22 +800,21 @@ kostet das entgegen Abram et al.\ \cite{abram2025sycl} auf allen Geräten 25 bis
 Addieren alle Work-Items ihren Wert unmittelbar auf dasselbe Ergebnis (Stufe~2),
 braucht SYCL das 6300- bis 20\,500-Fache der CUDA-Zeit
 (Tabellen~\ref{tab:reduktion} und~\ref{tab:reduktion_stufen}). DPC++ nutzt dafür
-nicht den Hardwarebefehl, sondern eine Schleife, die jeden Versuch wiederholt,
-bis kein anderes Work-Item dazwischenkommt. Anders als beim
-Stencil überdeckt das jeden Unterschied zwischen den Speichermodellen
-($\le 0{,}6\,\%$).
+nicht den Hardwarebefehl, sondern eine Schleife, die den Versuch wiederholt, bis
+kein anderes Work-Item dazwischenkommt; anders als beim Stencil überdeckt das
+jeden Unterschied zwischen den Speichermodellen ($\le 0{,}6\,\%$).
 
-\paragraph{Gruppengröße und lokaler Speicher.}
-Den größten Gewinn bringt es, zuerst innerhalb jeder Gruppe paarweise zu
-summieren (Stufen~3/4). Das senkt die Zugriffe auf das Gesamtergebnis von rund
-einer Million auf 4096 und erreicht auf der RTX 96\,\%, je mehr Recheneinheiten
-ein Gerät hat aber nur noch 28\,\% (L40S) und 5\,\% (H100).
-
-\paragraph{Laufzeitanpassung und Abstraktion.}
-Stufe~5 bildet über Geräteabfragen nur noch rund 1100 Gruppen und erreicht auf
-der L40S 99\,\% der NVIDIA-Bibliothek CUB \cite{nvidia_cub}, auf der H100 nur
-21\,\%. Dort schlägt die fertige Reduktion von SYCL mit 37\,\% alle eigenen
-Stufen, sonst bleibt sie dahinter.
+% \enlargethispage: laesst diese Seite eine Zeile laenger werden, damit das
+% Kapitel nicht mit drei Restzeilen auf eine neue Seite laeuft.
+\enlargethispage{\baselineskip}
+\paragraph{Gruppenarbeit und Laufzeitanpassung.}
+Den größten Gewinn bringt paarweises Summieren in der Gruppe (Stufen~3/4): Es
+senkt die Zugriffe auf das Gesamtergebnis von rund einer Million auf 4096 und
+erreicht auf der RTX 96\,\%, mit mehr Recheneinheiten aber nur noch 28\,\%
+(L40S) und 5\,\% (H100). Stufe~5 bildet über Geräteabfragen nur noch rund 1100
+Gruppen: 99\,\% der NVIDIA-Bibliothek CUB \cite{nvidia_cub} auf der L40S, aber
+nur 21\,\% auf der H100. Dort schlägt \texttt{sycl::reduction} mit 33\,\% alle
+eigenen Stufen, sonst bleibt sie dahinter.
 
 \newpage
 % ---------------------------------------------------------------------------
@@ -814,14 +830,14 @@ Programmiermodell dadurch, dass sich seine Konzepte einzeln zuschalten lassen.
 Für eine erste, korrekte Portierung genügen ein flacher Indexraum und
 automatisch verschobener Speicher. Wer mehr Leistung braucht, übernimmt Kopien,
 Gruppeneinteilung und lokalen Speicher selbst. Bequemlichkeit kostet dabei
-messbar, bei speichergebundenen Programmen 23 bis 74\,\% Bandbreite.
+messbar, bei speichergebundenen Programmen 23 bis 76\,\% Bandbreite.
 
 \paragraph{F2 -- Performance-Portabilität.}
 Funktionale Portabilität ist über alle Stufen gegeben, gleich gute Leistung
 stellt sich jedoch nicht von selbst ein. Kachel- und Gruppengröße bleiben an
 die Hardware gebunden: Die auf der CPU beste Kachelgröße überschreitet die
 Grenze aller GPUs, dort startet das Programm gar nicht, und beim Stencil
-entscheidet allein die Gruppengröße zwischen 81 und 101\,\% der
+entscheidet allein die Gruppengröße zwischen 81 und 100\,\% der
 CUDA-Leistung. Geräteabfragen in Stufe~5 verhindern solche Abbrüche und finden
 überall brauchbare Werte, die Auswahl der Stellschrauben nehmen sie dem
 Entwickler aber nicht ab. Welche Stufe sich lohnt, hängt zudem vom Problem ab:
@@ -832,12 +848,24 @@ Speichermodell und die Vermeidung atomarer Engpässe.
 Der Abstand zu nativem CUDA entsteht nicht durch das SYCL-Sprachmodell an sich,
 sondern durch die Codeerzeugung der verwendeten Implementierung für das
 Zielgerät \cite{deakin2020sycl}. Im globalen Speicher erreichen die portablen
-SYCL-Programme 81 bis 108\,\% der CUDA-Leistung -- die Abstraktion ist hier
+SYCL-Programme 81 bis 104\,\% der CUDA-Leistung -- die Abstraktion ist hier
 kostenlos. Messbare Einbrüche treten gezielt dort auf, wo DPC++ Sprachmittel im
 PTX-Backend nachbildet oder ungünstiger übersetzt: beim lokalen Speicher der
-Matrixmultiplikation (69 bis 80\,\%), bei Specialization Constants (5 bis
-43\,\% Verlust auf GPUs) und vor allem bei atomaren Gleitkommaoperationen, die
-durch eine Compare-and-Swap-Schleife bis auf 5\,\% abfallen. Gegenüber den
+Matrixmultiplikation (69 bis 79\,\%) und vor allem bei atomaren
+Gleitkommaoperationen, die durch eine Compare-and-Swap-Schleife bis auf 5\,\%
+abfallen.
+
+Der Verlust der Stufe~5 lässt sich dagegen nicht pauschal der Implementierung
+zuschreiben, wie es ein Vergleich mit fest übersetzten CUDA-Kerneln nahelegt.
+Stellt man ihr ein CUDA-Programm gegenüber, das seine Parameter ebenfalls erst
+auf dem Gerät wählt, erreicht SYCL 86 bis 96\,\%. Welche der beiden Sprachen
+mehr zahlt, hängt dabei vom Problem ab: Beim speichergebundenen Stencil kostet
+die Laufzeitgröße DPC++ 12 bis 53\,\% und CUDA praktisch nichts, bei der
+rechengebundenen Matrixmultiplikation kostet sie CUDA rund 30\,\% und DPC++ nur
+5 bis 13\,\%. Ein Teil des Aufwands gehört also zum Laufzeit-Parameter selbst:
+Ohne beim Übersetzen bekannte Kachelgröße entfallen in beiden Sprachen das
+Abrollen der inneren Schleife und die statische Dimensionierung des lokalen
+Speichers. Gegenüber den
 hochoptimierten Herstellerbibliotheken cuBLAS und CUB bleiben dagegen sowohl
 SYCL als auch die handgeschriebenen CUDA-Kernel deutlich zurück.
 
@@ -892,9 +920,18 @@ an diesen Schwachstellen ändert.
     \texttt{compute\_89}/\texttt{sm\_89} (L40S) und
     \texttt{compute\_90}/\texttt{sm\_90} (H100).
     Der Kernel im globalen Speicher nutzt feste $16 \times 16$-Blöcke
-    und entspricht damit Stufe~3 mit $W = 16$, da CUDA stets eine Blockgröße
+    und entspricht damit Stufe~2, da CUDA stets eine Blockgröße
     verlangt. Der gekachelte Kernel im Shared Memory entspricht Stufe~4 für
-    $T \in \{8, 16, 32, 64\}$.
+    $T \in \{8, 16, 32, 64\}$. Für die Stufen~1, 3 und~5 gibt es seit dem
+    Durchlauf vom 30.11.2026 eigene CUDA-Gegenstücke: \texttt{cudaMallocManaged}
+    als Gegenstück zu \texttt{malloc\_shared} (Stufe~1), eine Blockgröße als
+    Programmargument statt als Übersetzungskonstante (Stufe~3) sowie eine
+    Variante, die ihre Parameter über \texttt{cudaGetDeviceProperties} und eine
+    kurze Probemessung erst auf dem Gerät wählt (Stufe~5). Specialization
+    Constants kennt CUDA nicht; das Gegenstück ist dort dynamischer Shared
+    Memory, dessen Größe ebenfalls erst beim Kernelstart feststeht und dem
+    PTX-Compiler damit keine Konstante ist. Zu Stufe~2b gibt es kein
+    CUDA-Gegenstück, da Buffer und Accessoren ein SYCL-Begriff sind.
     \item cuBLAS. SGEMM in einfacher Genauigkeit (FP32). Die
     TF32-Tensor-Cores sind abgeschaltet
     (\texttt{CUBLAS\_\allowbreak PEDANTIC\_\allowbreak MATH}), damit dieselbe
@@ -911,7 +948,12 @@ an diesen Schwachstellen ändert.
     Kachelgrößen-Experiment (Tabelle~\ref{tab:kacheln}) wurde in einem eigenen
     Durchlauf erfasst, ebenso die Stufenvergleiche von Stencil und Reduktion
     (Tabellen~\ref{tab:stencil_stufen} und~\ref{tab:reduktion_stufen}) am
-    19.11.2026 auf L40S und H100.
+    30.11.2026 auf L40S und H100. Ein erster Durchlauf dieses Tages lieferte auf
+    der H100 für Stufe~5 des Stencils 111\,GB/s statt 729\,GB/s, wobei die beiden
+    sonst gleichwertigen Ladevarianten um 32\,\% auseinanderlagen. Eine
+    Wiederholung auf demselben Treiberstand reproduzierte den Wert nicht; die
+    Tabelle nennt deshalb die Werte der störungsfreien Wiederholung, bei der
+    alle übrigen Varianten mit dem ersten Durchlauf übereinstimmen.
 \end{itemize}
 
 \subsection{Matrixmultiplikation}\label{sec:a-matmul}
@@ -1037,7 +1079,7 @@ $n$ & Kachelgröße & RTX 5060 Ti & L40S & H100 & Ryzen 5 5600X & PP \\
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption[Matrixmultiplikation im Vergleich zu CUDA und cuBLAS]{Matrixmultiplikation im Vergleich zu CUDA und cuBLAS in GFLOPS bei $n = 2048$ (FP32 ohne TF32, Median aus fünf Läufen)}
+\caption[Matrixmultiplikation im Vergleich zu CUDA und cuBLAS]{Matrixmultiplikation im Vergleich zu CUDA und cuBLAS in GFLOPS bei $n = 2048$ (FP32 ohne TF32, Median aus fünf Läufen; CUDA-Werte für L40S und H100 aus dem Durchlauf vom 30.11.2026, -- = nicht gemessen)}
 \label{tab:matmul_cuda}
 \begin{tabular}{@{}l*{6}{r}@{}}
 \toprule
@@ -1045,10 +1087,11 @@ $n$ & Kachelgröße & RTX 5060 Ti & L40S & H100 & Ryzen 5 5600X & PP \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
 Variante ($n = 2048$) & SYCL & CUDA & SYCL & CUDA & SYCL & CUDA \\
 \midrule
-Globaler Speicher ($W = 16$, Stufe~3) & 1595 & 1536  & 5563 & 5173  & 5351 & 5353  \\
-Kachelung ($T = 16$, Stufe~4)         & 1426 & 2055  & 4933 & 6883  & 6348 & 7949  \\
-Kachelung ($T = 32$, Stufe~4)         & 1362 & 1932  & 4815 & 6414  & 5774 & 8538  \\
-cuBLAS SGEMM (FP32)                   & --   & 14333 & --   & 35404 & --   & 46211 \\
+Globaler Speicher ($W = 16$, Stufe~3) & 1595 & 1536  & 5563 & 5390  & 5351 & 5396  \\
+Kachelung ($T = 16$, Stufe~4)         & 1426 & 2055  & 4933 & 7114  & 6348 & 8001  \\
+Kachelung ($T = 32$, Stufe~4)         & 1362 & 1932  & 4815 & 6545  & 5774 & 8591  \\
+Laufzeitwahl der Kachel (Stufe~5)     & 1350 & --    & 4671 & 4850  & 5499 & 6130  \\
+cuBLAS SGEMM (FP32)                   & --   & 14333 & --   & 41529 & --   & 46281 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1079,27 +1122,24 @@ lokaler Speicher ($T = 16$)    &  300,0 &  297,0 &  682,0 &  695,0 & 1237,0 &  7
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption[Leistung je Stufe beim Stencil (GB/s)]{Effektive Bandbreite je Stufe beim Stencil in GB/s ($n = 8192$, 100 Zeitschritte, eigener Durchlauf vom 19.11.2026, Median aus fünf Läufen). Die relativen Angaben beziehen sich auf Stufe~2 desselben Durchlaufs}
+\caption[Leistung je Stufe beim Stencil (GB/s)]{Effektive Bandbreite je Stufe beim Stencil in GB/s ($n = 8192$, 100 Zeitschritte, eigener Durchlauf vom 30.11.2026, Median aus fünf Läufen). Die relativen Angaben beziehen sich auf Stufe~2 desselben Geräts; -- = kein CUDA-Gegenstück}
 \label{tab:stencil_stufen}
-\begin{tabular}{@{}llrrrr@{}}
+\begin{tabular}{@{}ll*{6}{r}@{}}
 \toprule
- & & \multicolumn{2}{c}{L40S} & \multicolumn{2}{c}{H100} \\
-\cmidrule(lr){3-4}\cmidrule(l){5-6}
-Variante ($n = 8192$) & Stufe & GB/s & zu St.\,2 & GB/s & zu St.\,2 \\
+ & & \multicolumn{3}{c}{L40S} & \multicolumn{3}{c}{H100} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Variante ($n = 8192$) & Stufe & SYCL & CUDA & zu St.\,2 & SYCL & CUDA & zu St.\,2 \\
 \midrule
-Gemeinsamer Speicher                     & 1  & 306 & $-54\,\%$ & 410  & $-74\,\%$ \\
-Buffer, je Lauf neu angelegt             & 2b & 421 & $-37\,\%$ & 623  & $-60\,\%$ \\
-Buffer, wiederverwendet                  & 2b & 515 & $-23\,\%$ & 878  & $-43\,\%$ \\
-Gerätespeicher, 2D-Indexraum             & 2  & 668 & --        & 1553 & --        \\
-Gruppengröße $W = 8$                     & 3  & 670 & $\pm 0\,\%$ & 848  & $-45\,\%$ \\
-Gruppengröße $W = 16$                    & 3  & 669 & $\pm 0\,\%$ & 1931 & $+24\,\%$ \\
-Gruppengröße $W = 32$                    & 3  & 700 & $+5\,\%$ & 1569 & $+1\,\%$ \\
-Lokaler Speicher, $B = 16$               & 4  & 682 & $+2\,\%$  & 1238 & $-20\,\%$ \\
-Geräteabfrage, Halo mit Division ($B = 16$) & 5 & 592 & $-11\,\%$ & 716  & $-54\,\%$ \\
-Geräteabfrage, eigene Kachel ($B = 8$ / $16$) & 5 & 587 & $-12\,\%$ & 716  & $-54\,\%$ \\
-\midrule
-CUDA, globaler Speicher ($B = 16$)       & --- & 671 &           & 1910 &           \\
-CUDA, lokaler Speicher ($B = 16$)        & --- & 695 &           & 762  &           \\
+Gemeinsamer Speicher                      & 1  & 307 & 309 & $-54\,\%$   & 379  & 423  & $-76\,\%$ \\
+Buffer, je Lauf neu angelegt              & 2b & 422 & --  & $-37\,\%$   & 627  & --   & $-60\,\%$ \\
+Buffer, wiederverwendet                   & 2b & 516 & --  & $-23\,\%$   & 874  & --   & $-44\,\%$ \\
+Gerätespeicher, 2D-Indexraum              & 2  & 669 & 671 & --          & 1562 & 1931 & --        \\
+Gruppengröße $W = 8$                      & 3  & 670 & 675 & $\pm 0\,\%$ & 848  & 848  & $-46\,\%$ \\
+Gruppengröße $W = 16$                     & 3  & 669 & 671 & $\pm 0\,\%$ & 1938 & 1931 & $+24\,\%$ \\
+Gruppengröße $W = 32$                     & 3  & 701 & 688 & $+5\,\%$    & 1575 & 1738 & $+1\,\%$  \\
+Lokaler Speicher, $B = 16$                & 4  & 682 & 696 & $+2\,\%$    & 1247 & 770  & $-20\,\%$ \\
+Laufzeitwahl, Halo mit Division           & 5  & 592 & --  & $-12\,\%$   & 725  & --   & $-54\,\%$ \\
+Laufzeitwahl, eigene Kachel               & 5  & 587 & 684 & $-12\,\%$   & 729  & 812  & $-53\,\%$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1129,26 +1169,25 @@ eingebaut (\texttt{reduction}/CUB)   & 356,00 &  419,00 & 551,00 &  715,00 & 102
 \begin{table}[H]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\caption[Leistung je Stufe bei der Reduktion (GB/s)]{Effektive Bandbreite je Stufe bei der Reduktion in GB/s ($n = 2^{26}$, eigener Durchlauf vom 19.11.2026, Median aus fünf Läufen). Die letzte Spalte nennt die Zahl der atomaren Zugriffe auf das Gesamtergebnis}
+\setlength{\tabcolsep}{3pt}
+\caption[Leistung je Stufe bei der Reduktion (GB/s)]{Effektive Bandbreite je Stufe bei der Reduktion in GB/s ($n = 2^{26}$, eigener Durchlauf vom 30.11.2026, Median aus fünf Läufen). Die letzte Spalte nennt die Zahl der atomaren Zugriffe auf das Gesamtergebnis; -- = kein CUDA-Gegenstück. \textsuperscript{a}Selbst gewählt wurden $W = 1024$ (SYCL, beide Geräte), $W = 512$ (CUDA, L40S) und $W = 256$ (CUDA, H100)}
 \label{tab:reduktion_stufen}
-\begin{tabular}{@{}llrrl@{}}
+\begin{tabular}{@{}ll*{4}{r}l@{}}
 \toprule
-Variante ($n = 2^{26}$) & Stufe & L40S & H100 & Atomare Zugriffe \\
+ & & \multicolumn{2}{c}{L40S} & \multicolumn{2}{c}{H100} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Variante ($n = 2^{26}$) & Stufe & SYCL & CUDA & SYCL & CUDA & Atomics \\
 \midrule
-Gemeinsamer Speicher                  & 1  & 0,01 (31,1\,s) & 0,01 (38,3\,s) & $2^{20}$ \\
-Gerätespeicher, Atomic je Work-Item   & 2  & 0,01 (31,0\,s) & 0,01 (38,6\,s) & $2^{20}$ \\
-Buffer, je Lauf neu angelegt          & 2b & 0,01 (31,0\,s) & 0,01 (38,5\,s) & $2^{20}$ \\
-Buffer, wiederverwendet               & 2b & 0,01 (31,0\,s) & 0,01 (38,5\,s) & $2^{20}$ \\
-Baum im lokalen Speicher ($W = 256$)  & 3/4 & 211,00 &  111,00 & 4096 \\
-\texttt{reduce\_over\_group} ($W = 256$) & 3/4 & 213,00 &  106,00 & 4096 \\
-Geräteabfrage, $W = 64$               & 5  & 437,00 &  293,00 & ca.\ 1140 \\
-Geräteabfrage, $W = 256$              & 5  & 529,00 &  403,00 & ca.\ 1140 \\
-Geräteabfrage, $W = 1024$ (selbst gewählt) & 5 & 711,00 & 557,00 & ca.\ 1100 \\
-Eingebaut (\texttt{sycl::reduction})  & --- & 607,00 &  827,00 & Implementierung \\
-\midrule
-CUDA, Baum im Shared Memory ($W = 256$) & --- & 742,00 & 2103,00 & 4096 \\
-CUDA/CUB                                & --- & 721,00 & 2704,00 & --- \\
+Gemeinsamer Speicher                       & 1   & 0,01 (31,0\,s) & 141 & 0,01 (38,4\,s) & 111  & $2^{20}$ \\
+Gerätespeicher, Atomic je Item             & 2   & 0,01 (31,0\,s) & 159 & 0,01 (38,6\,s) & 142  & $2^{20}$ \\
+Buffer, je Lauf neu angelegt               & 2b  & 0,01 (31,1\,s) & --  & 0,01 (38,4\,s) & --   & $2^{20}$ \\
+Buffer, wiederverwendet                    & 2b  & 0,01 (31,0\,s) & --  & 0,01 (38,4\,s) & --   & $2^{20}$ \\
+Baum im lokalen Speicher ($W = 256$)       & 3/4 & 205            & 744 & 111            & 2125 & 4096 \\
+\texttt{reduce\_over\_group} ($W = 256$)   & 3/4 & 208            & --  & 105            & --   & 4096 \\
+Laufzeitwahl, $W = 64$                     & 5   & 436            & 658 & 294            & 683  & ca.\ 1140 \\
+Laufzeitwahl, $W = 256$                    & 5   & 528            & 712 & 401            & 2149 & ca.\ 1140 \\
+Laufzeitwahl, selbst gewählt\textsuperscript{a} & 5 & 715            & 726 & 564            & 2149 & ca.\ 1100 \\
+Eingebaut (\texttt{sycl::reduction} / CUB) & --- & 618            & 723 & 892            & 2697 & intern \\
 \bottomrule
 \end{tabular}
 \end{table}

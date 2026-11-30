@@ -1,0 +1,19 @@
+stufe;geraet;n;erster_lauf_ms;median_ms;transfer_ms;gflops;korrekt
+cuda_1_managed;NVIDIA L40S;1024;3.625;0.409;0.000;5249.53;ja
+cuda_2_device_B16;NVIDIA L40S;1024;1.233;0.458;0.583;4693.81;ja
+cuda_4_tiling_T16;NVIDIA L40S;1024;1.180;0.364;0.604;5898.00;ja
+cuda_5_angepasst_T16;NVIDIA L40S;1024;7.364;0.507;0.567;4232.43;ja
+cuda_cublas;NVIDIA L40S;1024;128.924;0.145;0.550;14819.84;ja
+cuda_4_tiling_T8;NVIDIA L40S;1024;1.287;0.477;0.538;4498.73;ja
+cuda_4_tiling_T16;NVIDIA L40S;1024;1.203;0.365;0.558;5890.70;ja
+cuda_4_tiling_T32;NVIDIA L40S;1024;1.219;0.415;0.562;5176.17;ja
+cuda_4_tiling_T64;;1024;;;;;startet_nicht
+cuda_1_managed;NVIDIA L40S;2048;13.643;3.139;0.000;5473.51;ja
+cuda_2_device_B16;NVIDIA L40S;2048;5.785;3.187;2.136;5389.98;ja
+cuda_4_tiling_T16;NVIDIA L40S;2048;4.877;2.415;2.209;7114.30;ja
+cuda_5_angepasst_T16;NVIDIA L40S;2048;52.086;3.542;2.111;4850.11;ja
+cuda_cublas;NVIDIA L40S;2048;37.172;0.414;2.131;41528.57;ja
+cuda_4_tiling_T8;NVIDIA L40S;2048;5.989;3.233;2.302;5313.14;ja
+cuda_4_tiling_T16;NVIDIA L40S;2048;4.904;2.415;2.223;7112.70;ja
+cuda_4_tiling_T32;NVIDIA L40S;2048;5.201;2.625;2.252;6545.09;ja
+cuda_4_tiling_T64;;2048;;;;;startet_nicht

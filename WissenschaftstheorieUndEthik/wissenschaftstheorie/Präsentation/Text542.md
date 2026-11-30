@@ -69,6 +69,6 @@ Und genau hier zerfällt das Dilemma – denn **Fall (b) stimmt nicht!** Sobald 
 
 * **Erstens** geht die **empirische Kreativität** verloren – denn „Infektion“ ist das Scharnier, das verschiedene Theorien überhaupt erst verbindet, zum Beispiel wenn später eine neue Theorie über Antibiotika dazukommt.
 * **Zweitens** geht die **Vereinheitlichung** verloren – statt *einer* gemeinsamen Ursache haben wir nur noch eine unverbundene Liste einzelner Faustregeln für Fieber, Schüttelfrost und Blutwerte.
-* **Und drittens** gehen die **neuartigen Voraussagen** verloren – aus der platten Regel „Kontakt führt zu über 38 Grad“ käme man niemals auf die Idee, dass Fiebersenker die Heilung verzögern könnten.
+* **Und drittens** gehen die **neuartigen Voraussagen** verloren: Die bloße Beobachtungsregel *„Kontakt führt zu über 38 Grad“* beschreibt ja nur, was wir bisher schon gesehen haben – sie verrät uns aber nichts über den Mechanismus dahinter. Erst durch die Theorie (*„eine Infektion löst eine aktive Immunabwehr aus, und Fieber ist Teil dieser Abwehr“*) kommt man überhaupt auf die neuartige Voraussage für eine ganz neue Situation: Wenn man diese Abwehr mit einem Fiebersenker künstlich unterdrückt, könnte das die Heilung verzögern. Aus einer reinen Beobachtungsliste lässt sich so etwas niemals ableiten.
 
 Kurz gesagt: Theoretische Begriffe sind kein überflüssiger Umweg – sie sind genau das, was aus bloßen Beobachtungslisten überhaupt erst eine starke wissenschaftliche Theorie macht.

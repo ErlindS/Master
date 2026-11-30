@@ -43,7 +43,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font
   transition:transform 1050ms cubic-bezier(.62,.02,.24,1);will-change:transform}
 #cam.measuring, #cam.measuring *{transition:none !important}
 @media (prefers-reduced-motion:reduce){
-  #cam, .node, #wires path, #bar, .frag, .story-beat, .vb-fill, .arch-svg g, .sycl-diag, .sycl-slot > *, .prob-card, .mx-ex, .mx-xhead, .mx-explains, .mx-cells, .mx-bibhead, .mx-hw-reveal, .fq-tag, .mx-cell, .mx-cell .chip, .mx-flow-arrows, #mxHead, .concept-vis, .concept-code, .st1-part{transition:none !important}
+  #cam, .node, #wires path, #bar, .frag, .story-beat, .vb-fill, .arch-svg g, .sycl-diag, #syclDiagramCard, .sycl-probs-wrap, #syclProblems, .prob-card, .mx-ex, .mx-xhead, .mx-explains, .mx-cells, .mx-hw-reveal, .fq-tag, .mx-cell, .mx-cell .chip, .mx-flow-arrows, #mxHead, .concept-vis, .concept-code, .st1-part{transition:none !important}
 }
 
 /* ---------- Kanten ---------- */
@@ -81,21 +81,17 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font
   opacity:0;transform:translateY(10px);transition:opacity 480ms ease, transform 480ms ease}
 .node.center-word.reveal .s{opacity:1;transform:none}
 
-/* Gliederung (flache Liste, kein Baum) */
-.ag-row{display:grid;grid-template-columns:108px 540px 1fr;align-items:baseline;gap:28px;padding:34px 42px;
-  transition:opacity 360ms ease, background 320ms ease, border-color 320ms ease}
-.ag-row .ag-num{font-family:var(--mono);font-size:40px;font-weight:700;color:var(--ink)}
-.ag-row .ag-tit{font-size:46px;font-weight:600;color:var(--ink);letter-spacing:-.015em}
-.ag-row .ag-sub{font-size:34px;color:var(--ink);line-height:1.35}
-.ag-row.active{background:var(--surface2);border-color:var(--ink);border-width:2.5px}
-.ag-row.active .ag-tit{color:var(--ink)}
-.ag-row.done{opacity:.42}
-
-/* Forschungsfragen & Antworten (flache Kartenreihe, kein Baum) */
-.fq-row{display:grid;grid-template-columns:108px 1fr;align-items:baseline;gap:28px;padding:36px 44px}
-.fq-row .fq-id{font-family:var(--mono);font-size:42px;font-weight:700;color:var(--ink)}
-.fq-row .fq-txt{font-size:44px;font-weight:600;line-height:1.32;color:var(--ink);letter-spacing:-.015em}
-.fq-row .fq-ans{font-size:38px;font-weight:400;line-height:1.4;color:var(--ink)}
+/* Forschungsfragen & Antworten (flache Kartenreihe, füllt die gesamte Folienhöhe) */
+.card-stack{display:flex;flex-direction:column;gap:26px;flex:1}
+.card-stack > .card{flex:1}
+.card-stack > .fq-row{justify-content:center;align-items:flex-start}
+.fq-row{padding:36px 52px;gap:14px}
+.fq-row .fq-id{font-family:var(--mono);font-size:46px;font-weight:700;color:var(--ink)}
+.fq-row .fq-txt{font-size:50px;font-weight:600;line-height:1.32;color:var(--ink);letter-spacing:-.015em}
+.fq-qhead{display:flex;align-items:baseline;gap:22px;width:100%;padding-bottom:12px;border-bottom:1.5px solid var(--line)}
+.fq-qhead .fq-id{font-size:36px;flex-shrink:0}
+.fq-qhead .fq-q{font-size:31px;font-weight:500;line-height:1.32;color:var(--ink2)}
+.fq-row .fq-ans{font-size:38px;font-weight:400;line-height:1.38;color:var(--ink)}
 .fq-row .fq-ans b{color:var(--ink);font-weight:700}
 
 /* Abschnitts-Überblick (Sub-Tree-Knoten) */
@@ -115,9 +111,10 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font
 /* ---------- Inhalts-Folien (Canvas-Panels im vortrag.html Stil) ---------- */
 .node.panel{background:transparent;border:none;box-shadow:none;padding:0;
   display:flex;flex-direction:column;gap:34px;justify-content:flex-start}
-.p-head{border-bottom:4px solid var(--rule);padding-bottom:22px;display:flex;justify-content:space-between;align-items:flex-end;gap:32px}
+.p-head{border-bottom:4px solid var(--rule);padding-bottom:22px;height:156px;flex-shrink:0;
+  display:flex;justify-content:space-between;align-items:flex-end;gap:32px}
 .p-kicker{font-size:30px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);margin-bottom:8px}
-.p-title{font-size:74px;font-weight:600;letter-spacing:-.025em;line-height:1.12;color:var(--ink)}
+.p-title{font-size:74px;font-weight:600;letter-spacing:-.025em;line-height:1.12;color:var(--ink);white-space:nowrap}
 .p-sub{font-size:36px;color:var(--ink);margin-top:10px}
 
 .stage-track{display:inline-flex;align-items:center;gap:18px;font-size:28px;flex-shrink:0;padding-bottom:6px}
@@ -126,12 +123,12 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font
 .stage-track span.on{background:var(--surface2);color:var(--ink);font-weight:700;border:2px solid var(--ink)}
 
 /* Konzept-Folien (Stufe 1–5): Erst Konzept groß in der Mitte → gleitet nach links, Code entsteht rechts */
-.concept-split{display:grid;grid-template-columns:1120px 1fr;gap:44px;align-items:center}
+.concept-split{display:grid;grid-template-columns:1120px 1fr;gap:44px;align-items:center;flex:1}
 .concept-vis{position:relative;z-index:2;transform-origin:center center;
   transition:transform 760ms cubic-bezier(.55,.02,.24,1)}
 .concept-code{display:flex;flex-direction:column;gap:22px;
   transition:opacity 460ms ease 240ms, transform 460ms cubic-bezier(.22,1,.36,1) 240ms}
-.concept-split.c-center .concept-vis{transform:translateX(720px) scale(1.18)}
+.concept-split.c-center .concept-vis{transform:translateX(720px) scale(1.38)}
 .concept-split.c-center .concept-code{opacity:0;transform:translateX(32px);pointer-events:none;
   transition:opacity 240ms ease, transform 240ms ease}
 .st1-part{opacity:0;transform:translateY(8px);transform-box:fill-box;transform-origin:center;
@@ -171,9 +168,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font
 /* Code-Karten: Text schwarz, nur geänderte/neue Zeilen farblich hinterlegt */
 .code-card{background:var(--surface);border:2px solid var(--line);border-radius:16px;overflow:hidden;
   box-shadow:var(--shadow);display:flex;flex-direction:column}
-.code-bar{background:var(--surface2);border-bottom:1.5px solid var(--line);padding:14px 26px;
-  font-family:var(--mono);font-size:24px;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
-pre.dk{padding:24px 28px;font-family:var(--mono);font-size:25px;line-height:1.54;overflow:auto;white-space:pre;color:var(--ink)}
+.code-bar{background:var(--surface2);border-bottom:1.5px solid var(--line);padding:16px 28px;
+  font-family:var(--mono);font-size:26px;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+pre.dk{padding:26px 28px;font-family:var(--mono);font-size:27px;line-height:1.56;overflow:auto;white-space:pre;color:var(--ink)}
 pre.dk .hl{display:block;background:var(--c4-bg);margin:0 -28px;padding:0 28px}
 pre.dk .hl-warn{display:block;background:var(--c5-bg);margin:0 -28px;padding:0 28px}
 pre.dk .hl-ok{display:block;background:var(--c2-bg);margin:0 -28px;padding:0 28px}
@@ -197,10 +194,15 @@ pre.dk .hl-ok{display:block;background:var(--c2-bg);margin:0 -28px;padding:0 28p
   transform:scale(.975);transition:opacity 520ms ease, transform 520ms cubic-bezier(.3,0,.2,1)}
 .node.sw-card.on{transform:none}
 .node.sw-card.sw-white{background:#ffffff}
+.node.sw-card.sw-gray{background:#888888}
 .node.sw-card.sw-dark{background:#070709;border-color:#26262e}
 .node.sw-card img{width:100%;height:100%;object-fit:cover;display:block}
-.node.sw-card.sw-contain img{object-fit:contain;padding:36px}
-.node.sw-card.sw-jensen img{object-position:62% center}
+.node.sw-card.sw-contain img{object-fit:contain;padding:36px 36px 64px}
+.node.sw-card.sw-jensen img{object-position:68% center}
+.node.sw-card.sw-nvidia img{object-position:center 48%}
+.sw-src{position:absolute;right:18px;bottom:14px;padding:6px 14px;border-radius:8px;
+  font-size:19px;font-weight:500;letter-spacing:.01em;line-height:1.25;
+  background:rgba(21,24,28,.72);color:#f3f5f7;backdrop-filter:blur(4px)}
 .node.sw-card.sw-term{display:flex;flex-direction:column;background:var(--surface);border:2.5px solid var(--c5)}
 .node.sw-card.sw-term .code-bar{padding:20px 30px;font-size:26px}
 .node.sw-card.sw-term pre.dk{flex:1;display:flex;flex-direction:column;justify-content:center;font-size:30px;line-height:1.62;padding:36px 38px}
@@ -218,68 +220,64 @@ pre.dk .hl-ok{display:block;background:var(--c2-bg);margin:0 -28px;padding:0 28p
 .s6 div.nb{background:var(--c4-bg);border-color:var(--c4)}
 .s6 div.ctr{background:var(--c5);border-color:var(--c5)}
 
-/* Methodik: X = 5 Stufen, Y = 3 Beispiele + je 4 Zielgeräte direkt daneben */
+/* Methodik: X = 5 Stufen, Y = 3 Beispiele + je 4 Zielgeräte direkt daneben (volle Folienfläche) */
 #mxHead{transition:opacity 420ms ease}
 #mxHead.mx-head-hide{opacity:0;pointer-events:none}
-.mx-stage{position:relative;width:2240px;height:784px}
+.mx-stage{position:relative;width:2560px;height:928px}
 .mx-ex{position:absolute;left:0;top:0;width:680px;height:300px;display:flex;flex-direction:column;
   align-items:center;justify-content:center;transform-origin:0 0;z-index:6;
   transition:transform 840ms cubic-bezier(.55,.02,.24,1), opacity 420ms ease}
 .mx-ex-title{font-size:54px;font-weight:700;color:var(--ink);line-height:1.12;letter-spacing:-.02em;text-align:center}
 /* Hero (Schritt 1): riesig in voller Breite in der Mitte */
-.mx-stage.mx-hero #mxProb1{transform:translate(30px,228px) scale(1)}
-.mx-stage.mx-hero #mxProb2{transform:translate(780px,228px) scale(1)}
-.mx-stage.mx-hero #mxProb3{transform:translate(1530px,228px) scale(1)}
+.mx-stage.mx-hero #mxProb1{transform:translate(14px,239px) scale(1.50)}
+.mx-stage.mx-hero #mxProb2{transform:translate(924px,239px) scale(1.50)}
+.mx-stage.mx-hero #mxProb3{transform:translate(1680px,239px) scale(1.50)}
 /* Gedockt ohne Geräte (Schritt 2, 3 & Fokus): direkt neben Stufe 1 */
-#mxProb1{transform:translate(220px,171px) scale(.50)}
-#mxProb2{transform:translate(220px,385px) scale(.50)}
-#mxProb3{transform:translate(220px,599px) scale(.50)}
+#mxProb1{transform:translate(312px,194px) scale(.60)}
+#mxProb2{transform:translate(312px,456px) scale(.60)}
+#mxProb3{transform:translate(312px,718px) scale(.60)}
 /* Mit den 4 Geräten je Grafik (Schritt 4+ & Übersicht): Grafiken rücken links an den Rand */
-.mx-stage.mx-has-hw #mxProb1{transform:translate(0px,171px) scale(.50)}
-.mx-stage.mx-has-hw #mxProb2{transform:translate(0px,385px) scale(.50)}
-.mx-stage.mx-has-hw #mxProb3{transform:translate(0px,599px) scale(.50)}
+.mx-stage.mx-has-hw #mxProb1{transform:translate(0px,194px) scale(.60)}
+.mx-stage.mx-has-hw #mxProb2{transform:translate(0px,456px) scale(.60)}
+.mx-stage.mx-has-hw #mxProb3{transform:translate(0px,718px) scale(.60)}
 
-/* F1 links, F2 direkt über der 4-Geräte-Spalte */
-.mx-f1-wrap{position:absolute;left:0;top:48px;width:340px;display:flex;align-items:center;
+/* F1 links, F2 direkt über der 4-Geräte-Spalte, F3 zentriert über den 5 Stufen */
+.mx-f1-wrap{position:absolute;left:0;top:56px;width:408px;display:flex;align-items:center;
   transition:transform 640ms cubic-bezier(.55,.02,.24,1)}
-.mx-stage.mx-focus .mx-f1-wrap{transform:translateX(220px)}
-.mx-f2-wrap{position:absolute;left:348px;top:48px;width:270px;display:flex;align-items:center;justify-content:center}
+.mx-stage.mx-focus .mx-f1-wrap{transform:translateX(312px)}
+.mx-f2-wrap{position:absolute;left:416px;top:56px;width:320px;display:flex;align-items:center;justify-content:center}
+.mx-f3-wrap{position:absolute;left:752px;top:0;width:1808px;display:flex;align-items:center;justify-content:center}
 
-/* X-Achse oben: 5 Stufen + Bibliothek */
-.mx-xhead{position:absolute;left:632px;top:0;width:1608px;height:128px;
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 228px;column-gap:14px;align-items:end;
+/* X-Achse oben: 5 Stufen */
+.mx-xhead{position:absolute;left:752px;top:0;width:1808px;height:152px;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:16px;align-items:end;
   opacity:0;transform:translateY(-14px);
   transition:opacity 440ms ease 260ms, transform 440ms cubic-bezier(.22,1,.36,1) 260ms}
 .mx-xhead.on{opacity:1;transform:none}
 .mx-stage.mx-hero .mx-xhead{transition:opacity 220ms ease, transform 220ms ease}
 .mx-xh{text-align:center;display:flex;flex-direction:column;gap:4px;padding-bottom:18px;border-bottom:2px solid var(--rule)}
-.mx-xh .st-no{font-family:var(--mono);font-size:23px;font-weight:700;color:var(--ink)}
-.mx-xh .st-ti{font-size:27px;font-weight:700;color:var(--ink);line-height:1.15}
-.mx-bibhead{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;
-  padding-bottom:18px;border-bottom:2px solid var(--rule);
-  opacity:0;transform:translateY(8px);transition:opacity 400ms ease, transform 400ms ease}
-.mx-bibhead.on{opacity:1;transform:none}
-.mx-bibhead .rl{font-size:27px;font-weight:700;color:var(--ink)}
+.mx-xh .st-no{font-family:var(--mono);font-size:27px;font-weight:700;color:var(--ink)}
+.mx-xh .st-ti{font-size:32px;font-weight:700;color:var(--ink);line-height:1.15}
 
 /* Schritt 2: 5 saubere, exakt zentrierte Erklärungen direkt unter jeder Stufe */
-.mx-explains{position:absolute;left:632px;top:148px;width:1608px;height:624px;
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 228px;column-gap:14px;align-items:start;
+.mx-explains{position:absolute;left:752px;top:164px;width:1808px;height:764px;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:16px;align-items:start;
   opacity:0;transform:translateY(12px);pointer-events:none;
   transition:opacity 420ms ease 280ms, transform 420ms cubic-bezier(.22,1,.36,1) 280ms}
 .mx-explains.on{opacity:1;transform:none}
 .mx-explains.out{opacity:0;transform:translateY(-10px);transition:opacity 240ms ease, transform 240ms ease}
-.mx-exp{padding:44px 10px 0;text-align:center}
-.mx-exp p{font-size:24px;font-weight:500;line-height:1.48;color:var(--ink2)}
-.mx-exp .mono{font-size:22px;color:var(--ink);font-weight:600}
+.mx-exp{padding:64px 14px 0;text-align:center}
+.mx-exp p{font-size:29px;font-weight:500;line-height:1.48;color:var(--ink2)}
+.mx-exp .mono{font-size:26px;color:var(--ink);font-weight:600}
 
-/* Schritt 3: 3 × 6 Matrix aus großen SYCL- & CUDA-Blöcken */
-.mx-cells{position:absolute;left:632px;top:148px;width:1608px;height:624px;
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 228px;grid-template-rows:repeat(3,196px);
-  column-gap:14px;row-gap:18px;
+/* Schritt 3: 3 × 5 Matrix aus großen SYCL- & CUDA-Blöcken */
+.mx-cells{position:absolute;left:752px;top:164px;width:1808px;height:764px;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,240px);
+  column-gap:16px;row-gap:22px;
   opacity:0;transform:translateY(12px);
   transition:opacity 440ms ease 140ms, transform 440ms cubic-bezier(.22,1,.36,1) 140ms}
 .mx-cells.on{opacity:1;transform:none}
-.mx-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+.mx-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
   border-bottom:1.5px solid var(--line);transition:opacity 420ms ease, border-color 420ms ease}
 .mx-cell.last-row{border-bottom:none}
 .mx-cell .chip{transition:opacity 360ms ease, transform 480ms cubic-bezier(.22,1,.36,1), background 240ms ease, color 240ms ease}
@@ -291,37 +289,36 @@ pre.dk .hl-ok{display:block;background:var(--c2-bg);margin:0 -28px;padding:0 28p
 /* Schritt 6 (Fokus-Übergang → Werkzeugkasten): Nur Matrixmultiplikation × Stufe 1–5 (SYCL) */
 .mx-stage.mx-focus #mxProb2,
 .mx-stage.mx-focus #mxProb3,
-.mx-stage.mx-focus .mx-fade-focus,
-.mx-stage.mx-focus #mxBibHead{opacity:0 !important;pointer-events:none}
+.mx-stage.mx-focus .mx-fade-focus{opacity:0 !important;pointer-events:none}
 .mx-stage.mx-focus .mx-cell{border-bottom-color:transparent}
 .mx-stage.mx-focus .mx-r1-pair .chip-cuda{opacity:0;transform:scale(.9)}
-.mx-stage.mx-focus .mx-r1-pair .chip-sycl{transform:translateY(32px)}
-.mx-flow-arrows{position:absolute;left:632px;top:148px;width:1366px;height:196px;pointer-events:none;
+.mx-stage.mx-focus .mx-r1-pair .chip-sycl{transform:translateY(37px)}
+.mx-flow-arrows{position:absolute;left:752px;top:164px;width:1808px;height:240px;pointer-events:none;
   opacity:0;transition:opacity 480ms ease 260ms}
 .mx-stage.mx-focus .mx-flow-arrows{opacity:1}
 
-.chip{display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:27px;font-weight:700;
-  padding:7px 22px;border-radius:8px;letter-spacing:.01em;white-space:nowrap}
-.chip-sycl{background:var(--accent-soft);color:var(--ink)}
-.chip-cuda{background:var(--surface);color:var(--ink);border:2px solid var(--rule)}
-.chip-lib{color:var(--ink);font-size:27px;padding:4px 0}
-.chip-note{font-size:24px;color:var(--ink2);font-style:italic}
+.chip{display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:32px;font-weight:700;
+  padding:10px 28px;border-radius:10px;letter-spacing:.01em;white-space:nowrap}
+.chip-sycl{background:var(--accent-soft);color:var(--ink);border:2px solid var(--ink)}
+.chip-cuda{background:var(--c2-bg);color:var(--c2);border:2px solid var(--c2)}
+.chip-lib{color:var(--ink);font-size:30px;padding:4px 0}
+.chip-note{font-size:28px;color:var(--ink2);font-style:italic}
 
 /* Schritt 4: 4 Zielgeräte direkt neben jeder der 3 Grafiken (je 4 pro Grafik) */
 .mx-hw-reveal{opacity:0;transform:translateX(-14px);
   transition:opacity 460ms ease 180ms, transform 500ms cubic-bezier(.22,1,.36,1) 180ms}
 .mx-hw-reveal.on{opacity:1;transform:none}
-.mx-hw-col{position:absolute;left:348px;top:148px;width:270px;height:624px;
-  display:grid;grid-template-rows:repeat(3,196px);row-gap:18px;pointer-events:none}
-.mx-hw-grp{display:flex;align-items:center;gap:12px;border-bottom:1.5px solid var(--line);
+.mx-hw-col{position:absolute;left:416px;top:164px;width:320px;height:764px;
+  display:grid;grid-template-rows:repeat(3,240px);row-gap:22px;pointer-events:none}
+.mx-hw-grp{display:flex;align-items:center;gap:14px;border-bottom:1.5px solid var(--line);
   transition:opacity 360ms ease, border-color 360ms ease}
 .mx-hw-grp.last-row{border-bottom:none}
-.mx-hw-brace{flex-shrink:0;width:18px;height:164px}
-.mx-hw-list{display:flex;flex-direction:column;justify-content:center;gap:9px}
-.hw-name{font-size:24px;font-weight:700;color:var(--ink);line-height:1.2;white-space:nowrap}
+.mx-hw-brace{flex-shrink:0;width:22px;height:204px}
+.mx-hw-list{display:flex;flex-direction:column;justify-content:center;gap:12px}
+.hw-name{font-size:29px;font-weight:700;color:var(--ink);line-height:1.2;white-space:nowrap}
 
-.fq-tag{display:inline-flex;align-items:center;font-family:var(--mono);font-size:24px;font-weight:700;
-  padding:7px 18px;border-radius:8px;background:var(--surface);color:var(--ink);border:2px solid var(--ink);letter-spacing:.02em;
+.fq-tag{display:inline-flex;align-items:center;font-family:var(--mono);font-size:27px;font-weight:700;
+  padding:8px 20px;border-radius:9px;background:var(--surface);color:var(--ink);border:2px solid var(--ink);letter-spacing:.02em;
   opacity:0;transform:scale(.92);transition:opacity 380ms ease, transform 380ms cubic-bezier(.22,1,.36,1)}
 .fq-tag.on{opacity:1;transform:none}
 .fq-tag.d2{transition-delay:90ms}
@@ -340,9 +337,10 @@ pre.dk .hl-ok{display:block;background:var(--c2-bg);margin:0 -28px;padding:0 28p
   transition:height 420ms cubic-bezier(.22,1,.36,1)}
 .vb.best .vb-fill{background:var(--c4)}
 .vb.hatch .vb-fill{background:repeating-linear-gradient(45deg,var(--line) 0 7px,var(--surface2) 7px 14px);border:2px solid var(--rule);border-bottom:none}
-.vb-val{position:absolute;bottom:calc(var(--h,0%) + 8px);left:50%;transform:translateX(-50%);
-  font-family:var(--mono);font-size:21px;font-weight:700;color:var(--ink);white-space:nowrap}
-.vb.best .vb-val{color:var(--ink);font-size:23px}
+.vb-val{position:absolute;bottom:calc(var(--h,0%) + 10px);left:50%;transform:translateX(-50%);
+  font-family:var(--mono);font-size:25px;font-weight:700;color:var(--ink);white-space:nowrap;
+  background:var(--bg);padding:1px 6px;border-radius:5px;z-index:4}
+.vb.best .vb-val{color:var(--ink);font-size:27px}
 .vb.crash .vb-val{color:var(--ink);font-size:32px;bottom:14px}
 .vb-labs{display:flex;gap:12px;margin-top:12px;font-family:var(--mono);font-size:23px;color:var(--muted)}
 .vb-labs span{flex:1;text-align:center}
@@ -352,45 +350,67 @@ pre.dk .hl-ok{display:block;background:var(--c2-bg);margin:0 -28px;padding:0 28p
 .hfl{height:100%;background:var(--bar-l40s);border-radius:7px}
 .hfl.blue{background:var(--c4)} .hfl.red{background:var(--c5)} .hfl.green{background:var(--c2)} .hfl.ink{background:var(--ink)} .hfl.muted-b{background:var(--bar-rtx)}
 
-.tx-row{display:grid;grid-template-columns:300px 1fr 250px;align-items:center;gap:24px;font-size:32px}
-.tx-bar{height:58px;border-radius:10px;overflow:hidden;display:flex;background:var(--surface2);border:1.5px solid var(--line)}
-.tx-bar div{height:100%;display:flex;align-items:center;padding:0 18px;font-family:var(--mono);font-size:24px;font-weight:600;color:#fff;white-space:nowrap}
+.tx-row{display:grid;grid-template-columns:360px 1fr 310px;align-items:center;gap:28px;font-size:38px}
+.tx-bar{height:76px;border-radius:12px;overflow:hidden;display:flex;background:var(--surface2);border:1.5px solid var(--line)}
+.tx-bar div{height:100%;display:flex;align-items:center;padding:0 22px;font-family:var(--mono);font-size:28px;font-weight:600;color:#fff;white-space:nowrap}
 
-/* Ergebnis-Matrizen (X = Stufen, Y = 4 Zielgeräte — kachelfrei, Schrift schwarz, Balken farbig) */
+/* Ergebnis-Matrizen (X = Stufen, Y = 4 Zielgeräte — SYCL schwarz oben, CUDA grün darunter) */
+.res-wrap{flex:1;display:flex;flex-direction:column;justify-content:center}
+.res-leg{display:flex;align-items:center;gap:34px;font-family:var(--mono);font-size:26px;font-weight:700;color:var(--ink);margin-bottom:14px}
+.res-leg span{display:inline-flex;align-items:center;gap:12px}
+.res-leg i{display:inline-block;width:30px;height:16px;border-radius:4px}
+.res-leg .sw-sycl{background:var(--ink)}
+.res-leg .sw-cuda{background:var(--c2)}
 .res-tbl{width:100%;border-collapse:collapse}
-.res-tbl th{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--ink);text-align:center;
-  padding:8px 14px 18px;border-bottom:2px solid var(--rule);line-height:1.25}
-.res-tbl th:first-child{text-align:left;width:330px;padding-left:0}
-.res-tbl td{padding:20px 14px;border-bottom:1.5px solid var(--line);vertical-align:middle;text-align:center}
-.res-tbl td:first-child{text-align:left;padding-left:0;font-size:31px;font-weight:700;color:var(--ink);white-space:nowrap}
+.res-tbl th{font-family:var(--mono);font-size:28px;font-weight:700;color:var(--ink);text-align:center;
+  padding:10px 14px 22px;border-bottom:2px solid var(--rule);line-height:1.25}
+.res-tbl th:first-child{text-align:left;width:360px;padding-left:0}
+.res-tbl td{padding:32px 16px;border-bottom:1.5px solid var(--line);vertical-align:middle;text-align:center}
+.res-tbl.stacked td{vertical-align:top;padding:22px 16px}
+.res-tbl.stacked td:first-child{vertical-align:middle}
+.res-tbl td:first-child{text-align:left;padding-left:0;font-size:36px;font-weight:700;color:var(--ink);white-space:nowrap}
 .res-tbl tbody tr:last-child td{border-bottom:none}
-.res-tbl .ref-col{border-left:2px dashed var(--line);padding-left:22px}
-.res-tbl tr.pp-row td{border-top:2px solid var(--rule);border-bottom:none;padding-top:22px;font-family:var(--mono);font-size:32px;font-weight:700;color:var(--ink)}
-.rcell{display:flex;flex-direction:column;align-items:center;gap:8px}
-.rval{font-family:var(--mono);font-size:30px;font-weight:700;color:var(--ink);line-height:1.1;white-space:nowrap}
+.res-tbl .ref-col{border-left:2px dashed var(--line);padding-left:24px}
+.res-tbl tr.pp-row td{border-top:2px solid var(--rule);border-bottom:none;padding-top:28px;font-family:var(--mono);font-size:38px;font-weight:700;color:var(--ink)}
+.rcell{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ritem{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ritem + .ritem{margin-top:6px}
+.ritem.cuda .rval{color:var(--c2)}
+.rval{font-family:var(--mono);font-size:34px;font-weight:700;color:var(--ink);line-height:1.1;white-space:nowrap}
 .rval.dim{color:var(--muted);font-weight:500}
-.rsub{font-family:var(--mono);font-size:19px;color:var(--ink2);font-weight:600}
-.rtrk{width:100%;height:18px;background:var(--surface2);border-radius:5px;overflow:hidden;border:1px solid var(--line)}
-.rbar{height:100%;width:var(--w,0%);background:var(--bar-rtx);border-radius:4px;
+.rsub{font-family:var(--mono);font-size:22px;color:var(--ink2);font-weight:600}
+.rtrk{width:100%;height:19px;background:var(--surface2);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.rbar{height:100%;width:var(--w,0%);background:var(--bar-rtx);border-radius:5px;
   transition:width 420ms cubic-bezier(.22,1,.36,1)}
+.rbar.sycl{background:var(--ink)}
 .rbar.best{background:var(--c4)}
 .rbar.warn{background:var(--c5)}
-.rbar.cuda{background:var(--ink)}
-.rbar.hatch{background:repeating-linear-gradient(45deg,var(--line) 0 6px,var(--surface2) 6px 12px)}
-.rcrash{width:100%;height:34px;border-radius:6px;background:var(--c5-bg);border:1.5px dashed var(--c5);
-  display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:21px;font-weight:700;color:var(--ink)}
+.rbar.cuda{background:var(--c2)}
+.rbar.hatch{background:repeating-linear-gradient(45deg,var(--ink) 0 6px,var(--surface2) 6px 12px)}
+.rcrash{width:100%;height:44px;border-radius:8px;background:var(--c5-bg);border:1.5px dashed var(--c5);
+  display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:25px;font-weight:700;color:var(--ink)}
 
 /* Metriken-Folie (Harter Cut: Zeit & GFLOPS — kachelfrei, Schrift schwarz, Farbe nur in Grafik) */
-.met-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;align-items:stretch;padding:18px 0 6px}
-.met-col{display:flex;flex-direction:column;gap:28px;padding:8px 64px 8px 0}
-.met-col + .met-col{border-left:2px solid var(--rule);padding:8px 0 8px 64px}
-.met-vis{height:210px;display:flex;align-items:center;justify-content:center}
-.met-name{font-size:58px;font-weight:700;color:var(--ink);letter-spacing:-.025em;line-height:1.08;
-  display:flex;align-items:baseline;gap:18px}
-.met-unit{font-family:var(--mono);font-size:30px;font-weight:600;color:var(--ink2)}
-.met-pts{list-style:none;display:flex;flex-direction:column;gap:16px;font-size:32px;line-height:1.42;color:var(--ink)}
-.met-pts li{padding-left:28px;position:relative}
+.met-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;align-items:stretch;padding:16px 0 6px;flex:1}
+.met-col{display:flex;flex-direction:column;justify-content:center;gap:40px;padding:12px 64px 12px 0}
+.met-col + .met-col{border-left:2px solid var(--rule);padding:12px 0 12px 64px}
+.met-vis{height:440px;display:flex;align-items:center;justify-content:center}
+.met-vis svg{width:100%;height:100%;display:block}
+.met-name{font-size:68px;font-weight:700;color:var(--ink);letter-spacing:-.025em;line-height:1.08;
+  display:flex;align-items:baseline;gap:20px}
+.met-unit{font-family:var(--mono);font-size:36px;font-weight:600;color:var(--ink2)}
+.met-pts{list-style:none;display:flex;flex-direction:column;gap:22px;font-size:38px;line-height:1.4;color:var(--ink)}
+.met-pts li{padding-left:52px;position:relative}
 .met-pts li::before{content:'—';position:absolute;left:0;color:var(--ink2)}
+
+/* F2-Folie: Performance-Portabilität (kachelfreies Gruppendiagramm analog zum Gesamtvergleich) */
+.f2-crash-col{flex:3;height:92%;background:var(--c5-bg);border:2.5px dashed var(--c5);border-bottom:none;border-radius:8px 8px 0 0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:12px}
+.vb.cpu-bar .vb-fill{background:repeating-linear-gradient(45deg,var(--line) 0 6px,var(--surface) 6px 12px);border:2px solid var(--ink2);border-bottom:none}
+.sw-cpu{display:inline-block;width:22px;height:22px;border-radius:4px;vertical-align:-3px;margin-right:4px;
+  background:repeating-linear-gradient(45deg,var(--line) 0 4px,var(--surface) 4px 8px);border:2px solid var(--ink2)}
+.f2-pp-tag{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:28px;font-weight:700;color:var(--ink)}
+.f2-pp-tag.bad{color:var(--c5)}
 
 /* Architektur SVG Text-Farben adaptiv */
 .arch-svg text{font-family:var(--font)}
@@ -400,6 +420,8 @@ pre.dk .hl-ok{display:block;background:var(--c2-bg);margin:0 -28px;padding:0 28p
 .arch-svg .box-dark{fill:var(--ink);stroke:var(--ink)}
 .arch-svg .box-soft{fill:var(--surface2);stroke:var(--rule);stroke-width:2}
 .arch-svg .box-blue{fill:var(--c4-bg);stroke:var(--c4);stroke-width:2.8}
+.arch-svg .box-green{fill:var(--c2-bg);stroke:var(--c2);stroke-width:2.8}
+.arch-svg .box-sycl{fill:var(--accent-soft);stroke:var(--ink);stroke-width:2.8}
 .arch-svg .box-red{fill:var(--c5-bg);stroke:var(--c5);stroke-width:2.8}
 .arch-svg .hw-target{transition:opacity 420ms ease}
 .arch-svg .hw-target.hw-off{opacity:.42}
@@ -416,35 +438,27 @@ pre.dk .hl-ok{display:block;background:var(--c2-bg);margin:0 -28px;padding:0 28p
 .arch-svg .txtm{fill:var(--muted)}
 .arch-svg .txtinv{fill:var(--bg)}
 
-/* Folie 1.2: Kamerafahrt-Auftritt, Problemkarten & Crossfade-Slot */
+/* Folie 1.2: Kamerafahrt-Auftritt, Vollbild-Diagramm & Problemkarten */
+.sycl-body{flex:1;display:flex;flex-direction:column;min-height:0}
 .sycl-diag{opacity:0;transform:translateY(22px) scale(.985);
-  transition:opacity 520ms ease 360ms, transform 520ms cubic-bezier(.22,1,.36,1) 360ms}
+  transition:opacity 520ms ease 360ms, transform 520ms cubic-bezier(.22,1,.36,1) 360ms, padding 620ms cubic-bezier(.55,.02,.24,1)}
 .node.on .sycl-diag{opacity:1;transform:none}
-.sycl-slot{display:grid;align-items:center}
-.sycl-slot > *{grid-area:1 / 1;transition:opacity 420ms ease, transform 420ms cubic-bezier(.3,0,.2,1)}
-.sycl-slot > .slot-off{opacity:0;transform:translateY(12px);pointer-events:none}
-.sycl-slot > .slot-dim{opacity:.44;transform:none;pointer-events:none}
+#syclDiagramCard{flex:1 1 0;min-height:0;padding:24px 36px;display:flex;align-items:center;justify-content:center}
+.sycl-body.sycl-full #syclDiagramCard{padding:40px 36px}
+#syclArchSvg{width:100%;height:100%;display:block}
+.sycl-probs-wrap{display:grid;grid-template-rows:1fr;margin:26px -18px -20px;
+  transition:grid-template-rows 620ms cubic-bezier(.55,.02,.24,1), margin 620ms cubic-bezier(.55,.02,.24,1)}
+.sycl-probs-inner{overflow:hidden;min-height:0}
+#syclProblems{padding:8px 18px 20px;transition:opacity 420ms ease}
+#syclProblems.slot-dim{opacity:.44;pointer-events:none}
+.sycl-body.sycl-full .sycl-probs-wrap{grid-template-rows:0fr;margin:0}
+#cam.measuring .sycl-body.sycl-full .sycl-probs-wrap{grid-template-rows:1fr;margin:26px -18px -20px}
+#cam.measuring #syclDiagramCard{flex:0 0 640px;height:640px}
 .prob-card{opacity:0;transform:translateY(14px);
   transition:opacity 420ms ease, transform 420ms cubic-bezier(.3,0,.2,1), background 320ms ease, border-color 320ms ease}
 .prob-card.shown{opacity:1;transform:none}
 .prob-card.prob-active{background:var(--surface2);border-color:var(--ink)}
 .prob-card.prob-active .k, .prob-card.prob-active h3{color:var(--ink)}
-
-/* Vergleichstabelle (Seminararbeit Tab. 1) */
-.cmp-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:30px}
-.cmp-tbl th{font-size:23px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);
-  text-align:center;padding:8px 18px 16px;border-bottom:2px solid var(--line)}
-.cmp-tbl th:first-child{text-align:left;padding-left:20px}
-.cmp-tbl td{padding:13px 18px;text-align:center;border-bottom:1.5px solid var(--line);color:var(--ink);font-weight:600}
-.cmp-tbl td:first-child{text-align:left;padding-left:20px;color:var(--ink);font-weight:600}
-.cmp-tbl tr:last-child td{border-bottom:none}
-.cmp-tbl tr.sycl-row td{background:var(--surface2);color:var(--ink);font-weight:700}
-.cmp-tbl tr.sycl-row td:first-child{border-radius:10px 0 0 10px}
-.cmp-tbl tr.sycl-row td:last-child{border-radius:0 10px 10px 0}
-.cmp-yes{color:var(--ink);font-weight:700}
-.cmp-part{color:var(--ink2);font-weight:600}
-.cmp-no{color:var(--muted);font-weight:500}
-.cmp-tbl tr.sycl-row .cmp-yes{color:var(--ink)}
 
 /* ---------- HUD & Overlays (identisch zu vortrag.html) ---------- */
 #hud{position:fixed;left:0;right:0;bottom:0;height:46px;display:flex;align-items:center;gap:20px;
@@ -453,9 +467,7 @@ pre.dk .hl-ok{display:block;background:var(--c2-bg);margin:0 -28px;padding:0 28p
 #hud b{font-weight:500;color:var(--ink2);text-transform:none;letter-spacing:.01em;font-size:14px}
 #bar{position:fixed;left:0;top:0;height:2.5px;background:var(--accent);width:0;
   transition:width 550ms cubic-bezier(.5,0,.2,1);z-index:21}
-#clock{margin-left:auto;font-variant-numeric:tabular-nums;font-size:13px;cursor:pointer}
-#clock.run{color:var(--ink2)}
-#hud .step-ct{font-family:var(--mono);font-size:12px;color:var(--muted)}
+#hud .step-ct{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted)}
 
 #notes{position:fixed;left:24px;right:24px;bottom:58px;max-width:960px;background:var(--surface);
   border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:16px 20px;
@@ -478,7 +490,6 @@ pre.dk .hl-ok{display:block;background:var(--c2-bg);margin:0 -28px;padding:0 28p
 <div id="hud">
   <span id="chap"></span>
   <b id="cue"></b>
-  <span id="clock" title="Klick oder L: Timer starten/stoppen">00:00</span>
   <span class="step-ct" id="stepCt"></span>
 </div>
 <div id="notes"><span class="cue">Sprechtext</span><span id="ntext"></span></div>
@@ -486,7 +497,7 @@ pre.dk .hl-ok{display:block;background:var(--c2-bg);margin:0 -28px;padding:0 28p
   <p><kbd>&rarr;</kbd> / <kbd>Space</kbd> weiter &nbsp; <kbd>&larr;</kbd> zurück</p>
   <p><kbd>N</kbd> / <kbd>S</kbd> Sprechtext &nbsp; <kbd>P</kbd> Referentenfenster (2. Bildschirm)</p>
   <p><kbd>T</kbd> Code- / Diagramm-Ansicht wechseln &nbsp; <kbd>D</kbd> hell / dunkel</p>
-  <p><kbd>O</kbd> Gliederung &nbsp; <kbd>Pos1</kbd> Anfang &nbsp; <kbd>Ende</kbd> Schluss</p>
+  <p><kbd>Pos1</kbd> Anfang &nbsp; <kbd>Ende</kbd> Schluss</p>
   <p><kbd>L</kbd> Uhr starten / anhalten &nbsp; <kbd>F</kbd> Vollbild &nbsp; <kbd>R</kbd> Layout neu</p>
   <p><kbd>?</kbd> schließen</p>
 </div></div>
@@ -529,11 +540,11 @@ const TITLE = mk({id:'TITLE', cls:'sec', t:'SYCL',
 const SW_STEP = 1240;
 const SW_START = CW/2 - SW_STEP/2;
 const SW_CARDS = [
-  {id:'SW0', cls:'sw-card', html:'<img src="bilder/finger.png" alt="Entwickler">'},
-  {id:'SW1', cls:'sw-card sw-jensen', html:'<img src="bilder/jensen_happy.png" alt="Jensen Huang">'},
-  {id:'SW2', cls:'sw-card sw-white sw-contain', html:'<img src="bilder/image.png" alt="NVIDIA GPU">'},
-  {id:'SW3', cls:'sw-card sw-white sw-contain', html:'<img src="bilder/image%20copy%202.png" alt="NVIDIA Kursverlauf">'},
-  {id:'SW4', cls:'sw-card sw-dark sw-contain', html:'<img src="bilder/image%20copy%203.png" alt="AMD Radeon GPU">'},
+  {id:'SW0', cls:'sw-card sw-white sw-contain', html:'<img src="bilder/intro_finger.jpg" alt="Entwickler"><span class="sw-src">Quelle: J. M. Flagg (1917), Wikimedia Commons · Public Domain</span>'},
+  {id:'SW1', cls:'sw-card sw-jensen', html:'<img src="bilder/intro_jensen.jpg" alt="Jensen Huang"><span class="sw-src">Quelle: Wikimedia Commons (SC18) · CC0</span>'},
+  {id:'SW2', cls:'sw-card sw-nvidia', html:'<img src="bilder/intro_nvidia.jpg" alt="NVIDIA GeForce RTX 3090 Founders Edition"><span class="sw-src">Quelle: A. Kapetanakis (Kaptainvet), Wikimedia Commons · CC BY-SA 4.0</span>'},
+  {id:'SW3', cls:'sw-card sw-gray sw-contain', html:'<img src="bilder/intro_kurs.webp" alt="NVIDIA Aktienkurs"><span class="sw-src">Quelle: Wikimedia Commons (NVIDIA Stock Price) · CC0</span>'},
+  {id:'SW4', cls:'sw-card sw-white sw-contain', html:'<img src="bilder/intro_amd.png" alt="AMD Radeon RX 9060 XT"><span class="sw-src">Quelle: Padgriffin, Wikimedia Commons · CC BY 4.0</span>'},
   {id:'SW5', cls:'sw-card sw-term', html:`
     <div class="code-bar"><span>terminal — bash</span><span class="c-red">exit code 1</span></div>
     <pre class="dk">$ ./simulation_cuda
@@ -544,179 +555,131 @@ $ nvcc matmul.cu -o matmul_amd
 <span class="k-cm">// AMD → HIP · Intel → Level Zero · CPU → OpenMP</span></pre>`},
 ].map((c,i)=>mk({id:c.id, cls:c.cls, html:c.html, tw:1160, tx:SW_START + i*SW_STEP}));
 
-/* Achsen-Koordinaten: gerade nach unten zur Gliederung & seitliches Swipen über Stufen 1–5 */
+/* Achsen-Koordinaten: gerade nach unten & seitliches Swipen über Stufen 1–5 */
 const SW_END_CX = SW_START + 4.5 * SW_STEP;
 const ST_STEP = 3100;
 const ST5_CX = SW_END_CX + 4 * ST_STEP;
-
-/* Gliederung (flache Übersicht, jeweils direkt unter dem vorigen Abschnitt → gerade nach unten) */
-function mkAgenda(id, tx){
-  return mk({id, cls:'panel', tw:2320, tx, html:`
-    <div class="p-head">
-      <div class="p-title">Gliederung</div>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:24px" class="ag-list">
-      <div class="card ag-row" data-sec="1">
-        <span class="ag-num">01</span>
-        <span class="ag-tit">Problem &amp; Idee</span>
-        <span class="ag-sub">Vendor Lock-in · Was ist SYCL? · Forschungsfragen F1–F3</span>
-      </div>
-      <div class="card ag-row" data-sec="2">
-        <span class="ag-num">02</span>
-        <span class="ag-tit">Methodik</span>
-        <span class="ag-sub">3 Flaschenhälse × 5 Stufen · Vier Testgeräte (DACHS)</span>
-      </div>
-      <div class="card ag-row" data-sec="3">
-        <span class="ag-num">03</span>
-        <span class="ag-tit">Werkzeugkasten</span>
-        <span class="ag-sub">Stufen 1–3 (Einstieg &amp; Struktur) · Stufen 4–5 (Tiling &amp; Limits)</span>
-      </div>
-      <div class="card ag-row" data-sec="4">
-        <span class="ag-num">04</span>
-        <span class="ag-tit">Ergebnisse &amp; Fazit</span>
-        <span class="ag-sub">4 Kernzahlen &amp; PTX-Analyse · Antworten auf F1–F3 · Fazit</span>
-      </div>
-    </div>
-  `});
-}
-const P_AG1 = mkAgenda('P_AG1', SW_END_CX);
 
 /* =======================================================================
    2. ABSCHNITT 01 · PROBLEM & IDEE (SYCL-Architektur, F1–F3)
    Direkt unter SW4/SW5 ausgerichtet → gerade Kamerafahrt nach unten!
    ===================================================================== */
 
-const P_SYCL = mk({id:'P_SYCL', cls:'panel', tw:2440, tx:SW_END_CX, html:`
+const P_SYCL = mk({id:'P_SYCL', cls:'panel', tw:2560, tx:SW_END_CX, html:`
   <div class="p-head">
     <div>
-      <div class="p-kicker">1.2 · Problemstellung &amp; SYCL · Khronos Group (C++17)</div>
+      <div class="p-kicker">1.2 Problemstellung</div>
       <div class="p-title" id="s3Heading">Ausgangslage: Herstellerbindung je Plattform</div>
     </div>
-    <span class="mono muted" id="s3Badge" style="font-size:26px">Herstellerspezifisch</span>
   </div>
-  <div class="card sycl-diag" id="syclDiagramCard" style="padding:28px 36px">
-    <svg class="arch-svg" id="syclArchSvg" viewBox="0 0 1240 296" width="100%" role="img" aria-label="SYCL-Codebasis für mehrere Backends und Zielgeräte">
-      <defs>
-        <marker id="a-ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,1L10,5L0,9z" fill="var(--ink)"/></marker>
-        <marker id="a-bad" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,1L10,5L0,9z" fill="var(--c5)"/></marker>
-        <marker id="a-sycl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,1L10,5L0,9z" fill="var(--c4)"/></marker>
-      </defs>
+  <div class="sycl-body sycl-full" id="syclBody">
+    <div class="card sycl-diag" id="syclDiagramCard">
+      <svg class="arch-svg" id="syclArchSvg" viewBox="0 0 1240 380" width="100%" role="img" aria-label="SYCL-Codebasis für mehrere Backends und Zielgeräte">
+        <defs>
+          <marker id="a-cuda" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,1L10,5L0,9z" fill="var(--c2)"/></marker>
+          <marker id="a-sycl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,1L10,5L0,9z" fill="var(--ink)"/></marker>
+        </defs>
 
-      <!-- Ebene 1: Quellcode (oben, wie Abb. 1 der Seminararbeit) -->
-      <g class="sycl-cuda">
-        <rect class="box-red" x="330" y="8" width="580" height="56" rx="10"/>
-        <text x="620" y="44" text-anchor="middle" fill="var(--c5)" font-size="24" font-weight="700">CUDA-Quellcode</text>
-        <line x1="620" y1="64" x2="620" y2="101" stroke="var(--c5)" stroke-width="2.6" marker-end="url(#a-bad)"/>
-      </g>
-      <g class="sycl-new">
-        <rect class="box-top" x="330" y="8" width="580" height="56" rx="10"/>
-        <text class="txt" x="620" y="44" text-anchor="middle" font-size="24" font-weight="700">SYCL-Quellcode</text>
-        <line x1="620" y1="64" x2="620" y2="101" stroke="var(--c4)" stroke-width="2.8" marker-end="url(#a-sycl)"/>
-      </g>
+        <!-- Ebene 1: Quellcode (oben, wie Abb. 1 der Seminararbeit) -->
+        <g class="sycl-cuda">
+          <rect class="box-green" x="330" y="12" width="580" height="68" rx="11"/>
+          <text x="620" y="55" text-anchor="middle" fill="var(--c2)" font-size="26" font-weight="700">CUDA-Quellcode</text>
+          <line x1="620" y1="80" x2="620" y2="139" stroke="var(--c2)" stroke-width="2.8" marker-end="url(#a-cuda)"/>
+        </g>
+        <g class="sycl-new">
+          <rect class="box-sycl" x="330" y="12" width="580" height="68" rx="11"/>
+          <text class="txt" x="620" y="55" text-anchor="middle" font-size="26" font-weight="700">SYCL-Quellcode</text>
+          <line x1="620" y1="80" x2="620" y2="139" stroke="var(--ink)" stroke-width="3" marker-end="url(#a-sycl)"/>
+        </g>
 
-      <!-- Ebene 2: Implementierung / Compiler (Mitte) -->
-      <g class="sycl-cuda">
-        <rect class="box-red" x="220" y="106" width="800" height="58" rx="10"/>
-        <text x="620" y="143" text-anchor="middle" fill="var(--c5)" font-size="23" font-weight="700">Herstellerspezifischer Compiler (nvcc / CUDA)</text>
-      </g>
-      <g class="sycl-new">
-        <rect class="box-blue" x="220" y="106" width="800" height="58" rx="10"/>
-        <text x="620" y="143" text-anchor="middle" fill="var(--c4)" font-size="23" font-weight="700">SYCL-Implementierung (DPC++ / AdaptiveCpp)</text>
-      </g>
+        <!-- Ebene 2: Implementierung / Compiler (Mitte) -->
+        <g class="sycl-cuda">
+          <rect class="box-green" x="220" y="144" width="800" height="72" rx="11"/>
+          <text x="620" y="189" text-anchor="middle" fill="var(--c2)" font-size="25" font-weight="700">Herstellerspezifischer Compiler (nvcc / CUDA)</text>
+        </g>
+        <g class="sycl-new">
+          <rect class="box-sycl" x="220" y="144" width="800" height="72" rx="11"/>
+          <text class="txt" x="620" y="189" text-anchor="middle" font-size="25" font-weight="700">SYCL-Implementierung (DPC++ / AdaptiveCpp)</text>
+        </g>
 
-      <!-- Verbindungen zu den 4 Zielgeräten -->
-      <g class="sycl-cuda">
-        <line x1="620" y1="164" x2="206" y2="224" stroke="var(--ink)" stroke-width="2.6" marker-end="url(#a-ok)"/>
-        <line x1="620" y1="164" x2="482" y2="224" stroke="var(--c5)" stroke-width="2.2" stroke-dasharray="7 5"/>
-        <line x1="620" y1="164" x2="758" y2="224" stroke="var(--c5)" stroke-width="2.2" stroke-dasharray="7 5"/>
-        <line x1="620" y1="164" x2="1034" y2="224" stroke="var(--c5)" stroke-width="2.2" stroke-dasharray="7 5"/>
-        <circle cx="551" cy="194" r="12" fill="var(--surface)"/><text x="551" y="200" text-anchor="middle" fill="var(--c5)" font-size="16" font-weight="800">✕</text>
-        <circle cx="689" cy="194" r="12" fill="var(--surface)"/><text x="689" y="200" text-anchor="middle" fill="var(--c5)" font-size="16" font-weight="800">✕</text>
-        <circle cx="827" cy="194" r="12" fill="var(--surface)"/><text x="827" y="200" text-anchor="middle" fill="var(--c5)" font-size="16" font-weight="800">✕</text>
-      </g>
-      <g class="sycl-new">
-        <line x1="620" y1="164" x2="206" y2="224" stroke="var(--c4)" stroke-width="2.8" marker-end="url(#a-sycl)"/>
-        <line x1="620" y1="164" x2="482" y2="224" stroke="var(--c4)" stroke-width="2.8" marker-end="url(#a-sycl)"/>
-        <line x1="620" y1="164" x2="758" y2="224" stroke="var(--c4)" stroke-width="2.8" marker-end="url(#a-sycl)"/>
-        <line x1="620" y1="164" x2="1034" y2="224" stroke="var(--c4)" stroke-width="2.8" marker-end="url(#a-sycl)"/>
-      </g>
+        <!-- Verbindungen zu den 4 Zielgeräten -->
+        <g class="sycl-cuda">
+          <line x1="620" y1="216" x2="206" y2="294" stroke="var(--c2)" stroke-width="2.8" marker-end="url(#a-cuda)"/>
+          <line x1="620" y1="216" x2="482" y2="294" stroke="var(--c5)" stroke-width="2.4" stroke-dasharray="8 6"/>
+          <line x1="620" y1="216" x2="758" y2="294" stroke="var(--c5)" stroke-width="2.4" stroke-dasharray="8 6"/>
+          <line x1="620" y1="216" x2="1034" y2="294" stroke="var(--c5)" stroke-width="2.4" stroke-dasharray="8 6"/>
+          <circle cx="551" cy="255" r="14" fill="var(--surface)"/><text x="551" y="261" text-anchor="middle" fill="var(--c5)" font-size="18" font-weight="800">✕</text>
+          <circle cx="689" cy="255" r="14" fill="var(--surface)"/><text x="689" y="261" text-anchor="middle" fill="var(--c5)" font-size="18" font-weight="800">✕</text>
+          <circle cx="827" cy="255" r="14" fill="var(--surface)"/><text x="827" y="261" text-anchor="middle" fill="var(--c5)" font-size="18" font-weight="800">✕</text>
+        </g>
+        <g class="sycl-new">
+          <line x1="620" y1="216" x2="206" y2="294" stroke="var(--ink)" stroke-width="3" marker-end="url(#a-sycl)"/>
+          <line x1="620" y1="216" x2="482" y2="294" stroke="var(--ink)" stroke-width="3" marker-end="url(#a-sycl)"/>
+          <line x1="620" y1="216" x2="758" y2="294" stroke="var(--ink)" stroke-width="3" marker-end="url(#a-sycl)"/>
+          <line x1="620" y1="216" x2="1034" y2="294" stroke="var(--ink)" stroke-width="3" marker-end="url(#a-sycl)"/>
+        </g>
 
-      <!-- Ebene 3: Zielgeräte (unten, exakt wie Abb. 1: NVIDIA · AMD · Intel · CPU) -->
-      <g class="hw-target">
-        <rect class="box-soft" x="86" y="228" width="240" height="60" rx="9"/>
-        <text class="txt" x="206" y="255" text-anchor="middle" font-size="21" font-weight="700">NVIDIA</text>
-        <text class="m" x="206" y="277" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">CUDA</text>
-      </g>
-      <g class="hw-target hw-off">
-        <rect class="box-soft" x="362" y="228" width="240" height="60" rx="9"/>
-        <text class="txt" x="482" y="255" text-anchor="middle" font-size="21" font-weight="700">AMD</text>
-        <text class="m" x="482" y="277" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">HIP</text>
-      </g>
-      <g class="hw-target hw-off">
-        <rect class="box-soft" x="638" y="228" width="240" height="60" rx="9"/>
-        <text class="txt" x="758" y="255" text-anchor="middle" font-size="21" font-weight="700">Intel</text>
-        <text class="m" x="758" y="277" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">Level Zero</text>
-      </g>
-      <g class="hw-target hw-off">
-        <rect class="box-soft" x="914" y="228" width="240" height="60" rx="9"/>
-        <text class="txt" x="1034" y="255" text-anchor="middle" font-size="21" font-weight="700">CPU</text>
-        <text class="m" x="1034" y="277" text-anchor="middle" fill="var(--accent)" font-size="14" font-weight="600">OpenCL / OpenMP</text>
-      </g>
-    </svg>
-  </div>
-
-  <!-- Unterer Bereich: fester Crossfade-Slot (kein Layout-Sprung) -->
-  <div class="sycl-slot">
-    <div class="cols-3" id="syclProblems">
-      <div class="card prob-card" data-prob="1">
-        <span class="k">01 · Problem</span>
-        <h3>Herstellerbindung</h3>
-        <p><span class="mono">CUDA</span> läuft nur auf NVIDIA — AMD (<span class="mono">HIP</span>) und Intel (<span class="mono">Level Zero</span>) nutzen eigene Schnittstellen.</p>
-      </div>
-      <div class="card prob-card" data-prob="2">
-        <span class="k">02 · Problem</span>
-        <h3>Mehrfache Codebasen</h3>
-        <p>Wer mehrere Hersteller unterstützt, muss mehrere Implementierungen parallel pflegen.</p>
-      </div>
-      <div class="card prob-card" data-prob="3">
-        <span class="k">03 · Problem</span>
-        <h3>Offene Alternativen</h3>
-        <p>Abstraktion vs. Kontrolle: <span class="mono">OpenCL</span> ist aufwendig, <span class="mono">OpenMP</span> lässt wenig Speicherkontrolle.</p>
-      </div>
+        <!-- Ebene 3: Zielgeräte (unten, exakt wie Abb. 1: NVIDIA · AMD · Intel · CPU) -->
+        <g class="hw-target">
+          <rect class="box-soft" x="86" y="298" width="240" height="72" rx="10"/>
+          <text class="txt" x="206" y="330" text-anchor="middle" font-size="23" font-weight="700">NVIDIA</text>
+          <text class="m" x="206" y="355" text-anchor="middle" fill="var(--c2)" font-size="15.5" font-weight="700">CUDA</text>
+        </g>
+        <g class="hw-target hw-off">
+          <rect class="box-soft" x="362" y="298" width="240" height="72" rx="10"/>
+          <text class="txt" x="482" y="330" text-anchor="middle" font-size="23" font-weight="700">AMD</text>
+          <text class="m" x="482" y="355" text-anchor="middle" fill="var(--accent)" font-size="15.5" font-weight="600">HIP</text>
+        </g>
+        <g class="hw-target hw-off">
+          <rect class="box-soft" x="638" y="298" width="240" height="72" rx="10"/>
+          <text class="txt" x="758" y="330" text-anchor="middle" font-size="23" font-weight="700">Intel</text>
+          <text class="m" x="758" y="355" text-anchor="middle" fill="var(--accent)" font-size="15.5" font-weight="600">Level Zero</text>
+        </g>
+        <g class="hw-target hw-off">
+          <rect class="box-soft" x="914" y="298" width="240" height="72" rx="10"/>
+          <text class="txt" x="1034" y="330" text-anchor="middle" font-size="23" font-weight="700">CPU</text>
+          <text class="m" x="1034" y="355" text-anchor="middle" fill="var(--accent)" font-size="15.5" font-weight="600">OpenCL / OpenMP</text>
+        </g>
+      </svg>
     </div>
 
-    <div class="card slot-off" id="syclCompare" style="padding:22px 32px">
-      <table class="cmp-tbl" aria-label="SYCL im Vergleich zu anderen Programmiermodellen">
-        <thead>
-          <tr>
-            <th scope="col">Programmiermodell</th>
-            <th scope="col">Herstellerunabh.</th>
-            <th scope="col">Offener Standard</th>
-            <th scope="col">Standard-C++</th>
-            <th scope="col">Kontrolle</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>CUDA</td><td><span class="cmp-no">–</span></td><td><span class="cmp-no">–</span></td><td><span class="cmp-part" title="eingeschränkt">(✓)</span></td><td><span class="cmp-yes">✓</span></td></tr>
-          <tr><td>OpenCL</td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-no">–</span></td><td><span class="cmp-yes">✓</span></td></tr>
-          <tr><td>OpenMP-Offload</td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-part" title="eingeschränkt">(✓)</span></td></tr>
-          <tr><td>Kokkos / RAJA</td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-no">–</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-part" title="eingeschränkt">(✓)</span></td></tr>
-          <tr class="sycl-row"><td>SYCL</td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td><td><span class="cmp-yes">✓</span></td></tr>
-        </tbody>
-      </table>
+    <!-- Unterer Bereich: Problemkarten (klappen ab Schritt 1 auf → Diagramm wird gestaucht) -->
+    <div class="sycl-probs-wrap">
+      <div class="sycl-probs-inner">
+        <div class="cols-3" id="syclProblems">
+          <div class="card prob-card" data-prob="1">
+            <span class="k">01 · Ausgangsproblem</span>
+            <h3>Herstellerbindung</h3>
+            <p><span class="mono">CUDA</span> bindet an NVIDIA — AMD (<span class="mono">HIP</span>) und Intel (<span class="mono">Level Zero</span>) erfordern eine Neuentwicklung.</p>
+          </div>
+          <div class="card prob-card" data-prob="2">
+            <span class="k">02 · Ausweg 1</span>
+            <h3>Mehrfache Codebasen</h3>
+            <p>Mehrere Hersteller nativ pflegen: doppelte Optimierung, doppelte Fehlersuche und Code-Drift.</p>
+          </div>
+          <div class="card prob-card" data-prob="3">
+            <span class="k">03 · Ausweg 2</span>
+            <h3>Offene Alternativen</h3>
+            <p>Abstraktion vs. Kontrolle: <span class="mono">OpenCL</span> ist aufwendig, <span class="mono">OpenMP</span> lässt wenig Speicherkontrolle.</p>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 `});
 
 /* 1.3 Forschungsfragen (flache Karten ohne Baum und ohne Über-/Unterüberschriften) */
-const P_FQ = mk({id:'P_FQ', cls:'panel', tw:2440, tx:SW_END_CX, html:`
+const P_FQ = mk({id:'P_FQ', cls:'panel', tw:2560, tx:SW_END_CX, html:`
   <div class="p-head">
-    <div class="p-title">Forschungsfragen</div>
+    <div>
+      <div class="p-kicker">1.3 Forschungsfragen</div>
+      <div class="p-title">Forschungsfragen</div>
+    </div>
   </div>
-  <div style="display:flex;flex-direction:column;gap:28px">
+  <div class="card-stack">
     <div class="card fq-row frag" data-step="1">
       <span class="fq-id">F1</span>
-      <p class="fq-txt">Welche Konzepte stellt SYCL für eine schrittweise Portierung bereit — und wie lösen sie die drei Probleme?</p>
+      <p class="fq-txt">Welche Konzepte stellt SYCL für eine schrittweise Portierung bereit — und wie lösen sie dieses Dilemma?</p>
     </div>
     <div class="card fq-row frag" data-step="2">
       <span class="fq-id">F2</span>
@@ -734,9 +697,12 @@ const P_FQ = mk({id:'P_FQ', cls:'panel', tw:2440, tx:SW_END_CX, html:`
    1: 3 Probleme groß → 2: wandern hoch + 5 Stufen mit Satz → 3: SYCL/CUDA
    → 4: geschweifte Klammer & 4 Geräte → 5: F1 / F2 / F3 Marker
    ===================================================================== */
-const P_METHOD = mk({id:'P_METHOD', cls:'panel', interactive:true, tw:2240, tx:SW_END_CX, html:`
-  <div class="p-head" id="mxHead" style="padding-bottom:14px">
-    <div class="p-title" style="font-size:64px">Methodik &amp; Versuchsaufbau</div>
+const P_METHOD = mk({id:'P_METHOD', cls:'panel', interactive:true, tw:2560, tx:SW_END_CX, html:`
+  <div class="p-head" id="mxHead">
+    <div>
+      <div class="p-kicker">2.1 Methodik</div>
+      <div class="p-title">Methodik &amp; Versuchsaufbau</div>
+    </div>
     <button type="button" class="sm-btn" id="btnMethodAnim">Pause</button>
   </div>
 
@@ -787,12 +753,15 @@ const P_METHOD = mk({id:'P_METHOD', cls:'panel', interactive:true, tw:2240, tx:S
       <div class="mx-ex-title">Reduktion</div>
     </div>
 
-    <!-- Links oben: F1-Marker, darüber über der Gerätespalte: F2-Marker -->
+    <!-- Links oben: F1-Marker, über der Gerätespalte: F2-Marker, über den Stufen: F3-Marker -->
     <div class="mx-f1-wrap">
       <span class="fq-tag" id="mxTagF1">F1 · Konzepte</span>
     </div>
     <div class="mx-f2-wrap mx-fade-focus">
-      <span class="fq-tag d3" id="mxTagF2" style="font-size:22px;padding:7px 14px">F2 · Portabilität</span>
+      <span class="fq-tag d3" id="mxTagF2" style="font-size:25px;padding:8px 16px">F2 · Portabilität</span>
+    </div>
+    <div class="mx-f3-wrap mx-fade-focus">
+      <span class="fq-tag d2" id="mxTagF3">F3 · vs. CUDA</span>
     </div>
 
     <!-- Schritt 4: 4 Zielgeräte direkt neben jeder der 3 Grafiken (je 4 pro Grafik) -->
@@ -835,17 +804,13 @@ const P_METHOD = mk({id:'P_METHOD', cls:'panel', interactive:true, tw:2240, tx:S
       </div>
     </div>
 
-    <!-- X-Achse oben: 5 Stufen + Bibliothek / F3 -->
+    <!-- X-Achse oben: 5 Stufen -->
     <div class="mx-xhead" id="mxXHead">
       <div class="mx-xh"><span class="st-no">Stufe 1</span><span class="st-ti">Queue &amp; Kernel</span></div>
       <div class="mx-xh"><span class="st-no">St. 2 / 2b</span><span class="st-ti">Speicher</span></div>
       <div class="mx-xh"><span class="st-no">Stufe 3</span><span class="st-ti">Work-Groups</span></div>
       <div class="mx-xh"><span class="st-no">Stufe 4</span><span class="st-ti">Lokaler Speicher</span></div>
       <div class="mx-xh"><span class="st-no">Stufe 5</span><span class="st-ti">Geräteanpassung</span></div>
-      <div class="mx-bibhead" id="mxBibHead">
-        <span class="fq-tag d2" id="mxTagF3">F3 · vs. CUDA</span>
-        <span class="rl">Bibliothek</span>
-      </div>
     </div>
 
     <!-- Schritt 2: 5 knappe, sauber ausgerichtete Erklärungen direkt unter jeder Stufe -->
@@ -855,10 +820,9 @@ const P_METHOD = mk({id:'P_METHOD', cls:'panel', interactive:true, tw:2240, tx:S
       <div class="mx-exp"><p>Indexraum selbst gruppieren &amp; per Events ordnen.</p></div>
       <div class="mx-exp"><p>Kacheln je Gruppe in schnellen On-Chip-Speicher laden.</p></div>
       <div class="mx-exp"><p>Kachelgröße erst beim Start per <span class="mono">get_info</span> wählen.</p></div>
-      <div></div>
     </div>
 
-    <!-- Schritt 3: 3 Zeilen (Beispiele) × 6 Spalten (Stufen 1–5 + Bibliothek) -->
+    <!-- Schritt 3: 3 Zeilen (Beispiele) × 5 Spalten (Stufen 1–5) -->
     <div class="mx-cells" id="mxCells">
       <!-- Zeile 1: Matrixmultiplikation (bleibt im Fokus-Übergang!) -->
       <div class="mx-cell mx-r1-pair"><span class="chip chip-sycl" id="mxSycl1">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
@@ -866,32 +830,29 @@ const P_METHOD = mk({id:'P_METHOD', cls:'panel', interactive:true, tw:2240, tx:S
       <div class="mx-cell mx-r1-pair"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell mx-r1-pair"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell"><span class="chip chip-sycl" id="mxSycl5">SYCL</span></div>
-      <div class="mx-cell mx-fade-focus"><span class="chip chip-lib">cuBLAS</span></div>
 
       <!-- Zeile 2: 2D-Stencil -->
+      <div class="mx-cell mx-fade-focus"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
+      <div class="mx-cell mx-fade-focus"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
+      <div class="mx-cell mx-fade-focus"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
+      <div class="mx-cell mx-fade-focus"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell mx-fade-focus"><span class="chip chip-sycl">SYCL</span></div>
-      <div class="mx-cell mx-fade-focus"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
-      <div class="mx-cell mx-fade-focus"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
-      <div class="mx-cell mx-fade-focus"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
-      <div class="mx-cell mx-fade-focus"><span class="chip chip-sycl">SYCL</span></div>
-      <div class="mx-cell mx-fade-focus"><span class="chip-note">—</span></div>
 
       <!-- Zeile 3: Reduktion -->
-      <div class="mx-cell last-row mx-fade-focus"><span class="chip chip-sycl">SYCL</span></div>
+      <div class="mx-cell last-row mx-fade-focus"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell last-row mx-fade-focus"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell last-row mx-fade-focus"><span class="chip-note">mit St. 4</span></div>
       <div class="mx-cell last-row mx-fade-focus"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell last-row mx-fade-focus"><span class="chip chip-sycl">SYCL</span></div>
-      <div class="mx-cell last-row mx-fade-focus"><span class="chip chip-sycl" style="font-size:21px;padding:6px 12px">sycl::reduction</span><span class="chip chip-lib">CUB</span></div>
     </div>
 
     <!-- Schritt 6 (Fokus-Übergang): Verbindungs-Pfeile zwischen Stufe 1 → 2 → 3 → 4 → 5 -->
-    <svg class="mx-flow-arrows" viewBox="0 0 1366 196" width="1366" height="196" aria-hidden="true">
+    <svg class="mx-flow-arrows" viewBox="0 0 1808 240" width="1808" height="240" aria-hidden="true">
       <defs><marker id="a-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1L10,5L0,9z" fill="var(--accent)"/></marker></defs>
-      <line x1="205" y1="98" x2="333" y2="98" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#a-flow)"/>
-      <line x1="481" y1="98" x2="609" y2="98" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#a-flow)"/>
-      <line x1="757" y1="98" x2="885" y2="98" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#a-flow)"/>
-      <line x1="1033" y1="98" x2="1161" y2="98" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#a-flow)"/>
+      <line x1="262" y1="120" x2="451" y2="120" stroke="var(--accent)" stroke-width="3" marker-end="url(#a-flow)"/>
+      <line x1="627" y1="120" x2="816" y2="120" stroke="var(--accent)" stroke-width="3" marker-end="url(#a-flow)"/>
+      <line x1="992" y1="120" x2="1181" y2="120" stroke="var(--accent)" stroke-width="3" marker-end="url(#a-flow)"/>
+      <line x1="1357" y1="120" x2="1546" y2="120" stroke="var(--accent)" stroke-width="3" marker-end="url(#a-flow)"/>
     </svg>
   </div>
 `});
@@ -907,7 +868,10 @@ byId['MX_FOCUS'] = MX_FOCUS;
 
 const P_ST1 = mk({id:'P_ST1', cls:'panel', tw:2560, tx:SW_END_CX, html:`
   <div class="p-head">
-    <div class="p-title">Stufe 1: Aus zwei Schleifen wird ein paralleler Kernel</div>
+    <div>
+      <div class="p-kicker">3.1 Werkzeugkasten</div>
+      <div class="p-title">Stufe 1: Aus zwei Schleifen wird ein paralleler Kernel</div>
+    </div>
     <div class="stage-track"><span class="on">Stufe 1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
   </div>
   <div class="concept-split c-center" id="st1Split">
@@ -981,7 +945,10 @@ const P_ST1 = mk({id:'P_ST1', cls:'panel', tw:2560, tx:SW_END_CX, html:`
 
 const P_ST2 = mk({id:'P_ST2', cls:'panel', interactive:true, tw:2560, tx:SW_END_CX + ST_STEP, html:`
   <div class="p-head">
-    <div class="p-title">Stufe 2 (&amp; 2b): Wer steuert den Datentransfer?</div>
+    <div>
+      <div class="p-kicker">3.2 Werkzeugkasten</div>
+      <div class="p-title">Stufe 2 (&amp; 2b): Wer steuert den Datentransfer?</div>
+    </div>
     <div class="stage-track"><span class="done">1</span><span class="on">Stufe 2 / 2b</span><span>3</span><span>4</span><span>5</span></div>
   </div>
   <div class="concept-split c-center" id="st2Split">
@@ -1040,7 +1007,6 @@ const P_ST2 = mk({id:'P_ST2', cls:'panel', interactive:true, tw:2560, tx:SW_END_
           <button type="button" class="on" id="btnMemUsm">USM Device (Stufe 2)</button>
           <button type="button" id="btnMemBuf">Buffer &amp; Accessor (Stufe 2b)</button>
         </div>
-        <span class="mono muted" style="font-size:22px">Taste T</span>
       </div>
       <div class="code-card" id="codeMemUsm">
         <div class="code-bar"><span>stufe2_usm_device.cpp</span><span>explizite Kopien</span></div>
@@ -1072,7 +1038,10 @@ q.<span class="k-fn">parallel_for</span>(<span class="k-ty">sycl::range</span>&l
 
 const P_ST3 = mk({id:'P_ST3', cls:'panel', tw:2560, tx:SW_END_CX + 2*ST_STEP, html:`
   <div class="p-head">
-    <div class="p-title">Stufe 3: Asynchrone Abhängigkeiten &amp; eigene Work-Groups</div>
+    <div>
+      <div class="p-kicker">3.3 Werkzeugkasten</div>
+      <div class="p-title">Stufe 3: Asynchrone Abhängigkeiten &amp; eigene Work-Groups</div>
+    </div>
     <div class="stage-track"><span class="done">1</span><span class="done">2</span><span class="on">Stufe 3</span><span>4</span><span>5</span></div>
   </div>
   <div class="concept-split c-center" id="st3Split">
@@ -1135,7 +1104,10 @@ const P_ST3 = mk({id:'P_ST3', cls:'panel', tw:2560, tx:SW_END_CX + 2*ST_STEP, ht
 
 const P_ST4 = mk({id:'P_ST4', cls:'panel', interactive:true, tw:2560, tx:SW_END_CX + 3*ST_STEP, html:`
   <div class="p-head">
-    <div class="p-title">Stufe 4: Gemeinsam in Kacheln laden &amp; lokal rechnen</div>
+    <div>
+      <div class="p-kicker">3.4 Werkzeugkasten</div>
+      <div class="p-title">Stufe 4: Gemeinsam in Kacheln laden &amp; lokal rechnen</div>
+    </div>
     <div style="display:flex;align-items:center;gap:20px">
       <button type="button" class="sm-btn" id="btnTileAnim">Pause</button>
       <div class="stage-track"><span class="done">1</span><span class="done">2</span><span class="done">3</span><span class="on">Stufe 4</span><span>5</span></div>
@@ -1188,7 +1160,10 @@ const P_ST4 = mk({id:'P_ST4', cls:'panel', interactive:true, tw:2560, tx:SW_END_
 
 const P_ST5 = mk({id:'P_ST5', cls:'panel', tw:2560, tx:ST5_CX, html:`
   <div class="p-head">
-    <div class="p-title">Stufe 5: Kachelgröße zur Laufzeit &amp; Hardwarelimits</div>
+    <div>
+      <div class="p-kicker">3.5 Werkzeugkasten</div>
+      <div class="p-title">Stufe 5: Kachelgröße zur Laufzeit &amp; Hardwarelimits</div>
+    </div>
     <div class="stage-track"><span class="done">1</span><span class="done">2</span><span class="done">3</span><span class="done">4</span><span class="on">Stufe 5</span></div>
   </div>
   <div class="concept-split c-center" id="st5Split">
@@ -1230,9 +1205,12 @@ h.<span class="k-fn">parallel_for</span>(..., [=](<span class="k-ty">sycl::nd_it
    5. ABSCHNITT 04 · ERGEBNISSE, SYNTHESE & FAZIT
    Metriken (Harter Cut) + Ergebnisse: X-Achse = Stufen, Y-Achse = 4 Zielgeräte
    ===================================================================== */
-const P_METRICS = mk({id:'P_METRICS', cls:'panel', tw:2240, tx:ST5_CX, html:`
+const P_METRICS = mk({id:'P_METRICS', cls:'panel', tw:2560, tx:ST5_CX, html:`
   <div class="p-head">
-    <div class="p-title">Messmetriken</div>
+    <div>
+      <div class="p-kicker">4.1 Metriken</div>
+      <div class="p-title">Messmetriken</div>
+    </div>
   </div>
   <div class="met-grid">
     <div class="met-col">
@@ -1292,9 +1270,12 @@ const P_METRICS = mk({id:'P_METRICS', cls:'panel', tw:2240, tx:ST5_CX, html:`
   </div>
 `});
 
-const P_RES1 = mk({id:'P_RES1', cls:'panel', interactive:true, tw:2360, tx:ST5_CX, html:`
+const P_RES1 = mk({id:'P_RES1', cls:'panel', interactive:true, tw:2560, tx:ST5_CX, html:`
   <div class="p-head">
-    <div class="p-title" id="mmTitle">Matrixmultiplikation — GFLOPS je Stufe (n = 2048)</div>
+    <div>
+      <div class="p-kicker">4.2 Ergebnisse</div>
+      <div class="p-title" id="mmTitle">Matrixmultiplikation — GFLOPS je Stufe (n = 2048)</div>
+    </div>
     <div class="seg" role="group" aria-label="Matmul Ansicht">
       <button type="button" class="on" data-mm="2048">n = 2048</button>
       <button type="button" data-mm="1024">n = 1024</button>
@@ -1302,8 +1283,9 @@ const P_RES1 = mk({id:'P_RES1', cls:'panel', interactive:true, tw:2360, tx:ST5_C
     </div>
   </div>
 
-  <div id="mmMatrix">
-    <table class="res-tbl" aria-label="Matrixmultiplikation GFLOPS: Geräte × Stufen">
+  <div id="mmMatrix" class="res-wrap">
+    <div class="res-leg"><span><i class="sw-sycl"></i>SYCL</span><span><i class="sw-cuda"></i>CUDA</span></div>
+    <table class="res-tbl stacked" aria-label="Matrixmultiplikation GFLOPS: Geräte × Stufen">
       <thead>
         <tr>
           <th>Gerät</th>
@@ -1313,31 +1295,30 @@ const P_RES1 = mk({id:'P_RES1', cls:'panel', interactive:true, tw:2360, tx:ST5_C
           <th>Stufe 3<br>nd_range</th>
           <th>Stufe 4<br>Tiling</th>
           <th>Stufe 5<br>Gerät</th>
-          <th class="ref-col">CUDA<br>Stufe 4</th>
         </tr>
       </thead>
       <tbody id="mmTbody">
-        <tr data-n2048="43,43,28,51,149,176" data-n1024="43,41,31,51,151,179" data-cuda="—">
+        <tr data-n2048="43,43,28,51,149,176" data-n1024="43,41,31,51,151,179" data-cuda2048="0,0,0,0,0,0" data-cuda1024="0,0,0,0,0,0">
           <td>Ryzen 5 5600X</td>
-          <td></td><td></td><td></td><td></td><td></td><td></td><td class="ref-col"></td>
+          <td></td><td></td><td></td><td></td><td></td><td></td>
         </tr>
-        <tr data-n2048="1108,1110,863,1595,1426,1350" data-n1024="1102,1094,645,1573,1388,1240" data-cuda="2055">
+        <tr data-n2048="1108,1110,863,1595,1426,1350" data-n1024="1102,1094,645,1573,1388,1240" data-cuda2048="1518,1536,0,1536,2055,0" data-cuda1024="1556,1437,0,1437,1886,0">
           <td>RTX 5060 Ti</td>
-          <td></td><td></td><td></td><td></td><td></td><td></td><td class="ref-col"></td>
+          <td></td><td></td><td></td><td></td><td></td><td></td>
         </tr>
-        <tr data-n2048="2938,2938,1847,5563,4933,4678" data-n1024="3489,3471,1261,5231,4704,3624" data-cuda="6883">
+        <tr data-n2048="2938,2938,1847,5563,4933,4678" data-n1024="3489,3471,1261,5231,4704,3624" data-cuda2048="5474,5390,0,5390,7114,4850" data-cuda1024="5250,4694,0,4694,5898,4232">
           <td>NVIDIA L40S</td>
-          <td></td><td></td><td></td><td></td><td></td><td></td><td class="ref-col"></td>
+          <td></td><td></td><td></td><td></td><td></td><td></td>
         </tr>
-        <tr data-n2048="4793,4811,2468,5351,6348,5497" data-n1024="6044,6110,1246,4858,5853,3317" data-cuda="7949">
+        <tr data-n2048="4793,4811,2468,5351,6348,5497" data-n1024="6044,6110,1246,4858,5853,3317" data-cuda2048="5432,5396,0,5396,8001,6130" data-cuda1024="5037,4748,0,4748,7017,5656">
           <td>NVIDIA H100</td>
-          <td></td><td></td><td></td><td></td><td></td><td></td><td class="ref-col"></td>
+          <td></td><td></td><td></td><td></td><td></td><td></td>
         </tr>
       </tbody>
     </table>
   </div>
 
-  <div id="mmTxPanel" hidden style="display:flex;flex-direction:column;gap:30px;padding:18px 0">
+  <div id="mmTxPanel" hidden style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:46px;padding:18px 0">
     <div class="tx-row"><b>Ryzen 5 5600X</b><div class="tx-bar"><div style="width:98.8%;background:var(--bar-l40s)">Kernel 398,78 ms</div><div style="width:1.2%;background:var(--c5);padding:0"></div></div><span class="mono">Transfer: 1 %</span></div>
     <div class="tx-row"><b>RTX 5060 Ti</b><div class="tx-bar"><div style="width:78.8%;background:var(--bar-l40s)">Kernel 15,47 ms</div><div style="width:21.2%;background:var(--c5)">4,16 ms</div></div><span class="mono">Transfer: 27 %</span></div>
     <div class="tx-row"><b>NVIDIA L40S</b><div class="tx-bar"><div style="width:72.9%;background:var(--bar-l40s)">Kernel 5,85 ms</div><div style="width:27.1%;background:var(--c5)">2,17 ms</div></div><span class="mono">Transfer: 37 %</span></div>
@@ -1345,73 +1326,17 @@ const P_RES1 = mk({id:'P_RES1', cls:'panel', interactive:true, tw:2360, tx:ST5_C
   </div>
 `});
 
-const P_RES2 = mk({id:'P_RES2', cls:'panel', tw:2360, tx:ST5_CX, html:`
+const P_RES3 = mk({id:'P_RES3', cls:'panel', tw:2560, tx:ST5_CX, html:`
   <div class="p-head">
-    <div class="p-title">Kachelgröße T &amp; Performance-Portabilität (n = 2048)</div>
+    <div>
+      <div class="p-kicker">4.2 Ergebnisse</div>
+      <div class="p-title">2D-Stencil — Effektive Bandbreite in GB/s (n = 8192)</div>
+    </div>
   </div>
 
-  <table class="res-tbl" aria-label="Effizienz je Kachelgröße und Performance-Portabilität">
-    <thead>
-      <tr>
-        <th>Gerät</th>
-        <th>Stufe 4<br>T = 8</th>
-        <th>Stufe 4<br>T = 16</th>
-        <th>Stufe 4<br>T = 32</th>
-        <th>Stufe 4<br>T = 64</th>
-        <th class="ref-col">Stufe 5<br>angepasst</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>Ryzen 5 5600X</td>
-        <td><div class="rcell"><span class="rval">55 %</span><div class="rtrk"><div class="rbar" style="--w:55%"></div></div></div></td>
-        <td><div class="rcell"><span class="rval">88 %</span><div class="rtrk"><div class="rbar" style="--w:88%"></div></div></div></td>
-        <td><div class="rcell"><span class="rval">97 %</span><div class="rtrk"><div class="rbar" style="--w:97%"></div></div></div></td>
-        <td><div class="rcell"><span class="rval">100 %</span><div class="rtrk"><div class="rbar best" style="--w:100%"></div></div></div></td>
-        <td class="ref-col"><div class="rcell"><span class="rval">100 %</span><div class="rtrk"><div class="rbar best" style="--w:100%"></div></div></div></td>
-      </tr>
-      <tr>
-        <td>RTX 5060 Ti</td>
-        <td><div class="rcell"><span class="rval">83 %</span><div class="rtrk"><div class="rbar" style="--w:83%"></div></div></div></td>
-        <td><div class="rcell"><span class="rval">100 %</span><div class="rtrk"><div class="rbar best" style="--w:100%"></div></div></div></td>
-        <td><div class="rcell"><span class="rval">96 %</span><div class="rtrk"><div class="rbar" style="--w:96%"></div></div></div></td>
-        <td><div class="rcell"><div class="rcrash">✗ Abbruch</div></div></td>
-        <td class="ref-col"><div class="rcell"><span class="rval">95 %</span><div class="rtrk"><div class="rbar" style="--w:95%"></div></div></div></td>
-      </tr>
-      <tr>
-        <td>NVIDIA L40S</td>
-        <td><div class="rcell"><span class="rval">85 %</span><div class="rtrk"><div class="rbar" style="--w:85%"></div></div></div></td>
-        <td><div class="rcell"><span class="rval">100 %</span><div class="rtrk"><div class="rbar best" style="--w:100%"></div></div></div></td>
-        <td><div class="rcell"><span class="rval">98 %</span><div class="rtrk"><div class="rbar" style="--w:98%"></div></div></div></td>
-        <td><div class="rcell"><div class="rcrash">✗ Abbruch</div></div></td>
-        <td class="ref-col"><div class="rcell"><span class="rval">95 %</span><div class="rtrk"><div class="rbar" style="--w:95%"></div></div></div></td>
-      </tr>
-      <tr>
-        <td>NVIDIA H100</td>
-        <td><div class="rcell"><span class="rval">69 %</span><div class="rtrk"><div class="rbar" style="--w:69%"></div></div></div></td>
-        <td><div class="rcell"><span class="rval">100 %</span><div class="rtrk"><div class="rbar best" style="--w:100%"></div></div></div></td>
-        <td><div class="rcell"><span class="rval">91 %</span><div class="rtrk"><div class="rbar" style="--w:91%"></div></div></div></td>
-        <td><div class="rcell"><div class="rcrash">✗ Abbruch</div></div></td>
-        <td class="ref-col"><div class="rcell"><span class="rval">87 %</span><div class="rtrk"><div class="rbar" style="--w:87%"></div></div></div></td>
-      </tr>
-      <tr class="pp-row">
-        <td>PP (Pennycook)</td>
-        <td>0,71</td>
-        <td>0,97</td>
-        <td>0,95</td>
-        <td>0,00</td>
-        <td class="ref-col">0,94</td>
-      </tr>
-    </tbody>
-  </table>
-`});
-
-const P_RES3 = mk({id:'P_RES3', cls:'panel', tw:2360, tx:ST5_CX, html:`
-  <div class="p-head">
-    <div class="p-title">2D-Stencil — Effektive Bandbreite in GB/s (n = 8192)</div>
-  </div>
-
-  <table class="res-tbl" aria-label="2D-Stencil Bandbreite in GB/s: Geräte × Stufen">
+  <div class="res-wrap">
+  <div class="res-leg"><span><i class="sw-sycl"></i>SYCL</span><span><i class="sw-cuda"></i>CUDA</span></div>
+  <table class="res-tbl stacked" aria-label="2D-Stencil Bandbreite in GB/s: Geräte × Stufen">
     <thead>
       <tr>
         <th>Gerät</th>
@@ -1421,169 +1346,152 @@ const P_RES3 = mk({id:'P_RES3', cls:'panel', tw:2360, tx:ST5_CX, html:`
         <th>Stufe 3<br>W = 16</th>
         <th>Stufe 4<br>Lokal</th>
         <th>Stufe 5<br>Gerät</th>
-        <th class="ref-col">CUDA<br>Global</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <td>Ryzen 5 5600X</td>
         <td><span class="rval dim">—</span></td>
-        <td><div class="rcell"><span class="rval">15,6</span><div class="rtrk"><div class="rbar best" style="--w:100%"></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">15,6</span><div class="rtrk"><div class="rbar sycl" style="--w:100%"></div></div></div></div></td>
         <td><span class="rval dim">—</span></td>
         <td><span class="rval dim">—</span></td>
-        <td><div class="rcell"><span class="rval">8,7</span><div class="rtrk"><div class="rbar" style="--w:56%"></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">8,7</span><div class="rtrk"><div class="rbar sycl" style="--w:56%"></div></div></div></div></td>
         <td><span class="rval dim">—</span></td>
-        <td class="ref-col"><span class="rval dim">—</span></td>
       </tr>
       <tr>
         <td>RTX 5060 Ti</td>
         <td><span class="rval dim">—</span></td>
-        <td><div class="rcell"><span class="rval">357</span><div class="rtrk"><div class="rbar best" style="--w:97%"></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">357</span><div class="rtrk"><div class="rbar sycl" style="--w:97%"></div></div></div><div class="ritem cuda"><span class="rval">368</span><div class="rtrk"><div class="rbar cuda" style="--w:100%"></div></div></div></div></td>
         <td><span class="rval dim">—</span></td>
         <td><span class="rval dim">—</span></td>
-        <td><div class="rcell"><span class="rval">300</span><div class="rtrk"><div class="rbar" style="--w:82%"></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">300</span><div class="rtrk"><div class="rbar sycl" style="--w:82%"></div></div></div><div class="ritem cuda"><span class="rval">297</span><div class="rtrk"><div class="rbar cuda" style="--w:81%"></div></div></div></div></td>
         <td><span class="rval dim">—</span></td>
-        <td class="ref-col"><div class="rcell"><span class="rval">368</span><div class="rtrk"><div class="rbar cuda" style="--w:100%"></div></div></div></td>
       </tr>
       <tr>
         <td>NVIDIA L40S</td>
-        <td><div class="rcell"><span class="rval">306</span><div class="rtrk"><div class="rbar warn" style="--w:45%"></div></div></div></td>
-        <td><div class="rcell"><span class="rval">668</span><div class="rtrk"><div class="rbar" style="--w:98%"></div></div></div></td>
-        <td><div class="rcell"><span class="rval">515</span><div class="rtrk"><div class="rbar hatch" style="--w:76%"></div></div></div></td>
-        <td><div class="rcell"><span class="rval">669</span><div class="rtrk"><div class="rbar" style="--w:98%"></div></div></div></td>
-        <td><div class="rcell"><span class="rval">682</span><div class="rtrk"><div class="rbar best" style="--w:100%"></div></div></div></td>
-        <td><div class="rcell"><span class="rval">592</span><div class="rtrk"><div class="rbar" style="--w:87%"></div></div></div></td>
-        <td class="ref-col"><div class="rcell"><span class="rval">671</span><div class="rtrk"><div class="rbar cuda" style="--w:98%"></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">307</span><div class="rtrk"><div class="rbar sycl" style="--w:44%"></div></div></div><div class="ritem cuda"><span class="rval">309</span><div class="rtrk"><div class="rbar cuda" style="--w:44%"></div></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">669</span><div class="rtrk"><div class="rbar sycl" style="--w:96%"></div></div></div><div class="ritem cuda"><span class="rval">671</span><div class="rtrk"><div class="rbar cuda" style="--w:96%"></div></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">516</span><div class="rtrk"><div class="rbar hatch" style="--w:74%"></div></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">669</span><div class="rtrk"><div class="rbar sycl" style="--w:96%"></div></div></div><div class="ritem cuda"><span class="rval">671</span><div class="rtrk"><div class="rbar cuda" style="--w:96%"></div></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">682</span><div class="rtrk"><div class="rbar sycl" style="--w:98%"></div></div></div><div class="ritem cuda"><span class="rval">696</span><div class="rtrk"><div class="rbar cuda" style="--w:100%"></div></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">587</span><div class="rtrk"><div class="rbar sycl" style="--w:84%"></div></div></div><div class="ritem cuda"><span class="rval">684</span><div class="rtrk"><div class="rbar cuda" style="--w:98%"></div></div></div></div></td>
       </tr>
       <tr>
         <td>NVIDIA H100</td>
-        <td><div class="rcell"><span class="rval">410</span><div class="rtrk"><div class="rbar warn" style="--w:21%"></div></div></div></td>
-        <td><div class="rcell"><span class="rval">1.553</span><div class="rtrk"><div class="rbar" style="--w:80%"></div></div></div></td>
-        <td><div class="rcell"><span class="rval">878</span><div class="rtrk"><div class="rbar hatch" style="--w:45%"></div></div></div></td>
-        <td><div class="rcell"><span class="rval">1.931</span><div class="rtrk"><div class="rbar best" style="--w:100%"></div></div></div></td>
-        <td><div class="rcell"><span class="rval">1.238</span><div class="rtrk"><div class="rbar" style="--w:64%"></div></div></div></td>
-        <td><div class="rcell"><span class="rval">716</span><div class="rtrk"><div class="rbar" style="--w:37%"></div></div></div></td>
-        <td class="ref-col"><div class="rcell"><span class="rval">1.910</span><div class="rtrk"><div class="rbar cuda" style="--w:99%"></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">379</span><div class="rtrk"><div class="rbar sycl" style="--w:20%"></div></div></div><div class="ritem cuda"><span class="rval">423</span><div class="rtrk"><div class="rbar cuda" style="--w:22%"></div></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">1.562</span><div class="rtrk"><div class="rbar sycl" style="--w:81%"></div></div></div><div class="ritem cuda"><span class="rval">1.931</span><div class="rtrk"><div class="rbar cuda" style="--w:100%"></div></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">874</span><div class="rtrk"><div class="rbar hatch" style="--w:45%"></div></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">1.938</span><div class="rtrk"><div class="rbar sycl" style="--w:100%"></div></div></div><div class="ritem cuda"><span class="rval">1.931</span><div class="rtrk"><div class="rbar cuda" style="--w:100%"></div></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">1.247</span><div class="rtrk"><div class="rbar sycl" style="--w:64%"></div></div></div><div class="ritem cuda"><span class="rval">770</span><div class="rtrk"><div class="rbar cuda" style="--w:40%"></div></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">729</span><div class="rtrk"><div class="rbar sycl" style="--w:38%"></div></div></div><div class="ritem cuda"><span class="rval">812</span><div class="rtrk"><div class="rbar cuda" style="--w:42%"></div></div></div></div></td>
       </tr>
     </tbody>
   </table>
+  </div>
 `});
 
-const P_RES4 = mk({id:'P_RES4', cls:'panel', tw:2360, tx:ST5_CX, html:`
+const P_RES4 = mk({id:'P_RES4', cls:'panel', tw:2560, tx:ST5_CX, html:`
   <div class="p-head">
-    <div class="p-title" id="s15Title">Reduktion — Bandbreite in GB/s &amp; PTX-Code (n = 2²⁶)</div>
-    <span class="mono muted" id="s15Hint" style="font-size:24px">Nächster Klick → Gesamtvergleich CUDA</span>
+    <div>
+      <div class="p-kicker">4.2 Ergebnisse</div>
+      <div class="p-title" id="s15Title">Reduktion — Bandbreite in GB/s (n = 2²⁶)</div>
+    </div>
   </div>
 
-  <div id="s15RedView" style="display:flex;flex-direction:column;gap:28px">
-    <table class="res-tbl" aria-label="Reduktion Bandbreite in GB/s: Geräte × Stufen">
+  <div id="s15RedView" class="res-wrap">
+    <div class="res-leg"><span><i class="sw-sycl"></i>SYCL</span><span><i class="sw-cuda"></i>CUDA / CUB</span></div>
+    <table class="res-tbl stacked" aria-label="Reduktion Bandbreite in GB/s: Geräte × Stufen">
       <thead>
         <tr>
           <th>Gerät</th>
           <th>St. 1–2b<br>Atomic</th>
           <th>St. 3 / 4<br>Baum lokal</th>
           <th>Stufe 5<br>Gerät</th>
-          <th>sycl::<br>reduction</th>
-          <th class="ref-col">CUDA<br>Baum</th>
-          <th>CUB<br>Referenz</th>
+          <th>sycl::reduction<br>/ CUB</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td>Ryzen 5 5600X</td>
-          <td><div class="rcell"><span class="rval">2,4</span><div class="rtrk"><div class="rbar" style="--w:13%"></div></div></div></td>
-          <td><div class="rcell"><span class="rval">17,9</span><div class="rtrk"><div class="rbar best" style="--w:100%"></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">2,4</span><div class="rtrk"><div class="rbar sycl" style="--w:13%"></div></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">17,9</span><div class="rtrk"><div class="rbar sycl" style="--w:100%"></div></div></div></div></td>
           <td><span class="rval dim">—</span></td>
-          <td><div class="rcell"><span class="rval">16,0</span><div class="rtrk"><div class="rbar" style="--w:89%"></div></div></div></td>
-          <td class="ref-col"><span class="rval dim">—</span></td>
-          <td><span class="rval dim">—</span></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">16,0</span><div class="rtrk"><div class="rbar sycl" style="--w:89%"></div></div></div></div></td>
         </tr>
         <tr>
           <td>RTX 5060 Ti</td>
-          <td><div class="rcell"><span class="rval">0,03</span><div class="rtrk"><div class="rbar warn" style="--w:2%"></div></div></div></td>
-          <td><div class="rcell"><span class="rval">404</span><div class="rtrk"><div class="rbar best" style="--w:96%"></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">0,03</span><div class="rtrk"><div class="rbar sycl" style="--w:2%"></div></div></div><div class="ritem cuda"><span class="rval">202</span><div class="rtrk"><div class="rbar cuda" style="--w:48%"></div></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">404</span><div class="rtrk"><div class="rbar sycl" style="--w:96%"></div></div></div><div class="ritem cuda"><span class="rval">419</span><div class="rtrk"><div class="rbar cuda" style="--w:100%"></div></div></div></div></td>
           <td><span class="rval dim">—</span></td>
-          <td><div class="rcell"><span class="rval">356</span><div class="rtrk"><div class="rbar" style="--w:85%"></div></div></div></td>
-          <td class="ref-col"><div class="rcell"><span class="rval">419</span><div class="rtrk"><div class="rbar cuda" style="--w:100%"></div></div></div></td>
-          <td><div class="rcell"><span class="rval">419</span><div class="rtrk"><div class="rbar cuda" style="--w:100%"></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">356</span><div class="rtrk"><div class="rbar sycl" style="--w:85%"></div></div></div><div class="ritem cuda"><span class="rval">419</span><div class="rtrk"><div class="rbar cuda" style="--w:100%"></div></div></div></div></td>
         </tr>
         <tr>
           <td>NVIDIA L40S</td>
-          <td><div class="rcell"><span class="rval">0,01</span><div class="rtrk"><div class="rbar warn" style="--w:2%"></div></div></div></td>
-          <td><div class="rcell"><span class="rval">211</span><div class="rtrk"><div class="rbar" style="--w:28%"></div></div></div></td>
-          <td><div class="rcell"><span class="rval">711</span><div class="rtrk"><div class="rbar best" style="--w:96%"></div></div></div></td>
-          <td><div class="rcell"><span class="rval">607</span><div class="rtrk"><div class="rbar" style="--w:82%"></div></div></div></td>
-          <td class="ref-col"><div class="rcell"><span class="rval">742</span><div class="rtrk"><div class="rbar cuda" style="--w:100%"></div></div></div></td>
-          <td><div class="rcell"><span class="rval">721</span><div class="rtrk"><div class="rbar cuda" style="--w:97%"></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">0,01</span><div class="rtrk"><div class="rbar sycl" style="--w:2%"></div></div></div><div class="ritem cuda"><span class="rval">159</span><div class="rtrk"><div class="rbar cuda" style="--w:21%"></div></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">208</span><div class="rtrk"><div class="rbar sycl" style="--w:28%"></div></div></div><div class="ritem cuda"><span class="rval">744</span><div class="rtrk"><div class="rbar cuda" style="--w:100%"></div></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">715</span><div class="rtrk"><div class="rbar sycl" style="--w:96%"></div></div></div><div class="ritem cuda"><span class="rval">726</span><div class="rtrk"><div class="rbar cuda" style="--w:98%"></div></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">618</span><div class="rtrk"><div class="rbar sycl" style="--w:83%"></div></div></div><div class="ritem cuda"><span class="rval">723</span><div class="rtrk"><div class="rbar cuda" style="--w:97%"></div></div></div></div></td>
         </tr>
         <tr>
           <td>NVIDIA H100</td>
-          <td><div class="rcell"><span class="rval">0,01</span><div class="rtrk"><div class="rbar warn" style="--w:2%"></div></div></div></td>
-          <td><div class="rcell"><span class="rval">111</span><div class="rtrk"><div class="rbar warn" style="--w:4%"></div></div></div></td>
-          <td><div class="rcell"><span class="rval">557</span><div class="rtrk"><div class="rbar" style="--w:21%"></div></div></div></td>
-          <td><div class="rcell"><span class="rval">1.020</span><div class="rtrk"><div class="rbar best" style="--w:38%"></div></div></div></td>
-          <td class="ref-col"><div class="rcell"><span class="rval">2.103</span><div class="rtrk"><div class="rbar cuda" style="--w:78%"></div></div></div></td>
-          <td><div class="rcell"><span class="rval">2.704</span><div class="rtrk"><div class="rbar cuda" style="--w:100%"></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">0,01</span><div class="rtrk"><div class="rbar sycl" style="--w:2%"></div></div></div><div class="ritem cuda"><span class="rval">142</span><div class="rtrk"><div class="rbar cuda" style="--w:5%"></div></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">111</span><div class="rtrk"><div class="rbar sycl" style="--w:4%"></div></div></div><div class="ritem cuda"><span class="rval">2.125</span><div class="rtrk"><div class="rbar cuda" style="--w:79%"></div></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">564</span><div class="rtrk"><div class="rbar sycl" style="--w:21%"></div></div></div><div class="ritem cuda"><span class="rval">2.149</span><div class="rtrk"><div class="rbar cuda" style="--w:80%"></div></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">892</span><div class="rtrk"><div class="rbar sycl" style="--w:33%"></div></div></div><div class="ritem cuda"><span class="rval">2.697</span><div class="rtrk"><div class="rbar cuda" style="--w:100%"></div></div></div></div></td>
         </tr>
       </tbody>
     </table>
-
-    <div class="code-card">
-      <div class="code-bar"><span>PTX-Vergleich · Float-Atomic auf H100 (1,9 ms vs. 39,0 s → Faktor 20.500)</span><span>llc</span></div>
-      <pre class="dk"><span class="hl-ok">atom.global.add.f32 %f1, [%rd1], %f2;                  <span class="k-cm">// CUDA (nvcc): 1 Hardware-Instruktion</span></span>
-<span class="hl-warn">atom.relaxed.gpu.global.cas.b32 %r1, [%rd1], %r2, %r3; <span class="k-cm">// DPC++ (SYCL): CAS-Schleife</span></span></pre>
-    </div>
   </div>
 
-  <div id="s15CudaView" hidden style="display:flex;flex-direction:column;gap:28px">
+  <div id="s15CudaView" hidden style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:28px">
     <div style="padding:12px 4px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
-        <span class="mono" style="font-size:25px;font-weight:700">Relative Leistung zu nativem CUDA / CUB (100 % = gestrichelt)</span>
-        <div style="display:flex;gap:28px;font-size:26px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <span class="mono" style="font-size:29px;font-weight:700">Relative Leistung zu nativem CUDA / CUB (100 % = gestrichelt)</span>
+        <div style="display:flex;gap:32px;font-size:30px">
           <span><b style="color:var(--bar-rtx)">■</b> RTX 5060 Ti</span>
           <span><b style="color:var(--bar-l40s)">■</b> L40S</span>
-          <span><b style="color:var(--c4)">■</b> H100</span>
+          <span><b style="color:var(--bar-h100)">■</b> H100</span>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:40px;height:440px;position:relative;padding-top:38px;border-bottom:3px solid var(--ink)">
-        <div style="position:absolute;left:0;right:0;bottom:55.5%;border-top:3px dashed var(--ink);z-index:2">
-          <span style="position:absolute;right:0;top:-34px;background:var(--bg);padding:2px 10px;font-family:var(--mono);font-size:22px;font-weight:700">100 % = CUDA</span>
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:40px;height:540px;margin-top:44px;position:relative;border-bottom:3px solid var(--ink)">
+        <div style="position:absolute;left:0;right:0;bottom:55.56%;border-top:3px dashed var(--c2);z-index:2;pointer-events:none">
+          <span style="position:absolute;right:0;top:-40px;background:var(--bg);padding:2px 12px;font-family:var(--mono);font-size:26px;font-weight:700;color:var(--c2)">100 % = CUDA</span>
         </div>
         <div style="display:flex;align-items:flex-end;gap:10px;z-index:3">
           <div class="vb" style="--h:57.8%;--c:var(--bar-rtx)"><span class="vb-val">104%</span><div class="vb-fill"></div></div>
-          <div class="vb" style="--h:60.0%;--c:var(--bar-l40s)"><span class="vb-val">108%</span><div class="vb-fill"></div></div>
-          <div class="vb" style="--h:55.5%;--c:var(--c4)"><span class="vb-val">100%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:57.2%;--c:var(--bar-l40s)"><span class="vb-val">103%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:55.0%;--c:var(--bar-h100)"><span class="vb-val">99%</span><div class="vb-fill"></div></div>
         </div>
         <div style="display:flex;align-items:flex-end;gap:10px;z-index:3">
           <div class="vb" style="--h:38.3%;--c:var(--bar-rtx)"><span class="vb-val">69%</span><div class="vb-fill"></div></div>
-          <div class="vb" style="--h:40.0%;--c:var(--bar-l40s)"><span class="vb-val">72%</span><div class="vb-fill"></div></div>
-          <div class="vb" style="--h:44.4%;--c:var(--c4)"><span class="vb-val">80%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:38.3%;--c:var(--bar-l40s)"><span class="vb-val">69%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:43.9%;--c:var(--bar-h100)"><span class="vb-val">79%</span><div class="vb-fill"></div></div>
         </div>
         <div style="display:flex;align-items:flex-end;gap:10px;z-index:3">
           <div class="vb" style="--h:53.9%;--c:var(--bar-rtx)"><span class="vb-val">97%</span><div class="vb-fill"></div></div>
-          <div class="vb" style="--h:55.5%;--c:var(--bar-l40s)"><span class="vb-val">100%</span><div class="vb-fill"></div></div>
-          <div class="vb" style="--h:45.0%;--c:var(--c4)"><span class="vb-val">81%*</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:55.56%;--c:var(--bar-l40s)"><span class="vb-val">100%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:45.0%;--c:var(--bar-h100)"><span class="vb-val">81%*</span><div class="vb-fill"></div></div>
         </div>
         <div style="display:flex;align-items:flex-end;gap:10px;z-index:3">
           <div class="vb" style="--h:56.1%;--c:var(--bar-rtx)"><span class="vb-val">101%</span><div class="vb-fill"></div></div>
           <div class="vb" style="--h:54.4%;--c:var(--bar-l40s)"><span class="vb-val">98%</span><div class="vb-fill"></div></div>
-          <div class="vb" style="--h:90.0%;--c:var(--c4)"><span class="vb-val">162%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:90.0%;--c:var(--bar-h100)"><span class="vb-val">162%</span><div class="vb-fill"></div></div>
         </div>
         <div style="display:flex;align-items:flex-end;gap:10px;z-index:3">
           <div class="vb" style="--h:53.3%;--c:var(--bar-rtx)"><span class="vb-val">96%</span><div class="vb-fill"></div></div>
-          <div class="vb" style="--h:15.5%;--c:var(--c5)"><span class="vb-val">28%</span><div class="vb-fill"></div></div>
-          <div class="vb" style="--h:2.8%;--c:var(--c5)"><span class="vb-val">5%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:15.5%;--c:var(--bar-l40s)"><span class="vb-val">28%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:2.8%;--c:var(--bar-h100)"><span class="vb-val">5%</span><div class="vb-fill"></div></div>
         </div>
         <div style="display:flex;align-items:flex-end;gap:10px;z-index:3">
           <div class="vb" style="--h:47.2%;--c:var(--bar-rtx)"><span class="vb-val">85%</span><div class="vb-fill"></div></div>
-          <div class="vb" style="--h:42.8%;--c:var(--bar-l40s)"><span class="vb-val">77%</span><div class="vb-fill"></div></div>
-          <div class="vb" style="--h:20.5%;--c:var(--c4)"><span class="vb-val">37%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:47.2%;--c:var(--bar-l40s)"><span class="vb-val">85%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:18.3%;--c:var(--bar-h100)"><span class="vb-val">33%</span><div class="vb-fill"></div></div>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:40px;margin-top:20px;text-align:center;font-size:26px;font-weight:700">
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:40px;margin-top:24px;text-align:center;font-size:30px;font-weight:700">
         <div>Matmul global<br><span class="muted" style="font-weight:500">Stufe 3</span></div>
         <div>Matmul Kachel<br><span class="muted" style="font-weight:500">Stufe 4</span></div>
-        <div>Stencil global<br><span class="muted" style="font-weight:500">*St. 3: 101 %</span></div>
+        <div>Stencil global<br><span class="muted" style="font-weight:500">*St. 3: 100 %</span></div>
         <div>Stencil lokal<br><span class="muted" style="font-weight:500">Stufe 4</span></div>
         <div>Reduktion Baum<br><span class="muted" style="font-weight:500">Float-Atomic</span></div>
         <div>sycl::reduction<br><span class="muted" style="font-weight:500">vs. CUB</span></div>
@@ -1592,48 +1500,125 @@ const P_RES4 = mk({id:'P_RES4', cls:'panel', tw:2360, tx:ST5_CX, html:`
   </div>
 `});
 
-/* Synthese: Antworten auf F1–F3 (flache Karten, spiegelt Folie 1.3) */
-const P_ANS = mk({id:'P_ANS', cls:'panel', tw:2440, tx:ST5_CX, html:`
+/* Ergebnis F2: Portabilität über CPU & GPUs (kachelfreies Balkendiagramm wie Gesamtvergleich) */
+const P_F2 = mk({id:'P_F2', cls:'panel', tw:2560, tx:ST5_CX, html:`
   <div class="p-head">
-    <div class="p-title">Antworten auf die Forschungsfragen</div>
+    <div>
+      <div class="p-kicker">4.2 Ergebnisse · F2</div>
+      <div class="p-title">Performance-Portabilität — CPU &amp; GPUs im Vergleich</div>
+    </div>
   </div>
-  <div style="display:flex;flex-direction:column;gap:28px">
-    <div class="card fq-row frag" data-step="1">
-      <span class="fq-id">F1</span>
-      <p class="fq-ans"><b>Abgestufter Baukasten:</b> Stufe 1 löst Herstellerbindung sofort (1 Binary für CPU &amp; GPU); Stufen 2–5 skalieren stufenlos zwischen Komfort (<span class="mono">malloc_shared</span>) und Kontrolle (<span class="mono">malloc_device</span>, <span class="mono">nd_range</span>, <span class="mono">local_accessor</span>).</p>
-    </div>
-    <div class="card fq-row frag" data-step="2">
-      <span class="fq-id">F2</span>
-      <p class="fq-ans"><b>Funktional portabel — Tuning bleibt nötig:</b> Harte Limits (<span class="mono">T = 64</span> crasht auf GPUs) und die Problemklasse (Matmul → Tiling · Stencil → <span class="mono">malloc_device</span> + <span class="mono">W = 16</span>) bleiben gerätespezifisch.</p>
-    </div>
-    <div class="card fq-row frag" data-step="3">
-      <span class="fq-id">F3</span>
-      <p class="fq-ans"><b>Abstraktion kostenlos — Backend entscheidet:</b> 81–108 % von CUDA im globalen Speicher; Einbrüche bei Local Memory (69–80 %), Spec. Constants (5–43 %) und Float-Atomics (5 %) liegen im DPC++-PTX-Backend.</p>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <div style="padding:12px 4px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <span class="mono" style="font-size:29px;font-weight:700">Effizienz relativ zum Geräte-Optimum (Matmul · n = 2048)</span>
+        <div style="display:flex;gap:32px;font-size:30px">
+          <span><i class="sw-cpu"></i> Ryzen 5 5600X</span>
+          <span><b style="color:var(--bar-rtx)">■</b> RTX 5060 Ti</span>
+          <span><b style="color:var(--bar-l40s)">■</b> L40S</span>
+          <span><b style="color:var(--bar-h100)">■</b> H100</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:56px;height:520px;margin-top:48px;position:relative;border-bottom:3px solid var(--ink)">
+        <div style="position:absolute;left:0;right:0;bottom:92%;border-top:2px dashed var(--rule);z-index:2;pointer-events:none"></div>
+        <div style="display:flex;align-items:flex-end;gap:10px;z-index:3">
+          <div class="vb cpu-bar" style="--h:50.6%"><span class="vb-val">55%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:76.4%;--c:var(--bar-rtx)"><span class="vb-val">83%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:78.2%;--c:var(--bar-l40s)"><span class="vb-val">85%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:63.5%;--c:var(--bar-h100)"><span class="vb-val">69%</span><div class="vb-fill"></div></div>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:10px;z-index:3">
+          <div class="vb cpu-bar" style="--h:81.0%"><span class="vb-val">88%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:92.0%;--c:var(--bar-rtx)"><span class="vb-val">100%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:92.0%;--c:var(--bar-l40s)"><span class="vb-val">100%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:92.0%;--c:var(--bar-h100)"><span class="vb-val">100%</span><div class="vb-fill"></div></div>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:10px;z-index:3">
+          <div class="vb cpu-bar" style="--h:89.2%"><span class="vb-val">97%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:88.3%;--c:var(--bar-rtx)"><span class="vb-val">96%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:90.2%;--c:var(--bar-l40s)"><span class="vb-val">98%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:83.7%;--c:var(--bar-h100)"><span class="vb-val">91%</span><div class="vb-fill"></div></div>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:10px;z-index:3">
+          <div class="vb cpu-bar" style="--h:92.0%"><span class="vb-val">100%</span><div class="vb-fill"></div></div>
+          <div class="f2-crash-col">
+            <span class="mono" style="font-size:32px;font-weight:700;color:var(--c5)">✗ Abbruch</span>
+            <span class="mono" style="font-size:23px;font-weight:700;color:var(--c5)">4096 &gt; 1024 WI</span>
+            <span style="font-size:24px;color:var(--ink2)">alle 3 GPUs</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:10px;z-index:3">
+          <div class="vb cpu-bar" style="--h:92.0%"><span class="vb-val">100%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:87.4%;--c:var(--bar-rtx)"><span class="vb-val">95%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:87.4%;--c:var(--bar-l40s)"><span class="vb-val">95%</span><div class="vb-fill"></div></div>
+          <div class="vb" style="--h:80.0%;--c:var(--bar-h100)"><span class="vb-val">87%</span><div class="vb-fill"></div></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:56px;margin-top:24px;text-align:center;font-size:32px;font-weight:700">
+        <div><span class="mono">T = 8</span><br><span class="f2-pp-tag">PP = 0,71</span></div>
+        <div><span class="mono">T = 16</span><br><span class="f2-pp-tag">PP = 0,97</span></div>
+        <div><span class="mono">T = 32</span><br><span class="f2-pp-tag">PP = 0,95</span></div>
+        <div><span class="mono">T = 64</span><br><span class="f2-pp-tag bad">PP = 0,00</span></div>
+        <div>Stufe 5<br><span class="f2-pp-tag">PP = 0,94</span></div>
+      </div>
     </div>
   </div>
 `});
 
-const P_FAZIT = mk({id:'P_FAZIT', cls:'panel', tw:2500, tx:ST5_CX, html:`
+/* Synthese: Antworten auf F1–F3 (flache Karten, spiegelt Folie 1.3) */
+const P_ANS = mk({id:'P_ANS', cls:'panel', tw:2560, tx:ST5_CX, html:`
   <div class="p-head">
     <div>
-      <div class="p-kicker">Schlusswort</div>
+      <div class="p-kicker">4.3 Synthese</div>
+      <div class="p-title">Antworten auf die Forschungsfragen</div>
+    </div>
+  </div>
+  <div class="card-stack">
+    <div class="card fq-row frag" data-step="1">
+      <div class="fq-qhead">
+        <span class="fq-id">F1</span>
+        <span class="fq-q">Welche Konzepte stellt SYCL für eine schrittweise Portierung bereit — und wie lösen sie die drei Probleme?</span>
+      </div>
+      <p class="fq-ans"><b>Abgestufter Baukasten:</b> Stufe 1 löst Herstellerbindung sofort (1 Binary für CPU &amp; GPU); Stufen 2–5 skalieren stufenlos zwischen Komfort (<span class="mono">malloc_shared</span>) und Kontrolle (<span class="mono">malloc_device</span>, <span class="mono">nd_range</span>, <span class="mono">local_accessor</span>).</p>
+    </div>
+    <div class="card fq-row frag" data-step="2">
+      <div class="fq-qhead">
+        <span class="fq-id">F2</span>
+        <span class="fq-q">Welche Stufen laufen unverändert über CPU und GPUs — und welche Parameter bleiben gerätespezifisch?</span>
+      </div>
+      <p class="fq-ans"><b>Funktional portabel — Tuning bleibt nötig:</b> Harte Limits (<span class="mono">T = 64</span> crasht auf GPUs) und die Problemklasse (Matmul → Tiling · Stencil → <span class="mono">malloc_device</span> + <span class="mono">W = 16</span>) bleiben gerätespezifisch.</p>
+    </div>
+    <div class="card fq-row frag" data-step="3">
+      <div class="fq-qhead">
+        <span class="fq-id">F3</span>
+        <span class="fq-q">Inwieweit erreicht portables SYCL auf NVIDIA-GPUs das Niveau von CUDA — und wodurch entstehen Leistungsunterschiede?</span>
+      </div>
+      <p class="fq-ans"><b>Abstraktion kostenlos — Backend entscheidet:</b> 81–104 % von CUDA im globalen Speicher; Einbrüche bei Local Memory (69–79 %) und Float-Atomics (5 %) liegen im DPC++-PTX-Backend. Laufzeit-Parameter (Stufe 5) kosten <b>beide</b> Sprachen — gegen ein gleich flexibles CUDA-Programm bleiben 86–96 %.</p>
+    </div>
+  </div>
+`});
+
+const P_FAZIT = mk({id:'P_FAZIT', cls:'panel', tw:2560, tx:ST5_CX, html:`
+  <div class="p-head">
+    <div>
+      <div class="p-kicker">4.4 Fazit</div>
       <div class="p-title">Drei Erkenntnisse zum Mitnehmen</div>
     </div>
   </div>
-  <div style="display:flex;flex-direction:column;gap:28px">
-    <div class="card frag" data-step="1" style="flex-direction:row;align-items:baseline;gap:34px;padding:36px 44px">
-      <span class="mono c-blue" style="font-size:44px;font-weight:700">01</span>
-      <p style="font-size:46px;color:var(--ink);font-weight:600;line-height:1.28">„Einmal schreiben, überall ausführen“ hält SYCL für die <span class="c-blue">funktionale Korrektheit</span> zu 100 % ein.</p>
+  <div class="card-stack">
+    <div class="card frag" data-step="1" style="flex-direction:row;align-items:center;gap:40px;padding:42px 52px">
+      <span class="mono c-blue" style="font-size:52px;font-weight:700">01</span>
+      <p style="font-size:50px;color:var(--ink);font-weight:600;line-height:1.28">„Einmal schreiben, überall ausführen“ hält SYCL für die <span class="c-blue">funktionale Korrektheit</span> zu 100 % ein.</p>
     </div>
-    <div class="card frag" data-step="2" style="flex-direction:row;align-items:baseline;gap:34px;padding:36px 44px">
-      <span class="mono c-blue" style="font-size:44px;font-weight:700">02</span>
-      <p style="font-size:46px;color:var(--ink);font-weight:600;line-height:1.28">SYCL vereinheitlicht die <b>Schnittstelle</b>, nicht die Physik der Hardware — Speichermodell &amp; Gruppengrößen bleiben Entwickleraufgabe.</p>
+    <div class="card frag" data-step="2" style="flex-direction:row;align-items:center;gap:40px;padding:42px 52px">
+      <span class="mono c-blue" style="font-size:52px;font-weight:700">02</span>
+      <p style="font-size:50px;color:var(--ink);font-weight:600;line-height:1.28">SYCL vereinheitlicht die <b>Schnittstelle</b>, nicht die Physik der Hardware — Speichermodell &amp; Gruppengrößen bleiben Entwickleraufgabe.</p>
     </div>
-    <div class="card hi frag" data-step="3" style="flex-direction:row;align-items:baseline;gap:34px;padding:36px 44px">
-      <span class="mono c-red" style="font-size:44px;font-weight:700">03</span>
+    <div class="card hi frag" data-step="3" style="flex-direction:row;align-items:center;gap:40px;padding:42px 52px">
+      <span class="mono c-red" style="font-size:52px;font-weight:700">03</span>
       <div>
-        <p style="font-size:46px;color:var(--ink);font-weight:600;line-height:1.28">Auf den letzten Metern entscheiden <b>Compiler-Backends &amp; PTX-Codeerzeugung</b> über den Abstand zu CUDA.</p>
-        <p class="muted" style="font-size:32px;margin-top:16px"><b>Ausblick:</b> Vergleich mit <b>AdaptiveCpp</b> · Messungen auf <b>AMD MI300A</b> · gezielte Architektur-Flags (<span class="mono">--cuda-gpu-arch</span>).</p>
+        <p style="font-size:50px;color:var(--ink);font-weight:600;line-height:1.28">Auf den letzten Metern entscheiden <b>Compiler-Backends &amp; PTX-Codeerzeugung</b> über den Abstand zu CUDA.</p>
+        <p class="muted" style="font-size:35px;margin-top:18px"><b>Ausblick:</b> Vergleich mit <b>AdaptiveCpp</b> · Messungen auf <b>AMD MI300A</b> · gezielte Architektur-Flags (<span class="mono">--cuda-gpu-arch</span>).</p>
       </div>
     </div>
   </div>
@@ -1658,6 +1643,9 @@ function layout(){
   });
   void cam.offsetHeight;
   nodes.forEach(n=>{ n.hT = Math.ceil(n.el.getBoundingClientRect().height) + 6; });
+  const panelNodes = nodes.filter(n=>n.cls.includes('panel'));
+  const panelH = Math.max(...panelNodes.map(n=>n.hT));
+  panelNodes.forEach(n=>{ n.hT = panelH; });
   cam.style.transform = prevT;
 
   let y = 320;
@@ -1674,9 +1662,6 @@ function layout(){
   placeY(P_SYCL, 680);
   placeY(P_FQ, 720);
 
-  /* Gliederung 1 (gerade nach unten nach P_FQ) */
-  placeY(P_AG1, 740);
-
   /* 02 Methodik (gerade nach unten) */
   placeY(P_METHOD, 740);
 
@@ -1690,7 +1675,7 @@ function layout(){
   placeY(P_METRICS, 740);
 
   /* 04 Ergebnisse & Fazit (gerade nach unten) */
-  [P_RES1, P_RES2, P_RES3, P_RES4].forEach(p=>placeY(p, 680));
+  [P_RES1, P_RES3, P_RES4, P_F2].forEach(p=>placeY(p, 680));
 
   placeY(P_ANS, 700);
 
@@ -1704,24 +1689,25 @@ function layout(){
     s.left = (n.cx - n.w/2) + 'px';
     s.top  = (n.cy - n.h/2) + 'px';
     s.width = n.w + 'px';
-    if(n.cls.includes('sw-card')){ s.height = n.h + 'px'; }
+    if(n.cls.includes('sw-card') || n.cls.includes('panel')){ s.height = n.h + 'px'; }
     else{ s.height = 'auto'; s.minHeight = n.h + 'px'; }
   });
 
   /* Virtueller Kamera-Fokus für Schritt 6: Matrixmultiplikation × Stufe 1–5 (SYCL) */
   const stageEl = document.getElementById('mxStage');
-  const stageTop = stageEl ? stageEl.offsetTop : 112;
-  MX_FOCUS.w = 1820;
-  MX_FOCUS.h = 370;
-  MX_FOCUS.cx = P_METHOD.cx - P_METHOD.w/2 + 1109;
-  MX_FOCUS.cy = P_METHOD.cy - P_METHOD.h/2 + stageTop + 178;
+  const stageTop = stageEl ? stageEl.offsetTop : 190;
+  const stageLeft = stageEl ? stageEl.offsetLeft : 0;
+  MX_FOCUS.w = 2248;
+  MX_FOCUS.h = 420;
+  MX_FOCUS.cx = P_METHOD.cx - P_METHOD.w/2 + stageLeft + 1436;
+  MX_FOCUS.cy = P_METHOD.cy - P_METHOD.h/2 + stageTop + 215;
   /* Mittelpunkt des ersten & letzten SYCL-Chips (Zeile 1) + Zeile 1 für Zoom-Übergänge */
-  MX_SYCL1.cx = P_METHOD.cx - P_METHOD.w/2 + 763;
-  MX_SYCL1.cy = P_METHOD.cy - P_METHOD.h/2 + stageTop + 246;
-  MX_SYCL5.cx = P_METHOD.cx - P_METHOD.w/2 + 1867;
-  MX_SYCL5.cy = P_METHOD.cy - P_METHOD.h/2 + stageTop + 246;
+  MX_SYCL1.cx = P_METHOD.cx - P_METHOD.w/2 + stageLeft + 926;
+  MX_SYCL1.cy = P_METHOD.cy - P_METHOD.h/2 + stageTop + 284;
+  MX_SYCL5.cx = P_METHOD.cx - P_METHOD.w/2 + stageLeft + 2386;
+  MX_SYCL5.cy = P_METHOD.cy - P_METHOD.h/2 + stageTop + 284;
   MX_ROW1.cx  = P_METHOD.cx;
-  MX_ROW1.cy  = P_METHOD.cy - P_METHOD.h/2 + stageTop + 246;
+  MX_ROW1.cy  = P_METHOD.cy - P_METHOD.h/2 + stageTop + 284;
 
   const maxW = Math.max(CW, ...nodes.map(n=>Math.ceil(n.tx + n.tw/2 + 200)));
   wires.setAttribute('width', maxW);
@@ -1777,16 +1763,14 @@ const STEPS = [
   /* 1.2 Problemstellung & SYCL (gerade Kamerafahrt nach unten → Bild → 3 Probleme → SYCL ersetzt CUDA → Tab. 1) */
   {fit:['P_SYCL'], vis:['SW4','SW5','P_SYCL'], syclStep:0, chap:'01 · Problem & Idee', cue:'1.2 Ausgangslage', target:'01:30–01:45',
    note:'Kamerafahrt nach unten zur Architektur: Herstellerspezifischer CUDA-Code erreicht nur NVIDIA — zu AMD (HIP), Intel (Level Zero) und CPUs sind die Verbindungen gekappt.'},
-  {fit:['P_SYCL'], vis:['P_SYCL'], syclStep:1, chap:'01 · Problem & Idee', cue:'1.2 Problem 1: Herstellerbindung', target:'01:45–01:58',
-   note:'Problem 1 — Herstellerbindung: CUDA läuft ausschließlich auf NVIDIA-GPUs; AMD (HIP) und Intel (Level Zero) pflegen eigene Programmierschnittstellen.'},
-  {fit:['P_SYCL'], vis:['P_SYCL'], syclStep:2, chap:'01 · Problem & Idee', cue:'1.2 Problem 2: Mehrfache Codebasen', target:'01:58–02:10',
-   note:'Problem 2 — Mehrfache Codebasen: Wer mehrere Hardwarehersteller unterstützen möchte, muss mehrere Implementierungen parallel entwickeln und pflegen.'},
-  {fit:['P_SYCL'], vis:['P_SYCL'], syclStep:3, chap:'01 · Problem & Idee', cue:'1.2 Problem 3: Offene Alternativen', target:'02:10–02:22',
-   note:'Problem 3 — Offene Alternativen (Abstraktion gegen Kontrolle): OpenCL ist sehr hardwarenah und aufwendig, OpenMP-Direktiven erlauben dagegen wenig Kontrolle über Speicherhierarchie und Ausführung.'},
-  {fit:['P_SYCL'], vis:['P_SYCL'], syclStep:4, chap:'01 · Problem & Idee', cue:'1.2 SYCL ersetzt CUDA', target:'02:22–02:40',
+  {fit:['P_SYCL'], vis:['P_SYCL'], syclStep:1, chap:'01 · Problem & Idee', cue:'1.2 Ausgangsproblem: Herstellerbindung', target:'01:45–01:58',
+   note:'Ausgangsproblem — Herstellerbindung: Bleibt man bei CUDA, steht die Hardwarewahl fest; ein Wechsel zu AMD (HIP) oder Intel (Level Zero) wird zur Neuentwicklung.'},
+  {fit:['P_SYCL'], vis:['P_SYCL'], syclStep:2, chap:'01 · Problem & Idee', cue:'1.2 Ausweg 1: Mehrfache Codebasen', target:'01:58–02:10',
+   note:'Ausweg 1 — Mehrfache Codebasen: Schreibt man den Kernel stattdessen für jeden Hersteller nativ (CUDA + HIP), macht man jede Optimierung und Fehlersuche doppelt — und die Fassungen driften auseinander.'},
+  {fit:['P_SYCL'], vis:['P_SYCL'], syclStep:3, chap:'01 · Problem & Idee', cue:'1.2 Ausweg 2: Offene Alternativen', target:'02:10–02:22',
+   note:'Ausweg 2 — Offene Alternativen (Abstraktion gegen Kontrolle): OpenCL ist sehr hardwarenah und aufwendig, OpenMP-Direktiven lassen dagegen wenig Kontrolle über Speicherhierarchie und Ausführung.'},
+  {fit:['P_SYCL'], vis:['P_SYCL'], syclStep:4, chap:'01 · Problem & Idee', cue:'1.2 SYCL ersetzt CUDA', target:'02:22–02:55',
    note:'Jetzt verschwindet CUDA und wird durch SYCL ersetzt: offener Standard der Khronos Group auf Basis von Standard-C++17. Eine SYCL-Implementierung — vor allem DPC++ (Intel) und AdaptiveCpp (Uni Heidelberg) — bildet denselben Quellcode auf NVIDIA, AMD, Intel und CPUs ab.'},
-  {fit:['P_SYCL'], vis:['P_SYCL'], syclStep:5, chap:'01 · Problem & Idee', cue:'1.2 Einordnung (Tab. 1)', target:'02:40–02:55',
-   note:'Im Vergleich (Tabelle 1 der Arbeit): CUDA bindet an NVIDIA, OpenCL nutzt kein Standard-C++, OpenMP-Offload bietet eingeschränkte Kontrolle, Kokkos/RAJA sind kein offener Industriestandard. SYCL vereint alle vier Entwurfsziele.'},
 
   /* 1.3 Forschungsfragen F1–F3 (schrittweise, kein Baum) */
   {fit:['P_FQ'], vis:['P_FQ'], fragStep:1, chap:'01 · Problem & Idee', cue:'1.3 Forschungsfrage F1', target:'02:55–03:18',
@@ -1796,22 +1780,17 @@ const STEPS = [
   {fit:['P_FQ'], vis:['P_FQ'], fragStep:3, chap:'01 · Problem & Idee', cue:'1.3 Forschungsfrage F3', target:'03:40–04:00',
    note:'Forschungsfrage F3: Inwieweit erreicht portables SYCL auf NVIDIA-GPUs die Leistung von nativem CUDA — und entstehen Leistungsunterschiede durch das Sprachmodell oder durch das Compiler-Backend?'},
 
-  /* Gliederung → gerade nach unten zu 02 Methodik */
-  {fit:['P_AG1'], vis:['P_AG1'], agDone:[1], agActive:2,
-   chap:'Überblick', cue:'Gliederung', target:'04:00–04:10',
-   note:'Unser Weg im Überblick: Abschnitt 1 ist geklärt — weiter geht es mit Abschnitt 2 (Methodik): Wie messen wir das belastbar?'},
-
   /* 02 Methodik (5-Schritt-Bühne: 3 Probleme groß → hoch + 5 Stufen → SYCL/CUDA → Klammer & Geräte → F1/F2/F3) */
   {fit:['P_METHOD'], vis:['P_METHOD'], methodStep:0, anim:'method', chap:'02 · Methodik', cue:'2.1 Drei gegensätzliche Probleme', target:'04:10–04:35',
    note:'Zuerst unsere drei gegensätzlichen Probleme groß im Blick: Matrixmultiplikation (rechengebunden, GFLOPS), 2D-Stencil über 100 Zeitschritte (speichergebunden, GB/s) und Reduktion von 67 Mio. Zahlen auf eine Summe (synchronisationsgebunden).'},
   {fit:['P_METHOD'], vis:['P_METHOD'], methodStep:1, anim:'method', chap:'02 · Methodik', cue:'2.1 Fünf Portierungsstufen', target:'04:35–05:00',
    note:'Die drei Probleme wandern auf die X-Achse, und links auf der Y-Achse bauen wir alle fünf aufeinander aufbauenden Portierungsstufen auf — von Stufe 1 (Queue & Kernel) über Speichermodell, Work-Groups und lokalen Speicher bis zu Stufe 5 (Geräteanpassung).'},
   {fit:['P_METHOD'], vis:['P_METHOD'], methodStep:2, anim:'method', chap:'02 · Methodik', cue:'2.1 SYCL- & CUDA-Blöcke', target:'05:00–05:20',
-   note:'Jetzt füllen wir die Matrix: Jedes Problem durchläuft die Stufen in SYCL (bei der Reduktion fallen Stufen 3 und 4 zusammen), und die zentralen Stufen setzen wir 1:1 in nativem CUDA um — plus cuBLAS und CUB als Obergrenze.'},
+   note:'Jetzt füllen wir die Matrix: Jedes Problem durchläuft die Stufen in SYCL (bei der Reduktion fallen Stufen 3 und 4 zusammen), und die zentralen Stufen setzen wir 1:1 in nativem CUDA um.'},
   {fit:['P_METHOD'], vis:['P_METHOD'], methodStep:3, anim:'method', chap:'02 · Methodik', cue:'2.1 Vier Zielgeräte', target:'05:20–05:45',
    note:'Die geschweifte Klammer zeigt, worauf diese Matrix ausgeführt wird: mit einem einzigen SYCL-Binary (DPC++ 7.2) auf vier Geräten — Ryzen 5 5600X (CPU), RTX 5060 Ti sowie auf dem DACHS-Cluster auf L40S und H100 (Median aus 5 Läufen, 1. JIT-Lauf getrennt).'},
   {fit:['P_METHOD'], vis:['P_METHOD'], methodStep:4, anim:'method', chap:'02 · Methodik', cue:'2.1 Zuordnung zu F1–F3', target:'05:40–05:55',
-   note:'Damit ist jede Forschungsfrage direkt verankert: die X-Achse (5 Stufen) beantwortet F1, die Ausführung über alle vier Zielgeräte F2 (Performance-Portabilität), und der 1:1-Vergleich gegen CUDA, cuBLAS und CUB beantwortet F3.'},
+   note:'Damit ist jede Forschungsfrage direkt verankert: die X-Achse (5 Stufen) beantwortet F1, die Ausführung über alle vier Zielgeräte F2 (Performance-Portabilität), und der 1:1-Vergleich gegen natives CUDA beantwortet F3.'},
 
   /* Smoothe Überleitung 02 → 03: Zoom auf Matrixmultiplikation × Stufe 1–5 (SYCL) */
   {fit:['MX_FOCUS'], vis:['P_METHOD'], methodStep:5, anim:'method', chap:'03 · Werkzeugkasten', cue:'Roter Faden: Matrixmultiplikation', target:'05:55–06:20',
@@ -1874,19 +1853,19 @@ const STEPS = [
   {fit:['P_RES1'], vis:['P_RES1'], chap:'04 · Ergebnisse & Fazit', cue:'Ergebnis 1 · Matrixmultiplikation', target:'14:20–15:05',
    note:'Bis zu 15.600× Speedup ab Stufe 1! Bei n = 2048 gewinnt auf H100 (6.348 GFLOPS) und Ryzen (176 GFLOPS, 3,5×) das Tiling, auf RTX & L40S aber Stufe 3 ohne Local Memory (~11 % schneller). Buffer kosten bis zu +64 %. Taste T: Auf H100 macht PCIe-Transfer bereits 74 % der Kernelzeit aus!'},
 
-  /* Ergebnis 2: PP */
-  {fit:['P_RES2'], vis:['P_RES2'], chap:'04 · Ergebnisse & Fazit', cue:'Ergebnis 2 · Performance-Portabilität', target:'15:05–15:55',
-   note:'PP = 0,00 bei T = 64 (crasht auf jeder GPU!) vs. PP = 0,97 bei T = 16. Stufe 5 verhindert den Crash (PP = 0,94), verliert auf GPUs aber 5–43 % wegen Specialization-Constant-Emulation auf CUDA (CPU mit SPIR-V: 0 % Verlust).'},
+  /* Ergebnis 2: 2D-Stencil */
+  {fit:['P_RES3'], vis:['P_RES3'], chap:'04 · Ergebnisse & Fazit', cue:'Ergebnis 2 · 2D-Stencil', target:'15:05–16:15',
+   note:'Beim Speicherproblem kippt alles: malloc_shared kostet auf H100 −76 % Bandbreite (379 statt 1.562 GB/s), Buffer −44 bis −60 %. Und eigenes W = 16 in Stufe 3 springt von 81 % auf 1.938 GB/s — 100 % von nativem CUDA, jetzt gegen ein CUDA-Gegenstück mit derselben W-Reihe gemessen!'},
 
-  /* Ergebnis 3: 2D-Stencil */
-  {fit:['P_RES3'], vis:['P_RES3'], chap:'04 · Ergebnisse & Fazit', cue:'Ergebnis 3 · 2D-Stencil', target:'15:55–16:50',
-   note:'Beim Speicherproblem kippt alles: malloc_shared kostet auf H100 −74 % Bandbreite (410 statt 1.553 GB/s), Buffer −43 bis −60 %. Und eigenes W = 16 in Stufe 3 springt von 81 % auf 1.931 GB/s — 101 % von nativem CUDA!'},
+  /* Ergebnis 3: Reduktion & PTX → CUDA Gesamtvergleich */
+  {fit:['P_RES4'], vis:['P_RES4'], res4All:false, chap:'04 · Ergebnisse & Fazit', cue:'Ergebnis 3 · Reduktion & PTX', target:'16:15–17:15',
+   note:'Faktor 20.500 bei naivem atomic_ref<float>: 39 s statt 1,9 ms in CUDA! Ursache im PTX: DPC++ erzeugt eine Compare-and-Swap-Schleife statt atom.global.add.f32. Stufe 5 erreicht auf L40S 99 % von CUB (715 gegen 726 GB/s), sycl::reduction 892 GB/s auf H100.'},
+  {fit:['P_RES4'], vis:['P_RES4'], res4All:true, chap:'04 · Ergebnisse & Fazit', cue:'Ergebnis 3 · Gesamtvergleich CUDA (F3)', target:'17:00–17:35',
+   note:'Gesamtbild gegen 100 %-CUDA (F3): Im globalen Speicher kostet SYCL nichts (81–104 %)! Rückstände entstehen gezielt im DPC++-Backend bei Local Memory (69–79 %) und Float-Atomics (5–33 %). Wichtig für die Einordnung: Hier steht SYCL jeweils gegen einen CUDA-Kernel mit fest übersetzten Parametern.'},
 
-  /* Ergebnis 4: Reduktion & PTX → CUDA Gesamtvergleich */
-  {fit:['P_RES4'], vis:['P_RES4'], res4All:false, chap:'04 · Ergebnisse & Fazit', cue:'Ergebnis 4 · Reduktion & PTX', target:'16:50–17:30',
-   note:'Faktor 20.500 bei naivem atomic_ref<float>: 39 s statt 1,9 ms in CUDA! Ursache im PTX: DPC++ erzeugt eine Compare-and-Swap-Schleife statt atom.global.add.f32. Stufe 5 erreicht auf L40S 99 % von CUB, sycl::reduction über 1.020 GB/s auf H100.'},
-  {fit:['P_RES4'], vis:['P_RES4'], res4All:true, chap:'04 · Ergebnisse & Fazit', cue:'Ergebnis 4 · Gesamtvergleich CUDA', target:'17:30–18:00',
-   note:'Gesamtbild gegen 100 %-CUDA: Im globalen Speicher kostet SYCL nichts (81–108 %)! Rückstände entstehen gezielt im DPC++-Backend bei Local Memory (69–80 %) und Float-Atomics (5–37 %).'},
+  /* Ergebnis F2: Portabilität über CPU & GPUs */
+  {fit:['P_F2'], vis:['P_F2'], chap:'04 · Ergebnisse & Fazit', cue:'Portabilität CPU & GPUs (F2)', target:'17:35–18:05',
+   note:'Zusammenfassung zu F2: Ein einziges SYCL-Binary läuft über CPU und alle drei GPUs. Bei fester Kachelgröße T = 16 erreichen wir PP = 0,97, während das CPU-Optimum T = 64 auf jeder GPU crasht (PP = 0,00). Stufe 5 verhindert den Crash per get_info (PP = 0,94), aber Kachelgröße und beste Stufe bleiben geräte- und problemabhängig.'},
 
   /* Synthese: Antworten auf F1–F3 (schrittweise, kein Baum) */
   {fit:['P_ANS'], vis:['P_ANS'], fragStep:1, chap:'04 · Ergebnisse & Fazit', cue:'Antwort auf F1', target:'18:00–18:25',
@@ -1894,7 +1873,7 @@ const STEPS = [
   {fit:['P_ANS'], vis:['P_ANS'], fragStep:2, chap:'04 · Ergebnisse & Fazit', cue:'Antwort auf F2', target:'18:25–18:50',
    note:'Zu F2: Funktional laufen alle Stufen unverändert — für hohe Leistung bleiben aber harte Hardwarelimits (T = 64 crasht auf GPUs) und die Problemklasse (Matmul vs. Stencil vs. Reduktion) gerätespezifisch.'},
   {fit:['P_ANS'], vis:['P_ANS'], fragStep:3, chap:'04 · Ergebnisse & Fazit', cue:'Antwort auf F3', target:'18:50–19:15',
-   note:'Zu F3: Im globalen Speicher erreicht SYCL 81–108 % von CUDA — die Sprachabstraktion selbst kostet nichts. Einbrüche bei Local Memory (69–80 %), Spec. Constants (5–43 %) und Float-Atomics (5 %) entstehen gezielt im DPC++-PTX-Backend.'},
+   note:'Zu F3: Im globalen Speicher erreicht SYCL 81–104 % von CUDA — die Sprachabstraktion selbst kostet nichts. Bei Local Memory (69–79 %) und Float-Atomics (5 %) liegt der Rückstand im DPC++-PTX-Backend. Bei Stufe 5 muss ich eine frühere Aussage korrigieren: Der Einbruch entsteht nicht durch die Specialization Constant allein, sondern durch den Laufzeit-Parameter als solchen. Gegen ein CUDA-Programm, das die Kachelgröße ebenfalls erst auf dem Gerät wählt, erreicht SYCL 86 bis 96 Prozent. Und welche Sprache dabei mehr zahlt, dreht sich je nach Problem: Beim Stencil kostet es DPC++ 14 bis 42 Prozent und CUDA fast nichts, bei der Matrixmultiplikation kostet es CUDA rund 30 Prozent und DPC++ nur 5 bis 13.'},
 
   /* Fazit (3 Schritte) */
   {fit:['P_FAZIT'], vis:['P_FAZIT'], fragStep:1, chap:'Schluss', cue:'Fazit (1/3)', target:'19:15–19:28',
@@ -1919,13 +1898,13 @@ function camView(ids){
     x1 = Math.min(x1, n.cx - n.w/2); x2 = Math.max(x2, n.cx + n.w/2);
     y1 = Math.min(y1, n.cy - n.h/2); y2 = Math.max(y2, n.cy + n.h/2);
   });
-  const pad = 120, w = x2 - x1 + 2*pad, h = y2 - y1 + 2*pad;
+  const pad = 48, w = x2 - x1 + 2*pad, h = y2 - y1 + 2*pad;
   const vw = innerWidth, vh = innerHeight - 46;
   return {cx:(x1+x2)/2, cy:(y1+y2)/2, s:Math.min(vw/w, vh/h, 1.0)};
 }
 function camTo(cx, cy, s){
   const vw = innerWidth, vh = innerHeight - 46;
-  cam.style.transform = `translate(${vw/2}px,${vh/2}px) scale(${s}) translate(${-cx}px,${-cy}px)`;
+  cam.style.transform = `translate(${vw/2 - s*cx}px,${vh/2 - s*cy}px) scale(${s})`;
 }
 function fitTo(ids){
   const v = camView(ids);
@@ -1978,28 +1957,26 @@ function setMmMode(mode){
   const mat = document.getElementById('mmMatrix'), tx = document.getElementById('mmTxPanel'), title = document.getElementById('mmTitle');
   if(mode === 'tx'){
     mat.hidden = true; tx.hidden = false;
-    title.textContent = 'Matrixmultiplikation — Datentransfer vs. Kernelzeit (n = 2048)';
+    title.textContent = 'Matrixmultiplikation — Transfer vs. Kernel (n = 2048)';
   }else{
     mat.hidden = false; tx.hidden = true;
     title.textContent = `Matrixmultiplikation — GFLOPS je Stufe (n = ${mode})`;
     document.querySelectorAll('#mmTbody tr').forEach(tr=>{
       const vals = tr.dataset[mode==='1024'?'n1024':'n2048'].split(',').map(Number);
-      const cudaStr = tr.dataset.cuda;
-      const cudaVal = cudaStr === '—' ? 0 : +cudaStr;
-      const maxSycl = Math.max(...vals);
-      const rowMax = Math.max(maxSycl, cudaVal);
+      const cvals = tr.dataset[mode==='1024'?'cuda1024':'cuda2048'].split(',').map(Number);
+      const rowMax = Math.max(...vals, ...cvals);
       const tds = tr.querySelectorAll('td');
       vals.forEach((v, idx)=>{
         const pct = Math.round((v / rowMax) * 100);
-        const cls = idx === 2 ? 'hatch' : (v === maxSycl ? 'best' : '');
-        tds[idx + 1].innerHTML = `<div class="rcell"><span class="rval">${fmtNum(v)}</span><div class="rtrk"><div class="rbar ${cls}" style="--w:${pct}%"></div></div></div>`;
+        const cls = idx === 2 ? 'hatch' : 'sycl';
+        const cv = cvals[idx] || 0;
+        let html = `<div class="ritem"><span class="rval">${fmtNum(v)}</span><div class="rtrk"><div class="rbar ${cls}" style="--w:${pct}%"></div></div></div>`;
+        if(cv){
+          const cpct = Math.round((cv / rowMax) * 100);
+          html += `<div class="ritem cuda"><span class="rval">${fmtNum(cv)}</span><div class="rtrk"><div class="rbar cuda" style="--w:${cpct}%"></div></div></div>`;
+        }
+        tds[idx + 1].innerHTML = `<div class="rcell">${html}</div>`;
       });
-      if(cudaVal){
-        const pct = Math.round((cudaVal / rowMax) * 100);
-        tds[7].innerHTML = `<div class="rcell"><span class="rval">${fmtNum(cudaVal)}</span><div class="rtrk"><div class="rbar cuda" style="--w:${pct}%"></div></div></div>`;
-      }else{
-        tds[7].innerHTML = '<span class="rval dim">—</span>';
-      }
     });
   }
 }
@@ -2087,7 +2064,6 @@ function applyMethodStep(ms){
   exp.classList.toggle('on', ms === 1);
   exp.classList.toggle('out', ms >= 2);
   document.getElementById('mxCells').classList.toggle('on', ms >= 2);
-  document.getElementById('mxBibHead').classList.toggle('on', ms >= 2 && !focus);
   P_METHOD.el.querySelectorAll('.mx-hw-reveal').forEach(el=>el.classList.toggle('on', hasHw));
   document.getElementById('mxTagF1').classList.toggle('on', ms >= 4);
   document.getElementById('mxTagF2').classList.toggle('on', ms >= 4 && !focus);
@@ -2099,7 +2075,6 @@ function go(i){
   clearZoom();
   cur = i;
   const S = STEPS[i], vis = new Set(S.vis);
-  const agDone = new Set(S.agDone || []);
   const diveIn      = !reduceMotion && prevS && prevS.methodStep === 5 && S.fit[0] === 'P_ST1';
   const diveOut     = !reduceMotion && prevS && prevS.fit[0] === 'P_ST1' && prevS.st1Build === 1 && S.methodStep === 5;
   const zoomOutSt5  = !reduceMotion && prevS && prevS.fit[0] === 'P_ST5' && S.tag === 'ov1';
@@ -2116,11 +2091,6 @@ function go(i){
       n.el.classList.toggle('on', vis.has(n.id));
     });
   }
-  document.querySelectorAll('.ag-list .ag-row').forEach(row=>{
-    const sec = +row.dataset.sec;
-    row.classList.toggle('done', agDone.has(sec));
-    row.classList.toggle('active', S.agActive === sec);
-  });
   edges.forEach(e=>{
     const on = vis.has(e.id);
     e.el.classList.toggle('on', on);
@@ -2131,12 +2101,10 @@ function go(i){
   if(S.syclStep !== undefined){
     const st = S.syclStep;
     const fixed = st >= 4;
+    document.getElementById('syclBody').classList.toggle('sycl-full', st === 0);
     document.getElementById('syclArchSvg').classList.toggle('sycl-fixed', fixed);
     const probs = document.getElementById('syclProblems');
-    const cmp = document.getElementById('syclCompare');
-    probs.classList.toggle('slot-off', st >= 5);
-    probs.classList.toggle('slot-dim', st === 4);
-    cmp.classList.toggle('slot-off', st < 5);
+    probs.classList.toggle('slot-dim', fixed);
     probs.querySelectorAll('.prob-card').forEach(card=>{
       const p = +card.dataset.prob;
       card.classList.toggle('shown', st >= p);
@@ -2145,10 +2113,6 @@ function go(i){
     document.getElementById('s3Heading').textContent = fixed
       ? 'Eine SYCL-Codebasis für verschiedene Backends'
       : 'Ausgangslage: Herstellerbindung je Plattform';
-    const badge = document.getElementById('s3Badge');
-    badge.textContent = fixed ? 'Standard-C++17' : 'Herstellerspezifisch';
-    badge.classList.toggle('c-blue', fixed);
-    badge.classList.toggle('muted', !fixed);
   }
   if(S.methodStep !== undefined && !zoomOutSt5 && !zoomOutRes1 && !hardCut){
     applyMethodStep(S.methodStep);
@@ -2175,8 +2139,7 @@ function go(i){
     document.getElementById('s15CudaView').hidden = !S.res4All;
     document.getElementById('s15Title').textContent = S.res4All
       ? 'Gesamtvergleich — SYCL relativ zu nativem CUDA / CUB'
-      : 'Reduktion — Bandbreite in GB/s & PTX-Code (n = 2²⁶)';
-    document.getElementById('s15Hint').textContent = S.res4All ? 'Alle 6 Benchmarks vs. CUDA' : 'Nächster Klick → Gesamtvergleich CUDA';
+      : 'Reduktion — Bandbreite in GB/s (n = 2²⁶)';
   }
   /* Generische Fragmente auf aktivem Panel */
   S.vis.forEach(id=>{
@@ -2342,21 +2305,17 @@ function go(i){
   syncPresenter();
 }
 
-/* Uhr */
+/* Uhr (nur noch für Referentenfenster) */
 let t0 = null, tick = null, elapsed = 0;
 function clock(){
-  const el = document.getElementById('clock');
-  if(!t0){ elapsed = 0; el.textContent = '00:00'; el.classList.remove('run'); syncPresenter(); return; }
+  if(!t0){ elapsed = 0; syncPresenter(); return; }
   elapsed = Math.floor((Date.now() - t0)/1000);
-  el.textContent = String(Math.floor(elapsed/60)).padStart(2,'0') + ':' + String(elapsed%60).padStart(2,'0');
-  el.classList.add('run');
   syncPresenter();
 }
 function toggleClock(){
   if(tick){ clearInterval(tick); tick = null; t0 = null; clock(); }
   else{ t0 = Date.now(); tick = setInterval(clock, 1000); clock(); }
 }
-document.getElementById('clock').addEventListener('click', toggleClock);
 
 /* Dual-Screen Referentenfenster (Taste P) */
 function syncPresenter(){
@@ -2421,10 +2380,6 @@ addEventListener('keydown', e=>{
     if(vis.includes('P_ST2')) setMemMode(btnMemBuf.classList.contains('on'));
     else if(vis.includes('P_RES1')) setMmMode(mmBtns[(mmIdx+1)%mmBtns.length].dataset.mm);
     else{ const h = document.documentElement; h.dataset.theme = h.dataset.theme==='dark'?'light':'dark'; }
-  }
-  else if(k==='o'||k==='O'){
-    const agIdx = STEPS.findIndex(s=>s.cue==='Gliederung');
-    if(agIdx >= 0) go(agIdx);
   }
   else if(k==='l'||k==='L'){ toggleClock(); }
   else if(k==='r'||k==='R'){ relayout(); }

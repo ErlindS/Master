@@ -1,0 +1,11 @@
+auswahl;geraet;tile;n;median_ms;gflops;status;gewaehlt
+cuda:gpu;NVIDIA L40S;8;1024;0.534;4024.92;ok;
+cuda:gpu;NVIDIA L40S;16;1024;0.456;4713.00;ok;
+cuda:gpu;NVIDIA L40S;32;1024;0.502;4276.83;ok;
+cuda:gpu;;64;1024;;;startet_nicht;
+cuda:gpu;NVIDIA L40S;auto;1024;0.591;3634.92;ok;16
+cuda:gpu;NVIDIA L40S;8;2048;4.098;4191.83;ok;
+cuda:gpu;NVIDIA L40S;16;2048;3.487;4927.15;ok;
+cuda:gpu;NVIDIA L40S;32;2048;3.571;4810.98;ok;
+cuda:gpu;;64;2048;;;startet_nicht;
+cuda:gpu;NVIDIA L40S;auto;2048;3.683;4664.21;ok;16

@@ -21,10 +21,10 @@ Ergebniszelle brauchen.
 | `2_Lokal/` | `reduktion2_lokal` | Baumreduktion im lokalen Speicher, Barrieren | eines je Work-Group | `cuda_reduktion_shared` |
 | `3_Gruppe/` | `reduktion3_gruppe` | `reduce_over_group` | eines je Work-Group | – |
 | `4_Eingebaut/` | `reduktion4_builtin` | `sycl::reduction` | entscheidet die Implementierung | `cuda_reduktion_cub` (CUB) |
-| `5_Gemeinsam/` | `reduktion5_gemeinsam` | gemeinsamer Speicher (USM shared), Kernel wie Variante 1 | ca. 1 Million | – |
+| `5_Gemeinsam/` | `reduktion5_gemeinsam` | gemeinsamer Speicher (USM shared), Kernel wie Variante 1 | ca. 1 Million | `cuda_reduktion_managed` |
 | `6_Buffer/` | `reduktion6_buffer` | Buffer und Accessoren (Buffer je Messung neu) | ca. 1 Million | – |
 | `6_Buffer/` | `reduktion6_buffer_wieder` | gleiche Quelle mit `-DBUFFER_WIEDER`: Buffer einmal angelegt | ca. 1 Million | – |
-| `7_Geraet/` | `reduktion7_geraet` | Gruppengröße und Zahl der Work-Items aus Geräteabfragen, Fehlerbehandlung | eines je Work-Group | – |
+| `7_Geraet/` | `reduktion7_geraet` | Gruppengröße und Zahl der Work-Items aus Geräteabfragen, Fehlerbehandlung | eines je Work-Group | `cuda_reduktion_geraet` |
 
 ### Zuordnung zu den Stufen der Matrixmultiplikation
 
@@ -42,7 +42,10 @@ von ihr ab. `reduktion4_builtin` bleibt das Gegenstück zur Abstraktion ohne
 eigene Kontrolle (vergleichbar mit Buffern bei der Matmul).
 
 Parameter übergeben: `./reduktion7_geraet <n> <wiederholungen> [W]` (ohne `W`
-wählt das Programm nach Geräteabfrage und kurzer Messung selbst). Die festen
+wählt das Programm nach Geräteabfrage und kurzer Messung selbst). Das
+CUDA-Gegenstück `./cuda_reduktion_geraet <n> <wiederholungen> [W]` macht
+dasselbe über `cudaGetDeviceProperties` und dynamischen Shared Memory. Zu
+Stufe 2b (Buffer) gibt es kein CUDA-Gegenstück. Die festen
 Gruppengrößen der Varianten 2 und 3 lassen sich beim Übersetzen mit `-DWG`
 ändern.
 

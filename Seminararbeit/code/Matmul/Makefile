@@ -51,7 +51,7 @@ CUCOMMON := $(COMMON) gemeinsam/cuda_common.cuh
 
 SYCL_BINS := stufe0_sequentiell stufe1_usm_shared stufe2_usm_device stufe2b_buffer \
              stufe3_ndrange stufe4_tiling stufe5_anpassung
-CUDA_BINS := cuda1_managed cuda2_device cuda4_tiling cuda_cublas
+CUDA_BINS := cuda1_managed cuda2_device cuda4_tiling cuda5_anpassung cuda_cublas
 
 all: $(addprefix $(BIN)/,$(SYCL_BINS))
 kacheln: $(addprefix $(BIN)/stufe4_tiling_T,$(TILES))
@@ -100,6 +100,10 @@ $(BIN)/cuda4_tiling: Stufe4/Cuda/cuda4_tiling.cu $(CUCOMMON) | $(BIN)
 
 $(BIN)/cuda4_tiling_T%: Stufe4/Cuda/cuda4_tiling.cu $(CUCOMMON) | $(BIN)
 	$(NVCC) $(NVFLAGS) -DTILE=$* -o $@ $<
+
+# Stufe 5 wählt die Kachelgröße erst zur Laufzeit (dynamischer Shared Memory)
+$(BIN)/cuda5_anpassung: Stufe5/Cuda/cuda5_anpassung.cu $(CUCOMMON) | $(BIN)
+	$(NVCC) $(NVFLAGS) -o $@ $<
 
 $(BIN)/cuda_cublas: Referenz/cuBLAS/cuda_cublas.cu $(CUCOMMON) | $(BIN)
 	$(NVCC) $(NVFLAGS) -o $@ $< -lcublas
