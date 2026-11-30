@@ -2,17 +2,11 @@ Zum Schluss schauen wir uns noch **Kapitel 5.5** an – das Fallbeispiel von **J
 
 Schurz möchte damit zeigen, dass alles, was wir bisher an Physik- oder Fieberbeispielen besprochen haben – also Theorienstruktur, Zuordnungsgesetze und Überprüfungsholismus –, genauso auch in den **Human- und Sozialwissenschaften** gilt, hier konkret in der **Entwicklungspsychologie**.
 
-**Klick → Piaget auf einen Blick**
-
-Schaut euch diese vier Zeilen an: Wir haben genau dieselbe Struktur wie bei unserer Fiebertheorie – **Kerngesetze (K)**, **Spezialgesetze (S)**, **Indikatorgesetze (I)** und am Ende eine **beobachtbare Prognose (P)**. Nur das Fachgebiet hat gewechselt.
-
----
-
 ### 1. Aufbau der Theorie (5.3 in Aktion)
 
-**Klick → Folie „Aufbau der Theorie“**
+**Klick → Überblick 5.5 → Folie „Aufbau der Theorie“**
 
-Gehen wir die vier Bausteine kurz durch:
+Gehen wir die vier Bausteine von Piagets Theorie Schritt für Schritt durch – wir sehen sofort, dass es genau dieselbe Struktur ist wie bei unserer Fiebertheorie:
 
 * **Klick → K1–K4 (Kerngesetze):** Piagets zentrale Kernthese (**K1**) lautet: Die kindliche Intelligenz entwickelt sich in festen **Stufen** über **allgemeine, logisch-strukturelle Fähigkeiten** – also Fähigkeiten, die ein Kind, sobald es sie einmal gelernt hat, überall anwenden kann. In der **konkret-operationellen Stufe** sind das drei Fähigkeiten (**K2–K4**): *Perspektivenwechsel*, *Reversibilität* (dass man Vorgänge gedanklich rückgängig machen kann) und *Invariantenerkennung* (dass Anzahl oder Menge gleich bleiben, auch wenn man etwas umformt).
 * **Klick → S1–S4 (Spezialgesetze):** Das Spezialgesetz **S1** macht die Altersangabe: Fast alle Kinder erreichen diese Stufe mit **6 bis 7 Jahren** – als normische Regel, weil es natürlich Ausnahmen gibt. **S2 bis S4** konkretisieren die drei abstrakten Fähigkeiten – aber auch die sind alle noch theoretisch.
