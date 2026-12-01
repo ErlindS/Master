@@ -237,9 +237,9 @@ pre.dk .hl-ok{display:block;background:var(--c2-bg);margin:0 -28px;padding:0 28p
 #mxProb2{transform:translate(312px,456px) scale(.60)}
 #mxProb3{transform:translate(312px,718px) scale(.60)}
 /* Mit den 4 Geräten je Grafik (Schritt 4+ & Übersicht): Grafiken rücken links an den Rand */
-.mx-stage.mx-has-hw #mxProb1{transform:translate(0px,194px) scale(.60)}
-.mx-stage.mx-has-hw #mxProb2{transform:translate(0px,456px) scale(.60)}
-.mx-stage.mx-has-hw #mxProb3{transform:translate(0px,718px) scale(.60)}
+.mx-stage.mx-has-hw #mxProb1, .mx-stage.mx-has-hw .mx-prob-1{transform:translate(0px,194px) scale(.60)}
+.mx-stage.mx-has-hw #mxProb2, .mx-stage.mx-has-hw .mx-prob-2{transform:translate(0px,456px) scale(.60)}
+.mx-stage.mx-has-hw #mxProb3, .mx-stage.mx-has-hw .mx-prob-3{transform:translate(0px,718px) scale(.60)}
 
 /* F1 links, F2 direkt über der 4-Geräte-Spalte, F3 zentriert über den 5 Stufen */
 .mx-f1-wrap{position:absolute;left:0;top:56px;width:408px;display:flex;align-items:center;
@@ -830,15 +830,6 @@ const P_METHOD = mk({id:'P_METHOD', cls:'panel', interactive:true, tw:2560, tx:S
       <div class="mx-xh"><span class="st-no">Stufe 5</span><span class="st-ti">Geräteanpassung</span></div>
     </div>
 
-    <!-- Schritt 2: 5 knappe, sauber ausgerichtete Erklärungen direkt unter jeder Stufe -->
-    <div class="mx-explains" id="mxExplains">
-      <div class="mx-exp"><p>Arbeit per <span class="mono">parallel_for</span> parallel verteilen.</p></div>
-      <div class="mx-exp"><p>Daten explizit im VRAM oder per Buffer verwalten.</p></div>
-      <div class="mx-exp"><p>Indexraum selbst gruppieren &amp; per Events ordnen.</p></div>
-      <div class="mx-exp"><p>Kacheln je Gruppe in schnellen On-Chip-Speicher laden.</p></div>
-      <div class="mx-exp"><p>Kachelgröße erst beim Start per <span class="mono">get_info</span> wählen.</p></div>
-    </div>
-
     <!-- Schritt 3: 3 Zeilen (Beispiele) × 5 Spalten (Stufen 1–5) -->
     <div class="mx-cells" id="mxCells">
       <!-- Zeile 1: Matrixmultiplikation (bleibt im Fokus-Übergang!) -->
@@ -933,22 +924,9 @@ const P_ST1 = mk({id:'P_ST1', cls:'panel', tw:2560, tx:SW_END_CX, html:`
     </div>
 
     <div class="concept-code">
-      <div class="code-card" id="s1SeqCard" style="transition:opacity 320ms ease">
-        <div class="code-bar"><span>Stufe 0 — Sequentielles C++</span><span>1 CPU-Kern</span></div>
-        <pre class="dk"><span class="hl-warn"><span class="k-kw">for</span> (<span class="k-ty">size_t</span> i = <span class="k-nu">0</span>; i &lt; n; ++i) {   <span class="k-cm">// äußere Schleife 1</span></span>
-<span class="hl-warn">  <span class="k-kw">for</span> (<span class="k-ty">size_t</span> j = <span class="k-nu">0</span>; j &lt; n; ++j) { <span class="k-cm">// äußere Schleife 2</span></span>
-    <span class="k-kw">float</span> sum = <span class="k-nu">0.0f</span>;
-    <span class="k-kw">for</span> (<span class="k-ty">size_t</span> k = <span class="k-nu">0</span>; k &lt; n; ++k) sum += A[i*n+k] * B[k*n+j];
-    C[i*n+j] = sum;
-  }
-}</pre>
-      </div>
-
-      <div class="code-card frag" data-step="2">
+      <div class="code-card">
         <div class="code-bar"><span>Stufe 1 — stufe1_usm_shared.cpp</span><span>Parallel auf GPU &amp; CPU</span></div>
         <pre class="dk"><span class="hl"><span class="k-ty">sycl::queue</span> q; <span class="k-cm">// verbindet Host mit Zielgerät</span></span>
-<span class="k-kw">float</span> *A = <span class="k-fn">malloc_shared</span>&lt;<span class="k-kw">float</span>&gt;(n*n, q); <span class="k-cm">// + B, C</span>
-
 <span class="hl">q.<span class="k-fn">parallel_for</span>(<span class="k-ty">sycl::range</span>&lt;<span class="k-nu">2</span>&gt;{n, n}, [=](<span class="k-ty">sycl::id</span>&lt;<span class="k-nu">2</span>&gt; idx) {</span>
   <span class="k-kw">const</span> <span class="k-ty">size_t</span> i = idx[<span class="k-nu">0</span>], j = idx[<span class="k-nu">1</span>];
   <span class="k-kw">float</span> sum = <span class="k-nu">0.0f</span>;
@@ -1628,29 +1606,156 @@ const P_ANS = mk({id:'P_ANS', cls:'panel', tw:2560, tx:ST5_CX, html:`
     <div class="card fq-row frag" data-step="1">
       <div class="fq-qhead">
         <span class="fq-id">F1</span>
-        <span class="fq-q">Welche Konzepte stellt SYCL für eine schrittweise Portierung bereit — und wie lösen sie die drei Probleme?</span>
+        <span class="fq-q">Welche Konzepte stellt SYCL für eine schrittweise Portierung bereit — und wie lösen sie dieses Dilemma?</span>
       </div>
-      <p class="fq-ans"><b>Abgestufter Baukasten:</b> Stufe 1 löst Herstellerbindung sofort (1 Binary für CPU &amp; GPU); Stufen 2–5 skalieren stufenlos zwischen Komfort (<span class="mono">malloc_shared</span>) und Kontrolle (<span class="mono">malloc_device</span>, <span class="mono">nd_range</span>, <span class="mono">local_accessor</span>).</p>
+      <p class="fq-ans"><b>Schrittweise statt alles auf einmal:</b> Schon ein kleiner Umbau reicht für einen gemeinsamen Code auf CPU und GPU — mehr Kontrolle lässt sich bei Bedarf dazuschalten.</p>
     </div>
     <div class="card fq-row frag" data-step="2">
       <div class="fq-qhead">
         <span class="fq-id">F2</span>
         <span class="fq-q">Welche Stufen laufen unverändert über CPU und GPUs — und welche Parameter bleiben gerätespezifisch?</span>
       </div>
-      <p class="fq-ans"><b>Funktional portabel — Tuning bleibt nötig:</b> Harte Limits (<span class="mono">T = 64</span> crasht auf GPUs) und die Problemklasse (Matmul → Tiling · Stencil → <span class="mono">malloc_device</span> + <span class="mono">W = 16</span>) bleiben gerätespezifisch.</p>
+      <p class="fq-ans"><b>Läuft überall — aber nicht überall gleich schnell:</b> Der Code läuft unverändert auf jedem Gerät, doch für hohes Tempo müssen Einstellungen weiter zur Hardware und Aufgabe passen.</p>
     </div>
     <div class="card fq-row frag" data-step="3">
       <div class="fq-qhead">
         <span class="fq-id">F3</span>
         <span class="fq-q">Inwieweit erreicht portables SYCL auf NVIDIA-GPUs das Niveau von CUDA — und wodurch entstehen Leistungsunterschiede?</span>
       </div>
-      <p class="fq-ans"><b>Abstraktion kostenlos — Backend entscheidet:</b> 81–104 % von CUDA im globalen Speicher; Einbrüche bei Local Memory (69–79 %) und Float-Atomics (5 %) liegen im DPC++-PTX-Backend. Laufzeit-Parameter (Stufe 5) kosten <b>beide</b> Sprachen — gegen ein gleich flexibles CUDA-Programm bleiben 86–96 %.</p>
+      <p class="fq-ans"><b>SYCL bremst nicht — der Compiler entscheidet:</b> Oft ist SYCL genauso schnell wie CUDA; große Unterschiede entstehen erst beim Übersetzen für die GPU. Flexibilität kostet zudem <b>beide</b> Sprachen.</p>
     </div>
   </div>
 `});
 
-const CLOSE = mk({id:'CLOSE', cls:'sec', t:'Vielen Dank!',
-  s:'Ich freue mich auf eure Fragen.<br><b>Erlind Sejdiu</b> &nbsp;·&nbsp; Hochschule Karlsruhe', tw:2400, tx:ST5_CX});
+const CLOSE = mk({id:'CLOSE', cls:'panel', tw:2560, tx:ST5_CX, html:`
+  <div class="p-head">
+    <div>
+      <div class="p-kicker">Vielen Dank — ich freue mich auf eure Fragen</div>
+      <div class="p-title">Vielen Dank! &nbsp;<span class="muted" style="font-weight:400;font-size:48px">·&nbsp; Überblick Methodik</span></div>
+    </div>
+    <div style="text-align:right;font-size:30px;line-height:1.4;color:var(--ink2);padding-bottom:4px">
+      <b style="color:var(--ink)">Erlind Sejdiu</b> &nbsp;·&nbsp; Hochschule Karlsruhe
+    </div>
+  </div>
+
+  <div class="mx-stage mx-has-hw">
+    <div class="mx-ex mx-prob-1">
+      <div class="mx-well" aria-hidden="true">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div class="m4" id="mCloseA"></div><span class="muted" style="font-size:36px">·</span>
+          <div class="m4" id="mCloseB"></div><span class="muted" style="font-size:36px">=</span>
+          <div class="m4" id="mCloseC"></div>
+        </div>
+      </div>
+      <div class="mx-ex-title">Matrixmultiplikation</div>
+    </div>
+
+    <div class="mx-ex mx-prob-2">
+      <div class="mx-well" aria-hidden="true">
+        <div class="s6" id="sCloseGrid"></div>
+      </div>
+      <div class="mx-ex-title">2D-Stencil</div>
+    </div>
+
+    <div class="mx-ex mx-prob-3">
+      <div class="mx-well" aria-hidden="true">
+        <svg viewBox="0 0 240 108" width="400">
+          <g stroke="var(--rule)" stroke-width="1.8">
+            <line x1="25" y1="22" x2="55" y2="54"/><line x1="85" y1="22" x2="55" y2="54"/>
+            <line x1="145" y1="22" x2="175" y2="54"/><line x1="205" y1="22" x2="175" y2="54"/>
+            <line x1="55" y1="54" x2="115" y2="88"/><line x1="175" y1="54" x2="115" y2="88"/>
+          </g>
+          <g>
+            <rect x="12" y="10" width="26" height="20" rx="3" fill="var(--c4-bg)" stroke="var(--line)" stroke-width="1.4"/>
+            <rect x="72" y="10" width="26" height="20" rx="3" fill="var(--c4-bg)" stroke="var(--line)" stroke-width="1.4"/>
+            <rect x="132" y="10" width="26" height="20" rx="3" fill="var(--c4-bg)" stroke="var(--line)" stroke-width="1.4"/>
+            <rect x="192" y="10" width="26" height="20" rx="3" fill="var(--c4-bg)" stroke="var(--line)" stroke-width="1.4"/>
+          </g>
+          <g>
+            <rect x="42" y="44" width="26" height="20" rx="3" fill="var(--surface)" stroke="var(--line)" stroke-width="1.4"/>
+            <rect x="162" y="44" width="26" height="20" rx="3" fill="var(--surface)" stroke="var(--line)" stroke-width="1.4"/>
+          </g>
+          <g>
+            <rect x="96" y="78" width="38" height="22" rx="3" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.6"/>
+            <text x="115" y="93" text-anchor="middle" fill="var(--ink)" font-family="monospace" font-size="12" font-weight="700">Σ</text>
+          </g>
+        </svg>
+      </div>
+      <div class="mx-ex-title">Reduktion</div>
+    </div>
+
+    <div class="mx-f1-wrap"><span class="fq-tag on">F1 · Konzepte</span></div>
+    <div class="mx-f2-wrap"><span class="fq-tag on" style="font-size:25px;padding:8px 16px">F2 · Portabilität</span></div>
+    <div class="mx-f3-wrap"><span class="fq-tag on">F3 · vs. CUDA</span></div>
+
+    <div class="mx-hw-col mx-hw-reveal on">
+      <div class="mx-hw-grp">
+        <svg class="mx-hw-brace" viewBox="0 0 18 164" aria-hidden="true">
+          <path d="M 16,4 C 9,4 8,10 8,20 L 8,70 C 8,78 5,82 2,82 C 5,82 8,86 8,94 L 8,144 C 8,154 9,160 16,160"
+                fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="mx-hw-list">
+          <div class="hw-name">Ryzen 5 5600X</div>
+          <div class="hw-name">RTX 5060 Ti</div>
+          <div class="hw-name">NVIDIA L40S</div>
+          <div class="hw-name">NVIDIA H100</div>
+        </div>
+      </div>
+      <div class="mx-hw-grp">
+        <svg class="mx-hw-brace" viewBox="0 0 18 164" aria-hidden="true">
+          <path d="M 16,4 C 9,4 8,10 8,20 L 8,70 C 8,78 5,82 2,82 C 5,82 8,86 8,94 L 8,144 C 8,154 9,160 16,160"
+                fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="mx-hw-list">
+          <div class="hw-name">Ryzen 5 5600X</div>
+          <div class="hw-name">RTX 5060 Ti</div>
+          <div class="hw-name">NVIDIA L40S</div>
+          <div class="hw-name">NVIDIA H100</div>
+        </div>
+      </div>
+      <div class="mx-hw-grp last-row">
+        <svg class="mx-hw-brace" viewBox="0 0 18 164" aria-hidden="true">
+          <path d="M 16,4 C 9,4 8,10 8,20 L 8,70 C 8,78 5,82 2,82 C 5,82 8,86 8,94 L 8,144 C 8,154 9,160 16,160"
+                fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="mx-hw-list">
+          <div class="hw-name">Ryzen 5 5600X</div>
+          <div class="hw-name">RTX 5060 Ti</div>
+          <div class="hw-name">NVIDIA L40S</div>
+          <div class="hw-name">NVIDIA H100</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mx-xhead on">
+      <div class="mx-xh"><span class="st-no">Stufe 1</span><span class="st-ti">Queue &amp; Kernel</span></div>
+      <div class="mx-xh"><span class="st-no">St. 2 / 2b</span><span class="st-ti">Speicher</span></div>
+      <div class="mx-xh"><span class="st-no">Stufe 3</span><span class="st-ti">Work-Groups</span></div>
+      <div class="mx-xh"><span class="st-no">Stufe 4</span><span class="st-ti">Lokaler Speicher</span></div>
+      <div class="mx-xh"><span class="st-no">Stufe 5</span><span class="st-ti">Geräteanpassung</span></div>
+    </div>
+
+    <div class="mx-cells on">
+      <div class="mx-cell"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
+      <div class="mx-cell"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
+      <div class="mx-cell"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
+      <div class="mx-cell"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
+      <div class="mx-cell"><span class="chip chip-sycl">SYCL</span></div>
+
+      <div class="mx-cell"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
+      <div class="mx-cell"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
+      <div class="mx-cell"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
+      <div class="mx-cell"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
+      <div class="mx-cell"><span class="chip chip-sycl">SYCL</span></div>
+
+      <div class="mx-cell last-row"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
+      <div class="mx-cell last-row"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
+      <div class="mx-cell last-row"><span class="chip-note">mit St. 4</span></div>
+      <div class="mx-cell last-row"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
+      <div class="mx-cell last-row"><span class="chip chip-sycl">SYCL</span></div>
+    </div>
+  </div>
+`});
 
 /* =======================================================================
    LAYOUT (Exakte Vermessung & vertikaler Baum-Aufbau)
@@ -1821,18 +1926,16 @@ const STEPS = [
   {fit:['MX_FOCUS'], vis:['P_METHOD'], methodStep:5, anim:'method', chap:'03 · Werkzeugkasten', cue:'Roter Faden: Matrixmultiplikation', target:'05:55–06:20',
    note:'Jetzt schauen wir uns genau diese fünf SYCL-Konzepte nacheinander im Detail an — und als roten Faden nehmen wir dafür immer die Matrixmultiplikation. Starten wir mit Stufe 1.'},
 
-  /* Stufe 1 (Host → Hauptprogramm → Queue → Gerät → nach links + Stufe 0 Code → Stufe 1 Code) */
-  {fit:['P_ST1'], vis:['P_ST1'], conceptStep:0, st1Build:1, fragStep:0, st1Dim:false, chap:'03 · Werkzeugkasten', cue:'Stufe 1 · Host', target:'06:20–06:30',
+  /* Stufe 1 (Host → Hauptprogramm → Queue → Gerät → nach links + Stufe 1 Code) */
+  {fit:['P_ST1'], vis:['P_ST1'], conceptStep:0, st1Build:1, chap:'03 · Werkzeugkasten', cue:'Stufe 1 · Host', target:'06:20–06:30',
    note:'Starten wir mit Stufe 1: Auf dem Host — also unserer CPU — beginnt jedes SYCL-Programm.'},
-  {fit:['P_ST1'], vis:['P_ST1'], conceptStep:0, st1Build:2, fragStep:0, st1Dim:false, chap:'03 · Werkzeugkasten', cue:'Stufe 1 · Hauptprogramm', target:'06:30–06:38',
+  {fit:['P_ST1'], vis:['P_ST1'], conceptStep:0, st1Build:2, chap:'03 · Werkzeugkasten', cue:'Stufe 1 · Hauptprogramm', target:'06:30–06:38',
    note:'Dort läuft ganz regulär unser C++-Hauptprogramm (main), das Daten vorbereitet und Aufträge koordiniert.'},
-  {fit:['P_ST1'], vis:['P_ST1'], conceptStep:0, st1Build:3, fragStep:0, st1Dim:false, chap:'03 · Werkzeugkasten', cue:'Stufe 1 · Queue & Kernel', target:'06:38–06:48',
+  {fit:['P_ST1'], vis:['P_ST1'], conceptStep:0, st1Build:3, chap:'03 · Werkzeugkasten', cue:'Stufe 1 · Queue & Kernel', target:'06:38–06:48',
    note:'Über eine sycl::queue reichen wir den Kernel als normales C++-Lambda ein.'},
-  {fit:['P_ST1'], vis:['P_ST1'], conceptStep:0, st1Build:4, fragStep:0, st1Dim:false, chap:'03 · Werkzeugkasten', cue:'Stufe 1 · Gerät', target:'06:48–07:00',
+  {fit:['P_ST1'], vis:['P_ST1'], conceptStep:0, st1Build:4, chap:'03 · Werkzeugkasten', cue:'Stufe 1 · Gerät', target:'06:48–07:00',
    note:'Die Queue delegiert den Kernel an das Zielgerät (GPU oder CPU), wo ihn tausende Work-Items gleichzeitig ausführen.'},
-  {fit:['P_ST1'], vis:['P_ST1'], conceptStep:1, st1Build:4, fragStep:1, st1Dim:false, chap:'03 · Werkzeugkasten', cue:'Stufe 1 · Ausgangscode', target:'07:00–07:20',
-   note:'Das Konzept wandert nach links, rechts unser Ausgangscode (Stufe 0): drei verschachtelte for-Schleifen auf einem CPU-Kern.'},
-  {fit:['P_ST1'], vis:['P_ST1'], conceptStep:1, st1Build:4, fragStep:2, st1Dim:true, chap:'03 · Werkzeugkasten', cue:'Stufe 1 · parallel_for', target:'07:20–07:40',
+  {fit:['P_ST1'], vis:['P_ST1'], conceptStep:1, st1Build:4, chap:'03 · Werkzeugkasten', cue:'Stufe 1 · parallel_for', target:'07:00–07:40',
    note:'Single-Source: Host- und Gerätecode stehen in derselben C++-Datei. Die zwei äußeren Schleifen werden durch q.parallel_for ersetzt — die innere k-Schleife bleibt unverändert!'},
 
   /* Stufe 2 (& 2b) (Speichermodell zentriert → nach links + Code mit Toggle T) */
@@ -2011,6 +2114,21 @@ const reduceMotion = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mA = document.getElementById('mDemoA'), mB = document.getElementById('mDemoB'), mC = document.getElementById('mDemoC'), sG = document.getElementById('sDemoGrid');
 for(let i=0;i<16;i++){ mA.appendChild(document.createElement('div')); mB.appendChild(document.createElement('div')); mC.appendChild(document.createElement('div')); }
 for(let i=0;i<36;i++) sG.appendChild(document.createElement('div'));
+/* Statische Mini-Grafiken auf der Schlussfolie (identisch zu Methodik) */
+const mcA = document.getElementById('mCloseA'), mcB = document.getElementById('mCloseB'), mcC = document.getElementById('mCloseC'), scG = document.getElementById('sCloseGrid');
+if(mcA && mcB && mcC && scG){
+  for(let i=0;i<16;i++){
+    const a = document.createElement('div'); if(Math.floor(i/4)===0) a.className = 'hi'; mcA.appendChild(a);
+    const b = document.createElement('div'); if(i%4===3) b.className = 'hi'; mcB.appendChild(b);
+    const c = document.createElement('div'); c.className = i===3 ? 'cur' : (i<3 ? 'hi' : ''); mcC.appendChild(c);
+  }
+  for(let i=0;i<36;i++){
+    const d = document.createElement('div'), rr = Math.floor(i/6), cc = i % 6;
+    if(rr===1 && cc===4) d.className = 'ctr';
+    else if(Math.abs(rr-1)+Math.abs(cc-4)===1) d.className = 'nb';
+    scG.appendChild(d);
+  }
+}
 const mAnim = {id:null, t:0, paused:reduceMotion};
 function drawM(t){
   const p = t % 16, r = Math.floor(p/4), c = p % 4;
@@ -2083,9 +2201,6 @@ function applyMethodStep(ms){
   stage.classList.toggle('mx-focus', focus);
   stage.classList.toggle('mx-has-hw', hasHw);
   document.getElementById('mxXHead').classList.toggle('on', ms >= 1);
-  const exp = document.getElementById('mxExplains');
-  exp.classList.toggle('on', ms === 1);
-  exp.classList.toggle('out', ms >= 2);
   document.getElementById('mxCells').classList.toggle('on', ms >= 2);
   P_METHOD.el.querySelectorAll('.mx-hw-reveal').forEach(el=>el.classList.toggle('on', hasHw));
   document.getElementById('mxTagF1').classList.toggle('on', ms >= 4);
@@ -2153,9 +2268,6 @@ function go(i){
     document.getElementById('st1Main').classList.toggle('on', b >= 2);
     document.getElementById('st1Queue').classList.toggle('on', b >= 3);
     document.getElementById('st1Dev').classList.toggle('on', b >= 4);
-  }
-  if(S.st1Dim !== undefined){
-    document.getElementById('s1SeqCard').style.opacity = S.st1Dim ? '0.52' : '1';
   }
   if(S.res4All !== undefined){
     document.getElementById('s15RedView').hidden = S.res4All;
