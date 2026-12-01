@@ -408,13 +408,13 @@ pre.dk .hl-ok{display:block;background:var(--c2-bg);margin:0 -28px;padding:0 28p
 .met-base{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:64px;padding:8px 0 28px;border-bottom:2px solid var(--rule)}
 .met-base-txt{font-size:38px;line-height:1.45;color:var(--ink)}
 .met-base svg{height:150px;width:100%;display:block}
-.met-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;align-items:stretch;padding:60px 0 6px;flex:1}
-.met-col{display:flex;flex-direction:column;justify-content:flex-start;gap:40px;padding:12px 64px 12px 0}
-.met-col + .met-col{border-left:2px solid var(--rule);padding:12px 0 12px 64px}
-.met-vis{height:440px;display:flex;align-items:center;justify-content:center}
+.met-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;align-items:stretch;padding:24px 0;flex:1}
+.met-col{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:48px;padding:12px 56px}
+.met-col + .met-col{border-left:2px solid var(--rule)}
+.met-vis{width:100%;height:420px;display:flex;align-items:center;justify-content:center}
 .met-vis svg{width:100%;height:100%;display:block}
 .met-name{font-size:68px;font-weight:700;color:var(--ink);letter-spacing:-.025em;line-height:1.08;
-  display:flex;align-items:baseline;gap:20px}
+  display:flex;align-items:baseline;justify-content:center;gap:20px}
 .met-unit{font-family:var(--mono);font-size:36px;font-weight:600;color:var(--ink2)}
 .met-pts{list-style:none;display:flex;flex-direction:column;gap:22px;font-size:38px;line-height:1.4;color:var(--ink)}
 .met-pts li{padding-left:52px;position:relative}
@@ -545,37 +545,29 @@ function mk(o){
 }
 
 /* =======================================================================
-   1. TITEL, LEITFRAGE & GLIEDERUNGS-BAUM
+   1. SLIDING-WINDOW EINSTIEG & TITEL
    ===================================================================== */
+/* Sliding-Window Einstieg: 5 Karten nebeneinander (2 gleichzeitig im Fenster) */
+const SW_STEP = 1240;
+const SW_START = CW/2 - SW_STEP/2;
+const SW_CARDS = [
+  {id:'SW0', cls:'sw-card', html:'<img src="bilder/finger.png" alt="Entwickler"><span class="sw-src">Quelle: yourtango.com</span>'},
+  {id:'SW1', cls:'sw-card sw-white sw-contain', html:'<img src="bilder/Grafikkarte.png" alt="NVIDIA GeForce RTX 2080 Founders Edition"><span class="sw-src">Quelle: NVIDIA (nvidia.com)</span>'},
+  {id:'SW2', cls:'sw-card sw-jensen', html:'<img src="bilder/jensen_happy.png" alt="Jensen Huang"><span class="sw-src">Quelle: Süddeutsche Zeitung (sueddeutsche.de)</span>'},
+  {id:'SW3', cls:'sw-card sw-white sw-contain', html:'<img src="bilder/AMDGrafikkarte.png" alt="AMD Radeon PRO W7700"><span class="sw-src">Quelle: AMD Radeon PRO W7700 (amd.com)</span>'},
+  {id:'SW4', cls:'sw-card sw-dark sw-contain', html:'<img src="bilder/AMDError.png" alt="AMD Fehlermeldung"><span class="sw-src">Quelle: AMD Community Forum (pcforum.amd.com)</span>'},
+].map((c,i)=>mk({id:c.id, cls:c.cls, html:c.html, tw:1160, tx:SW_START + i*SW_STEP}));
+
+/* Achsen-Koordinaten: gerade nach unten & seitliches Swipen über Stufen 1–5 */
+const SW_END_CX = SW_START + 3.5 * SW_STEP;
+const ST_STEP = 3100;
+const ST5_CX = SW_END_CX + 4 * ST_STEP;
+
 const TITLE = mk({id:'TITLE', cls:'sec', t:'SYCL',
   s:'Ein C++-Quellcode für jede Hardware?<br>'+
     '<em>Master-Seminar Informatik · Hochschule Karlsruhe · WS 2026/27</em><br>'+
     '<b>Erlind Sejdiu</b> &nbsp;·&nbsp; Matrikelnummer 106357 &nbsp;·&nbsp; Betreuer: Prof. Dr.-Ing. Holger Vogelsang',
-  tw:2800, tx:CW/2});
-
-/* Sliding-Window Einstieg: 6 Karten nebeneinander (2 gleichzeitig im Fenster) */
-const SW_STEP = 1240;
-const SW_START = CW/2 - SW_STEP/2;
-const SW_CARDS = [
-  {id:'SW0', cls:'sw-card sw-white sw-contain', html:'<img src="bilder/intro_finger.jpg" alt="Entwickler"><span class="sw-src">Quelle: J. M. Flagg (1917), Wikimedia Commons · Public Domain</span>'},
-  {id:'SW1', cls:'sw-card sw-jensen', html:'<img src="bilder/intro_jensen.jpg" alt="Jensen Huang"><span class="sw-src">Quelle: Wikimedia Commons (SC18) · CC0</span>'},
-  {id:'SW2', cls:'sw-card sw-nvidia', html:'<img src="bilder/intro_nvidia.jpg" alt="NVIDIA GeForce RTX 3090 Founders Edition"><span class="sw-src">Quelle: A. Kapetanakis (Kaptainvet), Wikimedia Commons · CC BY-SA 4.0</span>'},
-  {id:'SW3', cls:'sw-card sw-gray sw-contain', html:'<img src="bilder/intro_kurs.webp" alt="NVIDIA Aktienkurs"><span class="sw-src">Quelle: Wikimedia Commons (NVIDIA Stock Price) · CC0</span>'},
-  {id:'SW4', cls:'sw-card sw-white sw-contain', html:'<img src="bilder/intro_amd.png" alt="AMD Radeon RX 9060 XT"><span class="sw-src">Quelle: Padgriffin, Wikimedia Commons · CC BY 4.0</span>'},
-  {id:'SW5', cls:'sw-card sw-term', html:`
-    <div class="code-bar"><span>terminal — bash</span><span class="c-red">exit code 1</span></div>
-    <pre class="dk">$ ./simulation_cuda
-<span class="hl-warn">CUDA Error: no CUDA-capable device is detected</span>
-
-$ nvcc matmul.cu -o matmul_amd
-<span class="hl-warn">nvcc fatal : Unsupported gpu architecture 'gfx942'</span>
-<span class="k-cm">// AMD → HIP · Intel → Level Zero · CPU → OpenMP</span></pre>`},
-].map((c,i)=>mk({id:c.id, cls:c.cls, html:c.html, tw:1160, tx:SW_START + i*SW_STEP}));
-
-/* Achsen-Koordinaten: gerade nach unten & seitliches Swipen über Stufen 1–5 */
-const SW_END_CX = SW_START + 4.5 * SW_STEP;
-const ST_STEP = 3100;
-const ST5_CX = SW_END_CX + 4 * ST_STEP;
+  tw:2800, tx:SW_END_CX});
 
 /* =======================================================================
    2. ABSCHNITT 01 · PROBLEM & IDEE (SYCL-Architektur, F1–F3)
@@ -665,17 +657,17 @@ const P_SYCL = mk({id:'P_SYCL', cls:'panel', tw:2560, tx:SW_END_CX, html:`
       <div class="sycl-probs-inner">
         <div class="cols-3" id="syclProblems">
           <div class="card prob-card" data-prob="1">
-            <span class="k">01 · Ausgangsproblem</span>
+            <span class="k">01</span>
             <h3>Herstellerbindung</h3>
             <p><span class="mono">CUDA</span> bindet an NVIDIA — AMD (<span class="mono">HIP</span>) und Intel (<span class="mono">Level Zero</span>) erfordern eine Neuentwicklung.</p>
           </div>
           <div class="card prob-card" data-prob="2">
-            <span class="k">02 · Ausweg 1</span>
+            <span class="k">02</span>
             <h3>Mehrfache Codebasen</h3>
             <p>Mehrere Hersteller nativ pflegen: doppelte Optimierung, doppelte Fehlersuche und Code-Drift.</p>
           </div>
           <div class="card prob-card" data-prob="3">
-            <span class="k">03 · Ausweg 2</span>
+            <span class="k">03</span>
             <h3>Offene Alternativen</h3>
             <p>Abstraktion vs. Kontrolle: <span class="mono">OpenCL</span> ist aufwendig, <span class="mono">OpenMP</span> lässt wenig Speicherkontrolle.</p>
           </div>
@@ -837,21 +829,21 @@ const P_METHOD = mk({id:'P_METHOD', cls:'panel', interactive:true, tw:2560, tx:S
       <div class="mx-cell mx-r1-pair"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell mx-r1-pair"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell mx-r1-pair"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
-      <div class="mx-cell"><span class="chip chip-sycl" id="mxSycl5">SYCL</span></div>
+      <div class="mx-cell mx-r1-pair"><span class="chip chip-sycl" id="mxSycl5">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
 
       <!-- Zeile 2: 2D-Stencil -->
       <div class="mx-cell mx-fade-focus"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell mx-fade-focus"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell mx-fade-focus"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell mx-fade-focus"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
-      <div class="mx-cell mx-fade-focus"><span class="chip chip-sycl">SYCL</span></div>
+      <div class="mx-cell mx-fade-focus"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
 
       <!-- Zeile 3: Reduktion -->
       <div class="mx-cell last-row mx-fade-focus"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell last-row mx-fade-focus"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell last-row mx-fade-focus"><span class="chip-note">mit St. 4</span></div>
       <div class="mx-cell last-row mx-fade-focus"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
-      <div class="mx-cell last-row mx-fade-focus"><span class="chip chip-sycl">SYCL</span></div>
+      <div class="mx-cell last-row mx-fade-focus"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
     </div>
 
     <!-- Schritt 6 (Fokus-Übergang): Verbindungs-Pfeile zwischen Stufe 1 → 2 → 3 → 4 → 5 -->
@@ -995,39 +987,6 @@ const P_ST2 = mk({id:'P_ST2', cls:'panel', interactive:true, tw:2560, tx:SW_END_
         </svg>
       </div>
     </div>
-
-    <div class="concept-code">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div class="seg" role="group" aria-label="Speicher-Code wählen">
-          <button type="button" class="on" id="btnMemUsm">USM Device (Stufe 2)</button>
-          <button type="button" id="btnMemBuf">Buffer &amp; Accessor (Stufe 2b)</button>
-        </div>
-      </div>
-      <div class="code-card" id="codeMemUsm">
-        <div class="code-bar"><span>stufe2_usm_device.cpp</span><span>explizite Kopien</span></div>
-        <pre class="dk"><span class="hl"><span class="k-kw">float</span>* dA = <span class="k-fn">sycl::malloc_device</span>&lt;<span class="k-kw">float</span>&gt;(n * n, q);</span>
-
-<span class="hl">q.<span class="k-fn">memcpy</span>(dA, hA.<span class="k-fn">data</span>(), bytes); <span class="k-cm">// + dB</span></span>
-q.<span class="k-fn">wait</span>();
-q.<span class="k-fn">parallel_for</span>(<span class="k-ty">sycl::range</span>&lt;<span class="k-nu">2</span>&gt;{n, n}, [=](<span class="k-ty">sycl::id</span>&lt;<span class="k-nu">2</span>&gt; idx) {
-  <span class="k-cm">/* Kernel im VRAM */</span>
-}).<span class="k-fn">wait</span>();
-<span class="hl">q.<span class="k-fn">memcpy</span>(hC.<span class="k-fn">data</span>(), dC, bytes).<span class="k-fn">wait</span>();</span></pre>
-      </div>
-      <div class="code-card" id="codeMemBuf" hidden>
-        <div class="code-bar"><span>stufe2b_buffer.cpp</span><span>Buffer &amp; Accessoren</span></div>
-        <pre class="dk">{
-  <span class="hl"><span class="k-ty">sycl::buffer</span>&lt;<span class="k-kw">float</span>, <span class="k-nu">1</span>&gt; bA(hA.<span class="k-fn">data</span>(), n*n), bB(...), bC(...);</span>
-  q.<span class="k-fn">submit</span>([&amp;](<span class="k-ty">sycl::handler</span>&amp; h) {
-    <span class="hl"><span class="k-ty">sycl::accessor</span> A(bA, h, <span class="k-ty">sycl::read_only</span>), B(bB, h, <span class="k-ty">sycl::read_only</span>);</span>
-    <span class="hl"><span class="k-ty">sycl::accessor</span> C(bC, h, <span class="k-ty">sycl::write_only</span>, <span class="k-ty">sycl::no_init</span>);</span>
-    h.<span class="k-fn">parallel_for</span>(<span class="k-ty">sycl::range</span>&lt;<span class="k-nu">2</span>&gt;{n, n}, [=](<span class="k-ty">sycl::id</span>&lt;<span class="k-nu">2</span>&gt; idx) {
-      <span class="k-cm">/* Kernel */</span>
-    });
-  });
-} <span class="k-cm">// Destruktor kopiert C zurück</span></pre>
-      </div>
-    </div>
   </div>
 `});
 
@@ -1035,63 +994,55 @@ const P_ST3 = mk({id:'P_ST3', cls:'panel', tw:2560, tx:SW_END_CX + 2*ST_STEP, ht
   <div class="p-head">
     <div>
       <div class="p-kicker">3.3 Werkzeugkasten</div>
-      <div class="p-title">Stufe 3: Asynchrone Abhängigkeiten &amp; eigene Work-Groups</div>
+      <div class="p-title">Stufe 3: Eigene Work-Groups mit nd_range</div>
     </div>
     <div class="stage-track"><span class="done">1</span><span class="done">2</span><span class="on">Stufe 3</span><span>4</span><span>5</span></div>
   </div>
   <div class="concept-split c-center" id="st3Split">
     <div class="concept-vis">
       <div class="card" style="padding:32px">
-        <svg class="arch-svg" viewBox="0 0 520 264" width="100%">
-          <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--c4)"/></marker>
-                <marker id="ar3g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--rule)"/></marker></defs>
-          <!-- Out-of-Order DAG -->
-          <text class="txt" x="10" y="24" font-size="14" font-weight="700">Out-of-Order-Queue (DAG)</text>
-          <rect class="box-soft" x="10" y="38" width="118" height="44" rx="7"/>
-          <text class="txt" x="69" y="65" text-anchor="middle" font-size="14.5" font-weight="700">Kopie A</text>
-          <rect class="box-soft" x="10" y="126" width="118" height="44" rx="7"/>
-          <text class="txt" x="69" y="153" text-anchor="middle" font-size="14.5" font-weight="700">Kopie B</text>
-          <text class="m txt" x="69" y="109" text-anchor="middle" font-size="12" font-weight="700">∥ parallel</text>
-          <path d="M128,60 C168,60 172,104 206,104" fill="none" stroke="var(--c4)" stroke-width="2.4" marker-end="url(#ar3)"/>
-          <path d="M128,148 C168,148 172,104 206,104" fill="none" stroke="var(--c4)" stroke-width="2.4" marker-end="url(#ar3)"/>
-          <rect class="box-blue" x="212" y="70" width="160" height="68" rx="8"/>
-          <text class="txt" x="292" y="99" text-anchor="middle" font-size="15.5" font-weight="700">Kernel</text>
-          <text class="m txt" x="292" y="122" text-anchor="middle" font-size="11.5" font-weight="700">depends_on(eA, eB)</text>
-          <line x1="372" y1="104" x2="408" y2="104" stroke="var(--c4)" stroke-width="2.4" marker-end="url(#ar3)"/>
-          <rect class="box-soft" x="414" y="80" width="96" height="48" rx="7"/>
-          <text class="txt" x="462" y="109" text-anchor="middle" font-size="14.5" font-weight="700">Kopie C</text>
+        <svg class="arch-svg" viewBox="0 0 520 232" width="100%">
+          <defs><marker id="ar3b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--c4)"/></marker></defs>
+          <!-- Links: Exakt derselbe Host wie in Stufe 1 (dezent im Hintergrund) -->
+          <g opacity="0.62">
+            <rect class="box" x="6" y="8" width="204" height="216" rx="8"/>
+            <text class="txt" x="22" y="36" font-size="16" font-weight="700">Host (CPU)</text>
+            <rect class="box-soft" x="20" y="50" width="176" height="38" rx="6"/>
+            <text class="txt" x="108" y="74" text-anchor="middle" font-size="14" font-weight="600">Hauptprogramm</text>
+            <rect class="box-blue" x="20" y="102" width="176" height="108" rx="8"/>
+            <text class="m txt" x="32" y="126" font-size="13.5" font-weight="700">sycl::queue</text>
+            <rect x="46" y="144" width="124" height="48" rx="6" fill="var(--c4)"/>
+            <text x="108" y="173" text-anchor="middle" fill="#fff" font-size="15.5" font-weight="700">nd_range</text>
+            <line x1="196" y1="168" x2="278" y2="168" stroke="var(--c4)" stroke-width="2.8" marker-end="url(#ar3b)"/>
+            <text class="txt" x="237" y="156" text-anchor="middle" font-size="12.5" font-weight="700">delegiert</text>
+          </g>
 
-          <!-- In-Order-Queue Vergleich -->
-          <line x1="10" y1="192" x2="510" y2="192" stroke="var(--line)" stroke-width="1.2"/>
-          <text class="txt" x="10" y="214" font-size="13.5" font-weight="700">In-Order-Queue (strikte Kette)</text>
-          <rect class="box-soft" x="10" y="224" width="102" height="32" rx="6"/>
-          <text class="txt" x="61" y="245" text-anchor="middle" font-size="12.5" font-weight="600">Kopie A</text>
-          <line x1="112" y1="240" x2="138" y2="240" stroke="var(--rule)" stroke-width="2" marker-end="url(#ar3g)"/>
-          <rect class="box-soft" x="142" y="224" width="102" height="32" rx="6"/>
-          <text class="txt" x="193" y="245" text-anchor="middle" font-size="12.5" font-weight="600">Kopie B</text>
-          <line x1="244" y1="240" x2="270" y2="240" stroke="var(--rule)" stroke-width="2" marker-end="url(#ar3g)"/>
-          <rect class="box-soft" x="274" y="224" width="102" height="32" rx="6"/>
-          <text class="txt" x="325" y="245" text-anchor="middle" font-size="12.5" font-weight="600">Kernel</text>
-          <line x1="376" y1="240" x2="402" y2="240" stroke="var(--rule)" stroke-width="2" marker-end="url(#ar3g)"/>
-          <rect class="box-soft" x="406" y="224" width="104" height="32" rx="6"/>
-          <text class="txt" x="458" y="245" text-anchor="middle" font-size="12.5" font-weight="600">Kopie C</text>
+          <!-- Rechts: Dasselbe Gerät wie in Stufe 1 — jetzt in 2 Work-Groups geteilt! -->
+          <rect class="box" x="284" y="8" width="230" height="216" rx="8"/>
+          <text class="txt" x="300" y="34" font-size="16" font-weight="700">Gerät (GPU / CPU)</text>
+
+          <!-- Work-Group 1 (linke Hälfte) -->
+          <rect class="box-blue" x="294" y="46" width="102" height="148" rx="7"/>
+          <text class="m txt" x="345" y="63" text-anchor="middle" font-size="11.5" font-weight="700">WG 1</text>
+          <g fill="var(--surface)" stroke="var(--rule)" stroke-width="1.3">
+            <rect x="308" y="70" width="34" height="34" rx="4"/><rect x="348" y="70" width="34" height="34" rx="4"/>
+            <rect x="308" y="110" width="34" height="34" rx="4"/>
+            <rect x="348" y="110" width="34" height="34" rx="4" fill="var(--c4)" stroke="var(--c4)"/>
+            <rect x="308" y="150" width="34" height="34" rx="4"/><rect x="348" y="150" width="34" height="34" rx="4"/>
+          </g>
+          <text class="m" x="365" y="131" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">WI</text>
+
+          <!-- Work-Group 2 (rechte Hälfte) -->
+          <rect class="box-blue" x="402" y="46" width="102" height="148" rx="7"/>
+          <text class="m txt" x="453" y="63" text-anchor="middle" font-size="11.5" font-weight="700">WG 2</text>
+          <g fill="var(--surface)" stroke="var(--rule)" stroke-width="1.3">
+            <rect x="416" y="70" width="34" height="34" rx="4"/><rect x="456" y="70" width="34" height="34" rx="4"/>
+            <rect x="416" y="110" width="34" height="34" rx="4"/><rect x="456" y="110" width="34" height="34" rx="4"/>
+            <rect x="416" y="150" width="34" height="34" rx="4"/><rect x="456" y="150" width="34" height="34" rx="4"/>
+          </g>
+
+          <text class="txt2" x="399" y="213" text-anchor="middle" font-size="11" font-weight="600">Work-Groups (W × W) · gem. L1-Cache</text>
         </svg>
-      </div>
-    </div>
-
-    <div class="concept-code">
-      <div class="code-card">
-        <div class="code-bar"><span>stufe3_ndrange.cpp</span><span>Gruppengröße W × W</span></div>
-        <pre class="dk"><span class="k-kw">const</span> <span class="k-ty">size_t</span> np = (n + W - <span class="k-nu">1</span>) / W * W;
-
-<span class="hl">q.<span class="k-fn">parallel_for</span>(</span>
-<span class="hl">  <span class="k-ty">sycl::nd_range</span>&lt;<span class="k-nu">2</span>&gt;{{np, np}, {W, W}}, <span class="k-cm">// global, lokal</span></span>
-  [=](<span class="k-ty">sycl::nd_item</span>&lt;<span class="k-nu">2</span>&gt; it) {
-    <span class="k-kw">const</span> <span class="k-kw">auto</span> i = it.<span class="k-fn">get_global_id</span>(<span class="k-nu">0</span>);
-    <span class="k-kw">const</span> <span class="k-kw">auto</span> j = it.<span class="k-fn">get_global_id</span>(<span class="k-nu">1</span>);
-    <span class="k-kw">if</span> (i &gt;= n || j &gt;= n) <span class="k-kw">return</span>;
-    <span class="k-cm">/* Rechnung noch im globalen Speicher */</span>
-  });</pre>
       </div>
     </div>
   </div>
@@ -1103,51 +1054,61 @@ const P_ST4 = mk({id:'P_ST4', cls:'panel', interactive:true, tw:2560, tx:SW_END_
       <div class="p-kicker">3.4 Werkzeugkasten</div>
       <div class="p-title">Stufe 4: Gemeinsam in Kacheln laden &amp; lokal rechnen</div>
     </div>
-    <div style="display:flex;align-items:center;gap:20px">
-      <button type="button" class="sm-btn" id="btnTileAnim">Pause</button>
-      <div class="stage-track"><span class="done">1</span><span class="done">2</span><span class="done">3</span><span class="on">Stufe 4</span><span>5</span></div>
-    </div>
+    <div class="stage-track"><span class="done">1</span><span class="done">2</span><span class="done">3</span><span class="on">Stufe 4</span><span>5</span></div>
   </div>
   <div class="concept-split c-center" id="st4Split">
     <div class="concept-vis">
-      <div class="card" style="padding:32px;gap:22px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span class="k">Work-Group Tiling</span>
-          <span class="mono" id="tileBadge" style="font-size:26px;font-weight:700">Kachel 1 / 3</span>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0" aria-hidden="true">
-          <div><div class="mono" style="text-align:center;font-size:24px;font-weight:700;margin-bottom:8px">A</div><div class="t6" id="tlA"></div></div>
-          <span style="font-size:36px">·</span>
-          <div><div class="mono" style="text-align:center;font-size:24px;font-weight:700;margin-bottom:8px">B</div><div class="t6" id="tlB"></div></div>
-          <span style="font-size:36px">=</span>
-          <div><div class="mono" style="text-align:center;font-size:24px;font-weight:700;margin-bottom:8px">C</div><div class="t6" id="tlC"></div></div>
-        </div>
-        <div class="cols-3" style="gap:14px" id="tilePhases">
-          <div class="card blue" style="padding:14px 18px"><p style="font-size:24px;font-weight:700;text-align:center">1. Kachel laden</p></div>
-          <div class="card" style="padding:14px 18px"><p style="font-size:24px;font-weight:700;text-align:center">2. group_barrier</p></div>
-          <div class="card" style="padding:14px 18px"><p style="font-size:24px;font-weight:700;text-align:center">3. Lokal rechnen</p></div>
-        </div>
-      </div>
-    </div>
+      <div class="card" style="padding:32px">
+        <svg class="arch-svg" id="st4Svg" viewBox="0 0 520 232" width="100%">
+          <defs><marker id="ar4b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--c4)"/></marker></defs>
+          <!-- Links: Exakt derselbe Host wie in Stufe 1 & 3 (dezent im Hintergrund) -->
+          <g opacity="0.62">
+            <rect class="box" x="6" y="8" width="204" height="216" rx="8"/>
+            <text class="txt" x="22" y="36" font-size="16" font-weight="700">Host (CPU)</text>
+            <rect class="box-soft" x="20" y="50" width="176" height="38" rx="6"/>
+            <text class="txt" x="108" y="74" text-anchor="middle" font-size="14" font-weight="600">Hauptprogramm</text>
+            <rect class="box-blue" x="20" y="102" width="176" height="108" rx="8"/>
+            <text class="m txt" x="32" y="126" font-size="13.5" font-weight="700">sycl::queue</text>
+            <rect x="46" y="144" width="124" height="48" rx="6" fill="var(--c4)"/>
+            <text x="108" y="173" text-anchor="middle" fill="#fff" font-size="15.5" font-weight="700">Tiling</text>
+            <line x1="196" y1="168" x2="278" y2="168" stroke="var(--c4)" stroke-width="2.8" marker-end="url(#ar4b)"/>
+            <text class="txt" x="237" y="156" text-anchor="middle" font-size="12.5" font-weight="700">delegiert</text>
+          </g>
 
-    <div class="concept-code">
-      <div class="code-card">
-        <div class="code-bar"><span>stufe4_tiling.cpp</span><span>local_accessor + Barriere</span></div>
-        <pre class="dk"><span class="hl">q.<span class="k-fn">submit</span>([&amp;](<span class="k-ty">sycl::handler</span>&amp; h) {</span>
-<span class="hl">  <span class="k-ty">sycl::local_accessor</span>&lt;<span class="k-kw">float</span>, <span class="k-nu">2</span>&gt; tileA({T, T}, h), tileB({T, T}, h);</span>
+          <!-- Rechts: Exakt dasselbe Gerät + WG 1 & WG 2 wie in Stufe 3 — erweitert um Barriere & Local Memory -->
+          <rect class="box" x="284" y="8" width="230" height="216" rx="8"/>
+          <text class="txt" x="300" y="34" font-size="16" font-weight="700">Gerät (GPU / CPU)</text>
 
-  h.<span class="k-fn">parallel_for</span>(<span class="k-ty">sycl::nd_range</span>&lt;<span class="k-nu">2</span>&gt;{{np, np}, {T, T}}, [=](<span class="k-ty">sycl::nd_item</span>&lt;<span class="k-nu">2</span>&gt; it) {
-    <span class="k-kw">float</span> sum = <span class="k-nu">0.0f</span>;
-    <span class="k-kw">for</span> (<span class="k-ty">size_t</span> t = <span class="k-nu">0</span>; t &lt; n; t += T) {
-      tileA[li][lj] = A[i * n + t + lj];
-      tileB[li][lj] = B[(t + li) * n + j];
-<span class="hl">      <span class="k-fn">sycl::group_barrier</span>(it.<span class="k-fn">get_group</span>()); <span class="k-cm">// 1. warten bis geladen</span></span>
-      <span class="k-kw">for</span> (<span class="k-ty">size_t</span> k = <span class="k-nu">0</span>; k &lt; T; ++k) sum += tileA[li][k] * tileB[k][lj];
-<span class="hl">      <span class="k-fn">sycl::group_barrier</span>(it.<span class="k-fn">get_group</span>()); <span class="k-cm">// 2. vor Überschreiben</span></span>
-    }
-    C[i * n + j] = sum;
-  });
-});</pre>
+          <!-- Work-Group 1 (linke Hälfte) -->
+          <rect class="box-soft" x="294" y="46" width="102" height="168" rx="7" stroke="var(--c4)" stroke-width="2"/>
+          <text class="m txt" x="345" y="62" text-anchor="middle" font-size="11.5" font-weight="700">WG 1</text>
+          <g fill="var(--surface)" stroke="var(--rule)" stroke-width="1.3">
+            <rect x="314" y="69" width="28" height="28" rx="4"/><rect x="348" y="69" width="28" height="28" rx="4"/>
+            <rect x="314" y="103" width="28" height="28" rx="4"/>
+            <rect x="348" y="103" width="28" height="28" rx="4" fill="var(--c4)" stroke="var(--c4)"/>
+          </g>
+          <text class="m" x="362" y="121" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">WI</text>
+          <rect x="300" y="139" width="90" height="17" rx="4" fill="var(--surface2)" stroke="var(--rule)" stroke-width="1.4"/>
+          <text class="m" x="345" y="151" text-anchor="middle" fill="var(--ink2)" font-size="8.6" font-weight="700">group_barrier</text>
+          <rect class="box-blue" x="300" y="162" width="90" height="45" rx="5"/>
+          <text class="txt" x="345" y="176" text-anchor="middle" font-size="9.5" font-weight="700">Local Memory</text>
+          <rect class="box" x="305" y="182" width="38" height="19" rx="3"/><text class="m txt" x="324" y="195" text-anchor="middle" font-size="9" font-weight="700">tileA</text>
+          <rect class="box" x="347" y="182" width="38" height="19" rx="3"/><text class="m txt" x="366" y="195" text-anchor="middle" font-size="9" font-weight="700">tileB</text>
+
+          <!-- Work-Group 2 (rechte Hälfte) -->
+          <rect class="box-soft" x="402" y="46" width="102" height="168" rx="7" stroke="var(--c4)" stroke-width="2"/>
+          <text class="m txt" x="453" y="62" text-anchor="middle" font-size="11.5" font-weight="700">WG 2</text>
+          <g fill="var(--surface)" stroke="var(--rule)" stroke-width="1.3">
+            <rect x="422" y="69" width="28" height="28" rx="4"/><rect x="456" y="69" width="28" height="28" rx="4"/>
+            <rect x="422" y="103" width="28" height="28" rx="4"/><rect x="456" y="103" width="28" height="28" rx="4"/>
+          </g>
+          <rect x="408" y="139" width="90" height="17" rx="4" fill="var(--surface2)" stroke="var(--rule)" stroke-width="1.4"/>
+          <text class="m" x="453" y="151" text-anchor="middle" fill="var(--ink2)" font-size="8.6" font-weight="700">group_barrier</text>
+          <rect class="box-blue" x="408" y="162" width="90" height="45" rx="5"/>
+          <text class="txt" x="453" y="176" text-anchor="middle" font-size="9.5" font-weight="700">Local Memory</text>
+          <rect class="box" x="413" y="182" width="38" height="19" rx="3"/><text class="m txt" x="432" y="195" text-anchor="middle" font-size="9" font-weight="700">tileA</text>
+          <rect class="box" x="455" y="182" width="38" height="19" rx="3"/><text class="m txt" x="474" y="195" text-anchor="middle" font-size="9" font-weight="700">tileB</text>
+        </svg>
       </div>
     </div>
   </div>
@@ -1163,34 +1124,68 @@ const P_ST5 = mk({id:'P_ST5', cls:'panel', tw:2560, tx:ST5_CX, html:`
   </div>
   <div class="concept-split c-center" id="st5Split">
     <div class="concept-vis">
-      <div class="card" style="padding:34px;gap:24px">
-        <span class="k">GPU-Limit: max. 1024 Work-Items / Gruppe</span>
-        <div style="display:grid;grid-template-columns:130px 1fr 240px;align-items:center;gap:20px;font-size:28px">
-          <b class="mono">T = 8</b><div class="htrk"><div class="hfl muted-b" style="width:69%"></div></div><span>64 WI · erlaubt</span>
-          <b class="mono">T = 16</b><div class="htrk"><div class="hfl blue" style="width:100%"></div></div><b>256 WI · GPU-Sieger</b>
-          <b class="mono">T = 32</b><div class="htrk"><div class="hfl" style="width:91%"></div></div><span>1024 WI · am Limit</span>
-          <b class="mono">T = 64</b>
-          <div style="background:var(--c5-bg);border:2px dashed var(--c5);border-radius:8px;padding:8px 14px;font-family:var(--mono);font-size:22px;color:var(--ink);font-weight:700;text-align:center">4096 WI &gt; 1024 → ABBRUCH!</div>
-          <b>CPU-Optimum</b>
-        </div>
-      </div>
-    </div>
+      <div class="card" style="padding:30px">
+        <svg class="arch-svg" viewBox="0 0 540 236" width="100%">
+          <defs><marker id="ar5g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1L10,5L0,9z" fill="var(--muted)"/></marker></defs>
 
-    <div class="concept-code">
-      <div class="code-card">
-        <div class="code-bar"><span>stufe5_anpassung.cpp</span><span>Filtern → Messen → Spezialisieren</span></div>
-        <pre class="dk"><span class="hl"><span class="k-kw">const</span> <span class="k-kw">auto</span> max_wg = d.<span class="k-fn">get_info</span>&lt;<span class="k-ty">info::device::max_work_group_size</span>&gt;();</span>
-<span class="hl"><span class="k-kw">const</span> <span class="k-kw">auto</span> lmem   = d.<span class="k-fn">get_info</span>&lt;<span class="k-ty">info::device::local_mem_size</span>&gt;();</span>
+          <!-- Links: Host -->
+          <rect class="box" x="6" y="8" width="206" height="220" rx="8"/>
+          <text class="txt" x="20" y="34" font-size="15.5" font-weight="700">Host</text>
 
-<span class="k-kw">for</span> (<span class="k-ty">size_t</span> t : {<span class="k-nu">8</span>, <span class="k-nu">16</span>, <span class="k-nu">32</span>, <span class="k-nu">64</span>}) {
-<span class="hl">  <span class="k-kw">if</span> (t * t &gt; max_wg || <span class="k-nu">2</span> * t * t * <span class="k-kw">sizeof</span>(<span class="k-kw">float</span>) &gt; lmem) <span class="k-kw">continue</span>;</span>
-  <span class="k-cm">// JIT-Warmup + 3 Kurzmessungen → schnellstes T wählen</span>
-}
+          <rect class="box-soft" x="20" y="64" width="178" height="48" rx="6"/>
+          <text class="m txt" x="109" y="93" text-anchor="middle" font-size="13.5" font-weight="700">get_info()</text>
 
-<span class="hl">h.<span class="k-fn">set_specialization_constant</span>&lt;tile_id&gt;(T); <span class="k-cm">// für JIT-Compiler</span></span>
-h.<span class="k-fn">parallel_for</span>(..., [=](<span class="k-ty">sycl::nd_item</span>&lt;<span class="k-nu">2</span>&gt; it, <span class="k-ty">sycl::kernel_handler</span> kh) {
-  <span class="k-kw">const</span> <span class="k-ty">size_t</span> tile = kh.<span class="k-fn">get_specialization_constant</span>&lt;tile_id&gt;();
-});</pre>
+          <line x1="109" y1="112" x2="109" y2="142" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar5g)"/>
+
+          <rect class="box-soft" x="20" y="148" width="178" height="48" rx="6"/>
+          <text class="txt" x="109" y="177" text-anchor="middle" font-size="13.5" font-weight="700">Bestes T</text>
+
+          <!-- Pfeile vom Host zu GPU & CPU -->
+          <path d="M212,166 C248,166 244,60 278,60" fill="none" stroke="var(--muted)" stroke-width="2.4" marker-end="url(#ar5g)"/>
+          <path d="M212,178 C244,178 248,176 278,176" fill="none" stroke="var(--muted)" stroke-width="2.4" marker-end="url(#ar5g)"/>
+
+          <!-- Rechts oben: GPU -->
+          <rect class="box" x="284" y="8" width="250" height="104" rx="8"/>
+          <text class="txt" x="298" y="32" font-size="15" font-weight="700">GPU</text>
+          <text class="m txt2" x="520" y="32" text-anchor="end" font-size="10.8" font-weight="600">max. 1.024 WI</text>
+
+          <rect class="box-soft" x="298" y="54" width="50" height="42" rx="5"/>
+          <text class="m txt" x="323" y="72" text-anchor="middle" font-size="11.2" font-weight="700">T=8</text>
+          <text class="m txt2" x="323" y="87" text-anchor="middle" font-size="9.2">64</text>
+
+          <rect x="356" y="54" width="50" height="42" rx="5" fill="var(--c4)"/>
+          <text class="m" x="381" y="72" text-anchor="middle" fill="#fff" font-size="11.2" font-weight="700">T=16</text>
+          <text class="m" x="381" y="87" text-anchor="middle" fill="#fff" font-size="9.2" font-weight="700">256 ✓</text>
+
+          <rect class="box-soft" x="414" y="54" width="50" height="42" rx="5"/>
+          <text class="m txt" x="439" y="72" text-anchor="middle" font-size="11.2" font-weight="700">T=32</text>
+          <text class="m txt2" x="439" y="87" text-anchor="middle" font-size="9.2">1024</text>
+
+          <rect x="472" y="54" width="50" height="42" rx="5" fill="var(--surface2)" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <text class="m" x="497" y="72" text-anchor="middle" fill="var(--muted)" font-size="11.2" font-weight="700">T=64</text>
+          <text class="m" x="497" y="87" text-anchor="middle" fill="var(--muted)" font-size="9.2" font-weight="700">4096 ✗</text>
+
+          <!-- Rechts unten: CPU -->
+          <rect class="box" x="284" y="124" width="250" height="104" rx="8"/>
+          <text class="txt" x="298" y="148" font-size="15" font-weight="700">CPU</text>
+          <text class="m txt2" x="520" y="148" text-anchor="end" font-size="10.8" font-weight="600">kein Limit</text>
+
+          <rect class="box-soft" x="298" y="170" width="50" height="42" rx="5"/>
+          <text class="m txt" x="323" y="188" text-anchor="middle" font-size="11.2" font-weight="700">T=8</text>
+          <text class="m txt2" x="323" y="203" text-anchor="middle" font-size="9.2">64</text>
+
+          <rect class="box-soft" x="356" y="170" width="50" height="42" rx="5"/>
+          <text class="m txt" x="381" y="188" text-anchor="middle" font-size="11.2" font-weight="700">T=16</text>
+          <text class="m txt2" x="381" y="203" text-anchor="middle" font-size="9.2">256</text>
+
+          <rect class="box-soft" x="414" y="170" width="50" height="42" rx="5"/>
+          <text class="m txt" x="439" y="188" text-anchor="middle" font-size="11.2" font-weight="700">T=32</text>
+          <text class="m txt2" x="439" y="203" text-anchor="middle" font-size="9.2">1024</text>
+
+          <rect x="472" y="170" width="50" height="42" rx="5" fill="var(--c4)"/>
+          <text class="m" x="497" y="188" text-anchor="middle" fill="#fff" font-size="11.2" font-weight="700">T=64</text>
+          <text class="m" x="497" y="203" text-anchor="middle" fill="#fff" font-size="9.2" font-weight="700">4096 ✓</text>
+        </svg>
       </div>
     </div>
   </div>
@@ -1220,11 +1215,6 @@ const P_METRICS = mk({id:'P_METRICS', cls:'panel', tw:2560, tx:ST5_CX, html:`
         </svg>
       </div>
       <div class="met-name">GFLOPS <span class="met-unit">10⁹ Rechenop./s</span></div>
-      <ul class="met-pts">
-        <li><b>Matrixmultiplikation</b> — rechengebunden</li>
-        <li>Operationen aus der Formel: n³ Multiplikationen + n³ Additionen</li>
-        <li>Frage: <b>Wie schnell wird gerechnet?</b></li>
-      </ul>
     </div>
     <div class="met-col">
       <div class="met-vis" aria-hidden="true">
@@ -1238,11 +1228,6 @@ const P_METRICS = mk({id:'P_METRICS', cls:'panel', tw:2560, tx:ST5_CX, html:`
         </svg>
       </div>
       <div class="met-name">GB/s <span class="met-unit">10⁹ Byte/s</span></div>
-      <ul class="met-pts">
-        <li><b>Stencil &amp; Reduktion</b> — speichergebunden</li>
-        <li>Bytes ausgerechnet, nicht gemessen:<br><span class="mono">Stencil 2·4 B·n²·100</span> · <span class="mono">Reduktion 4 B·n</span></li>
-        <li>Frage: <b>Wie schnell kommen die Daten nach?</b></li>
-      </ul>
     </div>
   </div>
 `});
@@ -1740,20 +1725,330 @@ const CLOSE = mk({id:'CLOSE', cls:'panel', tw:2560, tx:ST5_CX, html:`
       <div class="mx-cell"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
-      <div class="mx-cell"><span class="chip chip-sycl">SYCL</span></div>
+      <div class="mx-cell"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
 
       <div class="mx-cell"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
-      <div class="mx-cell"><span class="chip chip-sycl">SYCL</span></div>
+      <div class="mx-cell"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
 
       <div class="mx-cell last-row"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell last-row"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
       <div class="mx-cell last-row"><span class="chip-note">mit St. 4</span></div>
       <div class="mx-cell last-row"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
-      <div class="mx-cell last-row"><span class="chip chip-sycl">SYCL</span></div>
+      <div class="mx-cell last-row"><span class="chip chip-sycl">SYCL</span><span class="chip chip-cuda">CUDA</span></div>
     </div>
+  </div>
+`});
+
+/* Backup-Folie (nach Schluss, bei Rückfragen zu H100 2D-Stencil Stufe 4) */
+const P_BACKUP_H100 = mk({id:'P_BACKUP_H100', cls:'panel', tw:2560, tx:ST5_CX, html:`
+  <div class="p-head">
+    <div>
+      <div class="p-kicker">Backup · 2D-Stencil Stufe 4 (n = 8192)</div>
+      <div class="p-title">Warum SYCL auf der H100 62 % schneller ist als CUDA</div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;justify-content:center;gap:54px;flex:1">
+    <div style="padding-bottom:44px;border-bottom:2px solid var(--rule)">
+      <div class="res-leg" style="margin-bottom:24px"><span><i class="sw-sycl"></i>SYCL (LLVM + JIT 13.2)</span><span><i class="sw-cuda"></i>CUDA (nvcc 12.8)</span></div>
+      <div class="cols-3" style="gap:64px">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span class="mono" style="font-size:30px;font-weight:700">RTX 5060 Ti</span>
+            <span class="mono muted" style="font-size:25px">101 %</span>
+          </div>
+          <div style="display:grid;grid-template-columns:195px 1fr;align-items:center;gap:14px">
+            <span class="rval" style="font-size:31px">300 GB/s</span>
+            <div class="rtrk"><div class="rbar sycl" style="--w:24%"></div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:195px 1fr;align-items:center;gap:14px">
+            <span class="rval" style="font-size:31px;color:var(--c2)">297 GB/s</span>
+            <div class="rtrk"><div class="rbar cuda" style="--w:24%"></div></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span class="mono" style="font-size:30px;font-weight:700">NVIDIA L40S</span>
+            <span class="mono muted" style="font-size:25px">98 %</span>
+          </div>
+          <div style="display:grid;grid-template-columns:195px 1fr;align-items:center;gap:14px">
+            <span class="rval" style="font-size:31px">682 GB/s</span>
+            <div class="rtrk"><div class="rbar sycl" style="--w:55%"></div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:195px 1fr;align-items:center;gap:14px">
+            <span class="rval" style="font-size:31px;color:var(--c2)">696 GB/s</span>
+            <div class="rtrk"><div class="rbar cuda" style="--w:56%"></div></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span class="mono" style="font-size:30px;font-weight:700">NVIDIA H100</span>
+            <span class="mono" style="font-size:25px;font-weight:700;color:var(--c4)">+62 %</span>
+          </div>
+          <div style="display:grid;grid-template-columns:195px 1fr;align-items:center;gap:14px">
+            <span class="rval" style="font-size:31px">1.247 GB/s</span>
+            <div class="rtrk"><div class="rbar sycl" style="--w:100%"></div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:195px 1fr;align-items:center;gap:14px">
+            <span class="rval" style="font-size:31px;color:var(--c2)">770 GB/s</span>
+            <div class="rtrk"><div class="rbar cuda" style="--w:62%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ul class="met-pts" style="font-size:42px;gap:30px">
+      <li><b>Erst auf der H100 sichtbar:</b> gleicher Code — HBM3 legt das ~770-GB/s-Limit frei</li>
+      <li><b>Andere Compiler:</b> <span class="mono">nvcc 12.8</span> vs. <b>LLVM + JIT 13.2</b> (Unrolling / Register → weniger Blöcke je SM)</li>
+      <li><b>Beleg:</b> CUDA Stufe 5 steigt auf <b>812 GB/s</b> · 5 H100-Jobs mit <b>&lt; 1 %</b> Streuung</li>
+      <li><b>JIT bremst nur Lauf 1:</b> <span class="mono">30,7 → 10,7 ms</span> warm — danach läuft nativer Code</li>
+    </ul>
+  </div>
+`});
+
+/* Backup-Folie 2 (Warum es bei der Reduktion keine eigene Stufe 3 gibt — grafisch, minimal) */
+const P_BACKUP_RED3 = mk({id:'P_BACKUP_RED3', cls:'panel', tw:2560, tx:ST5_CX, html:`
+  <div class="p-head">
+    <div>
+      <div class="p-kicker">Backup · Reduktion</div>
+      <div class="p-title">Warum es keine eigene Stufe 3 gibt</div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;justify-content:center;flex:1">
+    <svg viewBox="0 0 2360 760" style="width:100%;height:auto;display:block" aria-label="Reduktion: Nur Stufe 3 vs. Stufe 3 + 4">
+      <defs>
+        <marker id="br3-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--ink2)"/>
+        </marker>
+        <marker id="br3-mut" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--muted)"/>
+        </marker>
+      </defs>
+
+      <!-- LINKS: Nur Stufe 3 -->
+      <text x="575" y="42" text-anchor="middle" font-size="36" font-weight="700" fill="var(--ink)">Nur Stufe 3 (WG)</text>
+
+      <!-- WG 1 links -->
+      <rect x="30" y="76" width="520" height="150" rx="18" fill="var(--surface2)" stroke="var(--rule)" stroke-width="2.5" stroke-dasharray="12 8"/>
+      <text x="56" y="114" font-size="25" font-weight="700" fill="var(--muted)">WG 1</text>
+      <g font-family="var(--mono)" text-anchor="middle" font-size="30" font-weight="700" fill="var(--ink)">
+        <rect x="48"  y="134" width="104" height="72" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="100" y="180">3</text>
+        <rect x="172" y="134" width="104" height="72" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="224" y="180">5</text>
+        <rect x="296" y="134" width="104" height="72" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="348" y="180">2</text>
+        <rect x="420" y="134" width="104" height="72" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="472" y="180">4</text>
+      </g>
+
+      <!-- WG 2 links -->
+      <rect x="600" y="76" width="520" height="150" rx="18" fill="var(--surface2)" stroke="var(--rule)" stroke-width="2.5" stroke-dasharray="12 8"/>
+      <text x="626" y="114" font-size="25" font-weight="700" fill="var(--muted)">WG 2</text>
+      <g font-family="var(--mono)" text-anchor="middle" font-size="30" font-weight="700" fill="var(--ink)">
+        <rect x="618" y="134" width="104" height="72" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="670"  y="180">1</text>
+        <rect x="742" y="134" width="104" height="72" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="794"  y="180">6</text>
+        <rect x="866" y="134" width="104" height="72" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="918"  y="180">2</text>
+        <rect x="990" y="134" width="104" height="72" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="1042" y="180">5</text>
+      </g>
+
+      <!-- 8 Atomic-Pfeile direkt auf *sum -->
+      <g fill="none" stroke="var(--ink2)" stroke-width="3.2" stroke-opacity=".8" marker-end="url(#br3-arr)">
+        <path d="M 100  208 C 100  420, 405 455, 405 620"/>
+        <path d="M 224  208 C 224  420, 453 455, 453 620"/>
+        <path d="M 348  208 C 348  420, 501 455, 501 620"/>
+        <path d="M 472  208 C 472  420, 549 455, 549 620"/>
+        <path d="M 670  208 C 670  420, 597 455, 597 620"/>
+        <path d="M 794  208 C 794  420, 645 455, 645 620"/>
+        <path d="M 918  208 C 918  420, 693 455, 693 620"/>
+        <path d="M 1042 208 C 1042 420, 741 455, 741 620"/>
+      </g>
+
+      <!-- *sum links -->
+      <rect x="355" y="628" width="440" height="114" rx="18" fill="var(--surface)" stroke="var(--ink2)" stroke-width="3"/>
+      <text x="575" y="676" text-anchor="middle" font-family="var(--mono)" font-size="32" font-weight="700" fill="var(--ink)">*sum</text>
+      <text x="575" y="720" text-anchor="middle" font-size="27" font-weight="600" fill="var(--muted)">8× Atomic</text>
+
+      <!-- Trennlinie Mitte -->
+      <line x1="1180" y1="20" x2="1180" y2="744" stroke="var(--rule)" stroke-width="2.5"/>
+
+      <!-- RECHTS: Stufe 3 + 4 -->
+      <text x="1785" y="42" text-anchor="middle" font-size="36" font-weight="700" fill="var(--ink)">Stufe 3 + 4 (WG + Lokal)</text>
+
+      <!-- WG 1 rechts -->
+      <rect x="1240" y="76" width="520" height="440" rx="18" fill="var(--surface2)" stroke="var(--rule)" stroke-width="2.5"/>
+      <text x="1266" y="114" font-size="25" font-weight="700" fill="var(--muted)">WG 1</text>
+      <g font-family="var(--mono)" text-anchor="middle" font-size="30" font-weight="700" fill="var(--ink)">
+        <rect x="1258" y="134" width="104" height="72" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="1310" y="180">3</text>
+        <rect x="1382" y="134" width="104" height="72" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="1434" y="180">5</text>
+        <rect x="1506" y="134" width="104" height="72" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="1558" y="180">2</text>
+        <rect x="1630" y="134" width="104" height="72" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="1682" y="180">4</text>
+      </g>
+      <!-- Lokal WG 1 -->
+      <rect x="1266" y="254" width="468" height="238" rx="14" fill="var(--surface)" stroke="var(--rule)" stroke-width="2.5"/>
+      <text x="1290" y="292" font-size="24" font-weight="700" fill="var(--muted)">Lokal</text>
+      <g stroke="var(--muted)" stroke-width="2.5" marker-end="url(#br3-mut)">
+        <line x1="1310" y1="208" x2="1366" y2="314"/>
+        <line x1="1434" y1="208" x2="1378" y2="314"/>
+        <line x1="1558" y1="208" x2="1614" y2="314"/>
+        <line x1="1682" y1="208" x2="1626" y2="314"/>
+      </g>
+      <g font-family="var(--mono)" text-anchor="middle" font-size="28" font-weight="700" fill="var(--ink)">
+        <rect x="1316" y="320" width="112" height="52" rx="10" fill="var(--surface2)" stroke="var(--line)" stroke-width="2"/><text x="1372" y="356">8</text>
+        <rect x="1564" y="320" width="112" height="52" rx="10" fill="var(--surface2)" stroke="var(--line)" stroke-width="2"/><text x="1620" y="356">6</text>
+      </g>
+      <g stroke="var(--muted)" stroke-width="2.5">
+        <line x1="1372" y1="372" x2="1480" y2="414"/>
+        <line x1="1620" y1="372" x2="1512" y2="414"/>
+      </g>
+      <rect x="1426" y="414" width="140" height="56" rx="12" fill="var(--surface2)" stroke="var(--ink2)" stroke-width="2.5"/>
+      <text x="1496" y="452" text-anchor="middle" font-family="var(--mono)" font-size="30" font-weight="700" fill="var(--ink)">14</text>
+
+      <!-- WG 2 rechts -->
+      <rect x="1810" y="76" width="520" height="440" rx="18" fill="var(--surface2)" stroke="var(--rule)" stroke-width="2.5"/>
+      <text x="1836" y="114" font-size="25" font-weight="700" fill="var(--muted)">WG 2</text>
+      <g font-family="var(--mono)" text-anchor="middle" font-size="30" font-weight="700" fill="var(--ink)">
+        <rect x="1828" y="134" width="104" height="72" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="1880" y="180">1</text>
+        <rect x="1952" y="134" width="104" height="72" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="2004" y="180">6</text>
+        <rect x="2076" y="134" width="104" height="72" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="2128" y="180">2</text>
+        <rect x="2200" y="134" width="104" height="72" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><text x="2252" y="180">5</text>
+      </g>
+      <!-- Lokal WG 2 -->
+      <rect x="1836" y="254" width="468" height="238" rx="14" fill="var(--surface)" stroke="var(--rule)" stroke-width="2.5"/>
+      <text x="1860" y="292" font-size="24" font-weight="700" fill="var(--muted)">Lokal</text>
+      <g stroke="var(--muted)" stroke-width="2.5" marker-end="url(#br3-mut)">
+        <line x1="1880" y1="208" x2="1936" y2="314"/>
+        <line x1="2004" y1="208" x2="1948" y2="314"/>
+        <line x1="2128" y1="208" x2="2184" y2="314"/>
+        <line x1="2252" y1="208" x2="2196" y2="314"/>
+      </g>
+      <g font-family="var(--mono)" text-anchor="middle" font-size="28" font-weight="700" fill="var(--ink)">
+        <rect x="1886" y="320" width="112" height="52" rx="10" fill="var(--surface2)" stroke="var(--line)" stroke-width="2"/><text x="1942" y="356">7</text>
+        <rect x="2134" y="320" width="112" height="52" rx="10" fill="var(--surface2)" stroke="var(--line)" stroke-width="2"/><text x="2190" y="356">7</text>
+      </g>
+      <g stroke="var(--muted)" stroke-width="2.5">
+        <line x1="1942" y1="372" x2="2050" y2="414"/>
+        <line x1="2190" y1="372" x2="2082" y2="414"/>
+      </g>
+      <rect x="1996" y="414" width="140" height="56" rx="12" fill="var(--surface2)" stroke="var(--ink2)" stroke-width="2.5"/>
+      <text x="2066" y="452" text-anchor="middle" font-family="var(--mono)" font-size="30" font-weight="700" fill="var(--ink)">14</text>
+
+      <!-- Nur 2 Atomic-Pfeile -->
+      <g fill="none" stroke="var(--ink2)" stroke-width="4.5" marker-end="url(#br3-arr)">
+        <path d="M 1496 516 C 1496 575, 1690 575, 1690 620"/>
+        <path d="M 2066 516 C 2066 575, 1880 575, 1880 620"/>
+      </g>
+
+      <!-- *sum rechts -->
+      <rect x="1565" y="628" width="440" height="114" rx="18" fill="var(--surface)" stroke="var(--ink2)" stroke-width="3"/>
+      <text x="1785" y="676" text-anchor="middle" font-family="var(--mono)" font-size="32" font-weight="700" fill="var(--ink)">*sum</text>
+      <text x="1785" y="720" text-anchor="middle" font-size="27" font-weight="600" fill="var(--muted)">2× Atomic</text>
+    </svg>
+  </div>
+`});
+
+/* Backup-Folie 3 (Warum SYCL-Reduktion in Stufe 4 & 5 auf H100 bremst — grafisch, minimal) */
+const P_BACKUP_RED_CAS = mk({id:'P_BACKUP_RED_CAS', cls:'panel', tw:2560, tx:ST5_CX, html:`
+  <div class="p-head">
+    <div>
+      <div class="p-kicker">Backup · Reduktion · Stufe 4 &amp; 5</div>
+      <div class="p-title">Warum SYCL auf der H100 trotzdem bremst</div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;justify-content:center;flex:1">
+    <svg viewBox="0 0 2360 790" style="width:100%;height:auto;display:block" aria-label="CUDA Hardware-Atomic vs. SYCL CAS-Schleife auf H100">
+      <defs>
+        <marker id="br4-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--ink2)"/>
+        </marker>
+        <pattern id="br4-hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="16" height="16" fill="var(--surface2)"/>
+          <line x1="0" y1="0" x2="0" y2="16" stroke="var(--rule)" stroke-width="4.5"/>
+        </pattern>
+      </defs>
+
+      <!-- OBEN LINKS: CUDA Hardware-Befehl -->
+      <text x="575" y="42" text-anchor="middle" font-size="35" font-weight="700" fill="var(--ink)">CUDA · Hardware-Befehl</text>
+
+      <g font-family="var(--mono)" text-anchor="middle" font-size="26" font-weight="700" fill="var(--ink)">
+        <rect x="110" y="78"  width="170" height="58" rx="12" fill="var(--surface2)" stroke="var(--line)" stroke-width="2"/><text x="195" y="116">WG 1</text>
+        <rect x="110" y="158" width="170" height="58" rx="12" fill="var(--surface2)" stroke="var(--line)" stroke-width="2"/><text x="195" y="196">WG 2</text>
+        <rect x="110" y="238" width="170" height="58" rx="12" fill="var(--surface2)" stroke="var(--line)" stroke-width="2"/><text x="195" y="276">WG 3</text>
+      </g>
+
+      <g fill="none" stroke="var(--ink2)" stroke-width="3.2" marker-end="url(#br4-arr)">
+        <path d="M 282 107 C 370 107, 390 164, 486 164"/>
+        <path d="M 282 187 L 486 187"/>
+        <path d="M 282 267 C 370 267, 390 210, 486 210"/>
+      </g>
+
+      <rect x="496" y="128" width="320" height="118" rx="16" fill="var(--surface)" stroke="var(--ink2)" stroke-width="3"/>
+      <text x="656" y="176" text-anchor="middle" font-family="var(--mono)" font-size="30" font-weight="700" fill="var(--ink)">*sum</text>
+      <text x="656" y="218" text-anchor="middle" font-family="var(--mono)" font-size="23" font-weight="600" fill="var(--muted)">atom.add.f32</text>
+
+      <line x1="818" y1="187" x2="940" y2="187" stroke="var(--ink2)" stroke-width="3.2" marker-end="url(#br4-arr)"/>
+      <text x="962" y="196" font-size="28" font-weight="700" fill="var(--ink)">direkt</text>
+
+      <!-- Vertikale Trennlinie oben -->
+      <line x1="1180" y1="14" x2="1180" y2="334" stroke="var(--rule)" stroke-width="2.5"/>
+
+      <!-- OBEN RECHTS: SYCL CAS-Schleife -->
+      <text x="1785" y="42" text-anchor="middle" font-size="35" font-weight="700" fill="var(--ink)">SYCL · CAS-Schleife</text>
+
+      <g font-family="var(--mono)" text-anchor="middle" font-size="26" font-weight="700" fill="var(--ink)">
+        <rect x="1280" y="78"  width="170" height="58" rx="12" fill="var(--surface2)" stroke="var(--line)" stroke-width="2"/><text x="1365" y="116">WG 1</text>
+        <rect x="1280" y="158" width="170" height="58" rx="12" fill="var(--surface2)" stroke="var(--line)" stroke-width="2"/><text x="1365" y="196">WG 2</text>
+        <rect x="1280" y="238" width="170" height="58" rx="12" fill="var(--surface2)" stroke="var(--line)" stroke-width="2"/><text x="1365" y="276">WG 3</text>
+      </g>
+
+      <g fill="none" stroke="var(--ink2)" stroke-width="3.2" marker-end="url(#br4-arr)">
+        <path d="M 1452 107 C 1540 107, 1560 164, 1656 164"/>
+        <path d="M 1452 187 L 1656 187"/>
+        <path d="M 1452 267 C 1540 267, 1560 210, 1656 210"/>
+      </g>
+
+      <rect x="1666" y="128" width="320" height="118" rx="16" fill="var(--surface)" stroke="var(--ink2)" stroke-width="3"/>
+      <text x="1826" y="176" text-anchor="middle" font-family="var(--mono)" font-size="30" font-weight="700" fill="var(--ink)">*sum</text>
+      <text x="1826" y="218" text-anchor="middle" font-family="var(--mono)" font-size="23" font-weight="600" fill="var(--muted)">CAS-Schleife</text>
+
+      <!-- Retry-Schleife -->
+      <path d="M 1988 164 C 2120 120, 2120 264, 1998 214" fill="none" stroke="var(--ink2)" stroke-width="3.5" stroke-dasharray="10 7" marker-end="url(#br4-arr)"/>
+      <text x="2112" y="182" font-size="25" font-weight="700" fill="var(--ink2)">Kollision</text>
+      <text x="2112" y="214" font-size="24" font-weight="600" fill="var(--muted)">→ neu</text>
+
+      <!-- Horizontale Trennlinie -->
+      <line x1="20" y1="364" x2="2340" y2="364" stroke="var(--rule)" stroke-width="2.5"/>
+
+      <!-- UNTEN: H100 Zeitbalken (proportional!) -->
+      <text x="30" y="424" font-size="33" font-weight="700" fill="var(--ink)">NVIDIA H100 · Laufzeit (n = 2²⁶)</text>
+
+      <!-- Legende rechts -->
+      <rect x="1840" y="398" width="28" height="28" rx="5" fill="var(--ink)"/>
+      <text x="1880" y="422" font-size="25" font-weight="600" fill="var(--ink2)">Lesen</text>
+      <rect x="2020" y="398" width="28" height="28" rx="5" fill="url(#br4-hatch)" stroke="var(--ink2)" stroke-width="2"/>
+      <text x="2060" y="422" font-size="25" font-weight="600" fill="var(--ink2)">CAS-Stau</text>
+
+      <!-- Zeile 1: CUDA -->
+      <text x="30" y="518" font-size="29" font-weight="700" fill="var(--ink)">CUDA (St. 4 &amp; 5)</text>
+      <rect x="460" y="474" width="76" height="66" rx="10" fill="var(--ink)"/>
+      <text x="556" y="518" font-family="var(--mono)" font-size="27" font-weight="700" fill="var(--ink)">0,125 ms · 2.149 GB/s</text>
+
+      <!-- Zeile 2: SYCL St. 5 -->
+      <text x="30" y="616" font-size="29" font-weight="700" fill="var(--ink)">SYCL St. 5 <tspan font-weight="500" fill="var(--muted)">(~1.100 WG)</tspan></text>
+      <rect x="460" y="572" width="76" height="66" rx="10" fill="var(--ink)"/>
+      <rect x="536" y="572" width="214" height="66" rx="10" fill="url(#br4-hatch)" stroke="var(--ink2)" stroke-width="2.5"/>
+      <text x="772" y="616" font-family="var(--mono)" font-size="27" font-weight="700" fill="var(--ink)">0,48 ms · 564 GB/s</text>
+
+      <!-- Zeile 3: SYCL St. 4 -->
+      <text x="30" y="714" font-size="29" font-weight="700" fill="var(--ink)">SYCL St. 4 <tspan font-weight="500" fill="var(--muted)">(4.096 WG)</tspan></text>
+      <rect x="460" y="670" width="76" height="66" rx="10" fill="var(--ink)"/>
+      <rect x="536" y="670" width="1396" height="66" rx="10" fill="url(#br4-hatch)" stroke="var(--ink2)" stroke-width="2.5"/>
+      <text x="1234" y="713" text-anchor="middle" font-family="var(--mono)" font-size="26" font-weight="700" fill="var(--ink)">CAS-Stau ~2,3 ms</text>
+      <text x="1954" y="714" font-family="var(--mono)" font-size="27" font-weight="700" fill="var(--ink)">2,42 ms · 111 GB/s</text>
+    </svg>
   </div>
 `});
 
@@ -1781,15 +2076,14 @@ function layout(){
   let y = 320;
   const placeY = (n, gap=680)=>{ n.ty = y + n.hT/2; y = n.ty + n.hT/2 + gap; };
 
-  placeY(TITLE, 640);
-
-  /* Sliding-Window Einstieg (alle 6 Karten auf einer horizontalen Achse) */
+  /* Sliding-Window Einstieg (alle 5 Karten auf einer horizontalen Achse) */
   const swH = 900;
   SW_CARDS.forEach(n=>{ n.hT = swH; n.ty = y + swH/2; });
   y += swH + 840;
 
-  /* 01 Problem & Idee (SYCL Live-Repair & Forschungsfragen) */
+  /* 01 Problem & Idee (SYCL Live-Repair → Titel → Forschungsfragen) */
   placeY(P_SYCL, 680);
+  placeY(TITLE, 680);
   placeY(P_FQ, 720);
 
   /* 02 Methodik (gerade nach unten) */
@@ -1810,7 +2104,10 @@ function layout(){
 
   placeY(P_ANS, 700);
 
-  placeY(CLOSE, 400);
+  placeY(CLOSE, 680);
+  placeY(P_BACKUP_H100, 680);
+  placeY(P_BACKUP_RED3, 680);
+  placeY(P_BACKUP_RED_CAS, 400);
   CH = y;
 
   nodes.forEach(n=>{
@@ -1872,26 +2169,20 @@ function layout(){
    SCHRITTE (Vollständiger Ablauf mit Baum-Navigation & Sprechtext)
    ===================================================================== */
 const STEPS = [
-  /* Titel */
-  {fit:['TITLE'], vis:['TITLE'], chap:'Einleitung', cue:'Titel', target:'00:00–00:20',
-   note:'Hallo zusammen und herzlich willkommen zu meinem Vortrag über SYCL — und die Frage, ob ein einziger C++-Quellcode in der Praxis wirklich auf jeder Hardware schnell laufen kann. Steigen wir direkt mit einem kurzen Gedankenexperiment ein.'},
-
-  /* Sliding-Window Einstieg (direkt nach Titelfolie!) */
-  {fit:['SW0','SW1'], vis:['SW0'], chap:'01 · Einstieg', cue:'Entwickler', target:'00:20–00:35',
+  /* Sliding-Window Einstieg (Cold Open) */
+  {fit:['SW0','SW1'], vis:['SW0'], chap:'01 · Einstieg', cue:'Entwickler', target:'00:00–00:20',
    note:'Stellt euch vor: Ihr seid ein talentierter Softwareentwickler und wollt eure rechenintensive Simulation massiv beschleunigen.'},
-  {fit:['SW0','SW1'], vis:['SW0','SW1'], chap:'01 · Einstieg', cue:'Vertrauen', target:'00:35–00:45',
-   note:'Weil ihr bestimmten Menschen in Lederjacken vertraut habt …'},
-  {fit:['SW1','SW2'], vis:['SW1','SW2'], chap:'01 · Einstieg', cue:'CUDA-Stack', target:'00:45–00:55',
-   note:'… habt ihr euch entschieden, gleich mehrere NVIDIA-Grafikkarten zu kaufen und euren gesamten Code in CUDA zu schreiben.'},
-  {fit:['SW2','SW3'], vis:['SW2','SW3'], chap:'01 · Einstieg', cue:'Preisschock', target:'00:55–01:05',
-   note:'Doch wie es so kam, sind die Preise explodiert — oder ihr habt schlichtweg das Vertrauen in den Hersteller verloren.'},
-  {fit:['SW3','SW4'], vis:['SW3','SW4'], chap:'01 · Einstieg', cue:'Hardwarewechsel', target:'01:05–01:15',
-   note:'Also kauft ihr euch stattdessen eine Grafikkarte von AMD.'},
-  {fit:['SW4','SW5'], vis:['SW4','SW5'], chap:'01 · Einstieg', cue:'Vendor Lock-in', target:'01:15–01:30',
-   note:'Ihr baut sie ein, wollt kompilieren — und lauft direkt gegen eine Wand: Euer NVIDIA-Code startet auf AMD nicht! Für AMD bräuchte man HIP, für Intel Level Zero.'},
+  {fit:['SW0','SW1'], vis:['SW0','SW1'], chap:'01 · Einstieg', cue:'NVIDIA GPU & CUDA', target:'00:35–00:50',
+   note:'Ihr kauft eine NVIDIA-Grafikkarte und schreibt euren gesamten Code sauber in CUDA.'},
+  {fit:['SW1','SW2'], vis:['SW1','SW2'], chap:'01 · Einstieg', cue:'Jensen Huang', target:'00:50–01:02',
+   note:'Jensen Huang freut sich — denn mit CUDA seid ihr fest im NVIDIA-Ökosystem.'},
+  {fit:['SW2','SW3'], vis:['SW2','SW3'], chap:'01 · Einstieg', cue:'Hardwarewechsel · AMD', target:'01:02–01:15',
+   note:'Doch bei der nächsten Beschaffung wollt ihr auf eine AMD-Grafikkarte wechseln.'},
+  {fit:['SW3','SW4'], vis:['SW3','SW4'], chap:'01 · Einstieg', cue:'Vendor Lock-in · Fehler', target:'01:15–01:30',
+   note:'Ihr baut sie ein — und lauft direkt in eine Fehlermeldung: Euer NVIDIA-CUDA-Code läuft auf AMD nicht! Für AMD bräuchte man HIP, für Intel Level Zero.'},
 
   /* 1.2 Problemstellung & SYCL (gerade Kamerafahrt nach unten → Bild → 3 Probleme → SYCL ersetzt CUDA → Tab. 1) */
-  {fit:['P_SYCL'], vis:['SW4','SW5','P_SYCL'], syclStep:0, chap:'01 · Problem & Idee', cue:'1.2 Ausgangslage', target:'01:30–01:45',
+  {fit:['P_SYCL'], vis:['SW3','SW4','P_SYCL'], syclStep:0, chap:'01 · Problem & Idee', cue:'1.2 Ausgangslage', target:'01:30–01:45',
    note:'Kamerafahrt nach unten zur Architektur: Herstellerspezifischer CUDA-Code erreicht nur NVIDIA — zu AMD (HIP), Intel (Level Zero) und CPUs sind die Verbindungen gekappt.'},
   {fit:['P_SYCL'], vis:['P_SYCL'], syclStep:1, chap:'01 · Problem & Idee', cue:'1.2 Ausgangsproblem: Herstellerbindung', target:'01:45–01:58',
    note:'Ausgangsproblem — Herstellerbindung: Bleibt man bei CUDA, steht die Hardwarewahl fest; ein Wechsel zu AMD (HIP) oder Intel (Level Zero) wird zur Neuentwicklung.'},
@@ -1899,8 +2190,12 @@ const STEPS = [
    note:'Ausweg 1 — Mehrfache Codebasen: Schreibt man den Kernel stattdessen für jeden Hersteller nativ (CUDA + HIP), macht man jede Optimierung und Fehlersuche doppelt — und die Fassungen driften auseinander.'},
   {fit:['P_SYCL'], vis:['P_SYCL'], syclStep:3, chap:'01 · Problem & Idee', cue:'1.2 Ausweg 2: Offene Alternativen', target:'02:10–02:22',
    note:'Ausweg 2 — Offene Alternativen (Abstraktion gegen Kontrolle): OpenCL ist sehr hardwarenah und aufwendig, OpenMP-Direktiven lassen dagegen wenig Kontrolle über Speicherhierarchie und Ausführung.'},
-  {fit:['P_SYCL'], vis:['P_SYCL'], syclStep:4, chap:'01 · Problem & Idee', cue:'1.2 SYCL ersetzt CUDA', target:'02:22–02:55',
+  {fit:['P_SYCL'], vis:['P_SYCL'], syclStep:4, chap:'01 · Problem & Idee', cue:'1.2 SYCL ersetzt CUDA', target:'02:15–02:45',
    note:'Jetzt verschwindet CUDA und wird durch SYCL ersetzt: offener Standard der Khronos Group auf Basis von Standard-C++17. Eine SYCL-Implementierung — vor allem DPC++ (Intel) und AdaptiveCpp (Uni Heidelberg) — bildet denselben Quellcode auf NVIDIA, AMD, Intel und CPUs ab.'},
+
+  /* Titel (direkt vor den Forschungsfragen) */
+  {fit:['TITLE'], vis:['TITLE'], chap:'01 · Problem & Idee', cue:'Titel & Leitfrage', target:'02:45–03:00',
+   note:'Und genau darum geht es in meinem Vortrag: SYCL — ein C++-Quellcode für jede Hardware? Schauen wir uns an, welche konkreten Forschungsfragen ich dazu untersucht habe.'},
 
   /* 1.3 Forschungsfragen F1–F3 (schrittweise, kein Baum) */
   {fit:['P_FQ'], vis:['P_FQ'], fragStep:1, chap:'01 · Problem & Idee', cue:'1.3 Forschungsfrage F1', target:'02:55–03:18',
@@ -1938,29 +2233,21 @@ const STEPS = [
   {fit:['P_ST1'], vis:['P_ST1'], conceptStep:1, st1Build:4, chap:'03 · Werkzeugkasten', cue:'Stufe 1 · parallel_for', target:'07:00–07:40',
    note:'Single-Source: Host- und Gerätecode stehen in derselben C++-Datei. Die zwei äußeren Schleifen werden durch q.parallel_for ersetzt — die innere k-Schleife bleibt unverändert!'},
 
-  /* Stufe 2 (& 2b) (Speichermodell zentriert → nach links + Code mit Toggle T) */
-  {fit:['P_ST2'], vis:['P_ST2'], conceptStep:0, chap:'03 · Werkzeugkasten', cue:'Stufe 2 (& 2b) · Speichermodell', target:'07:40–08:30',
+  /* Stufe 2 (& 2b) (Speichermodell zentriert) */
+  {fit:['P_ST2'], vis:['P_ST2'], conceptStep:0, chap:'03 · Werkzeugkasten', cue:'Stufe 2 (& 2b) · Speichermodell', target:'07:40–09:00',
    note:'Getrennte Speicher (Host-RAM vs. GPU-VRAM): USM shared (Stufe 1) migriert automatisch, versteckt aber die Kosten. USM device (Stufe 2) liegt fest im VRAM mit explizitem q.memcpy; Buffer (2b) regeln Transfers über Accessoren und einen Laufzeit-Graph.'},
-  {fit:['P_ST2'], vis:['P_ST2'], conceptStep:1, chap:'03 · Werkzeugkasten', cue:'Stufe 2 (& 2b) · Code', target:'08:30–09:20',
-   note:'Rechts der zugehörige Code — Taste T wechselt zwischen USM Device (malloc_device + memcpy) und Buffer/Accessor (Stufe 2b).'},
 
-  /* Stufe 3 (DAG zentriert → nach links + nd_range Code) */
-  {fit:['P_ST3'], vis:['P_ST3'], conceptStep:0, chap:'03 · Werkzeugkasten', cue:'Stufe 3 · DAG & Queues', target:'09:20–10:10',
-   note:'Out-of-Order-Queue (Standard): Kopie A und B laufen parallel über den Bus, der Kernel wartet per depends_on(eA, eB) auf beide. Für streng iterative Ketten (100 Stencil-Schritte) eignet sich alternativ die In-Order-Queue.'},
-  {fit:['P_ST3'], vis:['P_ST3'], conceptStep:1, chap:'03 · Werkzeugkasten', cue:'Stufe 3 · nd_range Code', target:'10:10–10:55',
-   note:'Rechts im Code: Statt die Blockgröße der Laufzeit zu überlassen, teilen wir den Indexraum per sycl::nd_range selbst in Work-Groups der Größe W × W ein — Voraussetzung für Stufe 4.'},
+  /* Stufe 3 (Work-Groups zentriert) */
+  {fit:['P_ST3'], vis:['P_ST3'], conceptStep:0, chap:'03 · Werkzeugkasten', cue:'Stufe 3 · Work-Groups', target:'09:00–10:30',
+   note:'Bisher hat die Laufzeit selbst entschieden, wie Work-Items gebündelt werden. Mit nd_range teilen wir sie selbst in feste W × W Work-Groups auf — alle Work-Items einer Gruppe laufen auf derselben Recheneinheit und teilen sich automatisch den Hardware-L1-Cache.'},
 
-  /* Stufe 4 (Tiling-Animation zentriert → nach links + Tiling-Code) */
-  {fit:['P_ST4'], vis:['P_ST4'], conceptStep:0, anim:'tiling', chap:'03 · Werkzeugkasten', cue:'Stufe 4 · Tiling-Konzept', target:'10:55–11:45',
-   note:'Work-Group Tiling: Alle Work-Items einer Gruppe laden gemeinsam eine kleine Kachel aus dem VRAM in den schnellen On-Chip Local Memory, warten an einer group_barrier, rechnen lokal und synchronisieren erneut — Faktor T weniger globaler Speicherverkehr!'},
-  {fit:['P_ST4'], vis:['P_ST4'], conceptStep:1, anim:'tiling', chap:'03 · Werkzeugkasten', cue:'Stufe 4 · Tiling-Code', target:'11:45–12:35',
-   note:'Rechts die Umsetzung in SYCL: local_accessor legt die Kacheln tileA und tileB an, zwei group_barrier-Aufrufe trennen Laden und Rechnen.'},
+  /* Stufe 4 (Tiling-Konzept zentriert) */
+  {fit:['P_ST4'], vis:['P_ST4'], conceptStep:0, chap:'03 · Werkzeugkasten', cue:'Stufe 4 · Tiling & Local Memory', target:'10:30–12:15',
+   note:'Work-Group Tiling: Alle Work-Items einer Gruppe laden gemeinsam eine kleine Kachel (tileA, tileB) aus dem VRAM in ihren schnellen On-Chip Local Memory, warten an einer group_barrier und rechnen lokal — Faktor T weniger globaler Speicherverkehr!'},
 
-  /* Stufe 5 (Hardwarelimits zentriert → nach links + get_info Code) */
-  {fit:['P_ST5'], vis:['P_ST5'], conceptStep:0, chap:'03 · Werkzeugkasten', cue:'Stufe 5 · Hardwarelimits', target:'12:35–13:20',
-   note:'Welche Kachelgröße T wählen? T = 64 heißt 4096 Work-Items — das CPU-Optimum, aber jede getestete GPU erlaubt max. 1024 Work-Items pro Gruppe und bricht sofort ab!'},
-  {fit:['P_ST5'], vis:['P_ST5'], conceptStep:1, chap:'03 · Werkzeugkasten', cue:'Stufe 5 · get_info & Spec. Const.', target:'13:20–14:00',
-   note:'Rechts die Lösung in Stufe 5: get_info liest max_work_group_size und local_mem_size vorab aus, filtert T = 64 auf GPUs sauber aus, misst die erlaubten Kandidaten an und übergibt den Sieger als Specialization Constant.'},
+  /* Stufe 5 (Hardwarelimits zentriert) */
+  {fit:['P_ST5'], vis:['P_ST5'], conceptStep:0, chap:'03 · Werkzeugkasten', cue:'Stufe 5 · Hardwarelimits & Laufzeitwahl', target:'12:15–14:00',
+   note:'Welche Kachelgröße T wählen? T = 64 heißt 4096 Work-Items — das CPU-Optimum, aber jede getestete GPU erlaubt max. 1024 Work-Items pro Gruppe und bricht sofort ab! Stufe 5 fragt die Grenzen zur Laufzeit per get_info ab, filtert ungültige Kandidaten aus und wählt den Sieger passend zum Gerät.'},
 
   /* Rauszoomen aus Stufe 5 zurück auf die Gesamtübersicht (alle Stufen & Beispiele) */
   {fit:['P_METHOD'], vis:['P_METHOD'], methodStep:4, anim:'method', tag:'ov1',
@@ -2012,6 +2299,14 @@ const STEPS = [
   /* Schluss */
   {fit:['CLOSE'], vis:['CLOSE'], chap:'Schluss', cue:'Fragen', target:'19:15–20:00',
    note:'Vielen Dank — ich freue mich auf eure Fragen!'},
+
+  /* Backup (nach Schluss, nur bei Rückfragen) */
+  {fit:['P_BACKUP_H100'], vis:['P_BACKUP_H100'], chap:'Backup', cue:'H100 Stencil Stufe 4 · SYCL +62 %', target:'Q&A',
+   note:'Warum SYCL im 2D-Stencil Stufe 4 auf der H100 62 % schneller ist als CUDA (1.247 vs. 770 GB/s): 1) Der Code ist zeilenweise identisch, auf RTX (300 vs. 297) und L40S (682 vs. 696) sind beide gleichauf — erst HBM3 auf der H100 legt das ~770-GB/s-Limit des CUDA-Kernels offen. 2) Andere Compiler-Pipeline auf sm_90: nvcc 12.8 statisch gegen DPC++/LLVM + neueren Treiber-JIT 13.2 (Unrolling/Register → Occupancy-Klippe). 3) Starkes Indiz: CUDA Stufe 5 ohne festes Unrolling steigt sogar auf 812 GB/s, und über 5 H100-Jobs liegt die Streuung unter 1 %. JIT bremst dabei nur den allerersten Lauf (30,7 → 10,7 ms warm).'},
+  {fit:['P_BACKUP_RED3'], vis:['P_BACKUP_RED3'], chap:'Backup', cue:'Reduktion · Warum keine eigene Stufe 3', target:'Q&A',
+   note:'Warum bei der Reduktion unter Stufe 3 „mit St. 4“ steht: Bei Matmul und Stencil bringt allein das Bilden von Work-Groups (Stufe 3) schon bessere L1-Cache-Nutzung. Bei der Reduktion ändert reines Gruppieren ohne lokalen Speicher nichts — weiter schreiben alle 1.048.576 Work-Items einzeln per Atomic auf *sum. Erst der lokale Speicher pro Work-Group fasst 256 Werte im Baum zusammen (4.096 statt 1.048.576 Atomics). Und weil lokaler Speicher in SYCL immer nur pro Work-Group existiert, fallen Stufe 3 und 4 hier zusammen.'},
+  {fit:['P_BACKUP_RED_CAS'], vis:['P_BACKUP_RED_CAS'], chap:'Backup', cue:'Reduktion · CAS-Stau auf H100 (St. 4 & 5)', target:'Q&A',
+   note:'Warum SYCL bei der Reduktion auf der H100 selbst in Stufe 4 (111 GB/s) und Stufe 5 (564 GB/s) hinter CUDA (2.149 GB/s) liegt: Am Ende jeder Work-Group steht weiter ein Atomic auf *sum. CUDA nutzt den Hardware-Befehl atom.add.f32, DPC++ erzeugt eine Compare-and-Swap-Schleife (bei Kollision wiederholen). Auf der H100 dauert das Einlesen aller 67 Mio. Zahlen nur 0,125 ms — selbst bei ~1.100 Gruppen in Stufe 5 dauert die CAS-Schleife noch ~0,35 ms (3× länger als das Lesen), bei 4.096 Gruppen in Stufe 4 sogar ~2,3 ms.'},
 ];
 
 /* =======================================================================
@@ -2062,17 +2357,6 @@ document.querySelectorAll('.beat-visual img[data-srcs]').forEach(img=>{
   img.addEventListener('error', tryNext);
   tryNext();
 });
-
-/* Stufe 2 Code-Toggle */
-const btnMemUsm = document.getElementById('btnMemUsm'), btnMemBuf = document.getElementById('btnMemBuf');
-function setMemMode(usm){
-  btnMemUsm.classList.toggle('on', usm);
-  btnMemBuf.classList.toggle('on', !usm);
-  document.getElementById('codeMemUsm').hidden = !usm;
-  document.getElementById('codeMemBuf').hidden = usm;
-}
-btnMemUsm.addEventListener('click', ()=>setMemMode(true));
-btnMemBuf.addEventListener('click', ()=>setMemMode(false));
 
 /* Ergebnis 1 Matmul-Toggle (X = Stufen, Y = 4 Geräte) */
 const mmBtns = [...document.querySelectorAll('[data-mm]')];
@@ -2154,31 +2438,6 @@ function startM(){
   if(!mAnim.paused) mAnim.id = setInterval(()=>{ mAnim.t++; drawM(mAnim.t); }, 700);
 }
 document.getElementById('btnMethodAnim').addEventListener('click', ()=>{ mAnim.paused = !mAnim.paused; startM(); });
-
-const tlA = document.getElementById('tlA'), tlB = document.getElementById('tlB'), tlC = document.getElementById('tlC');
-for(let i=0;i<36;i++){ tlA.appendChild(document.createElement('div')); tlB.appendChild(document.createElement('div')); tlC.appendChild(document.createElement('div')); }
-const tAnim = {id:null, t:0, paused:reduceMotion};
-function drawT(s){
-  const mod = s % 9, t = Math.floor(mod/3), ph = mod % 3;
-  for(let k=0;k<36;k++){
-    const r = Math.floor(k/6), c = k % 6;
-    tlA.children[k].className = ((r===2||r===3) && (c>>1)===t) ? 'tile' : (((r===2||r===3) && (c>>1)<t) ? 'used' : '');
-    tlB.children[k].className = ((c===2||c===3) && (r>>1)===t) ? 'tile' : (((c===2||c===3) && (r>>1)<t) ? 'used' : '');
-    const tgt = (r===2||r===3) && (c===2||c===3);
-    tlC.children[k].className = tgt ? 'tgt' : '';
-    const done = t + (ph===2 ? 1 : 0);
-    tlC.children[k].style.backgroundColor = tgt && done ? `rgba(37,99,235,${(0.2 + done*0.25).toFixed(2)})` : '';
-  }
-  document.getElementById('tileBadge').textContent = `Kachel ${t+1} / 3`;
-  [...document.getElementById('tilePhases').children].forEach((el,i)=>{ el.className = 'card' + (i===ph ? ' blue' : ''); });
-}
-function startT(){
-  clearInterval(tAnim.id);
-  document.getElementById('btnTileAnim').textContent = tAnim.paused ? 'Abspielen' : 'Pause';
-  drawT(tAnim.t);
-  if(!tAnim.paused) tAnim.id = setInterval(()=>{ tAnim.t++; drawT(tAnim.t); }, 1100);
-}
-document.getElementById('btnTileAnim').addEventListener('click', ()=>{ tAnim.paused = !tAnim.paused; startT(); });
 
 /* Schrittwechsel */
 let presWin = null;
@@ -2285,9 +2544,8 @@ function go(i){
     }
   });
 
-  clearInterval(mAnim.id); clearInterval(tAnim.id);
+  clearInterval(mAnim.id);
   if(S.anim === 'method') startM();
-  if(S.anim === 'tiling') startT();
 
   if(diveIn){
     /* Zoom direkt in das erste SYCL-Kästchen (Stufe 1) → nahtloses Auftauchen von P_ST1 */
@@ -2511,9 +2769,7 @@ addEventListener('keydown', e=>{
   else if(k==='p'||k==='P'){ openPresenter(); }
   else if(k==='d'||k==='D'){ const h = document.documentElement; h.dataset.theme = h.dataset.theme==='dark'?'light':'dark'; }
   else if(k==='t'||k==='T'){
-    const vis = STEPS[cur]?.vis || [];
-    if(vis.includes('P_ST2')) setMemMode(btnMemBuf.classList.contains('on'));
-    else if(STEPS[cur]?.fit[0]==='P_RES1') setMmMode(mmBtns[(mmIdx+1)%mmBtns.length].dataset.mm);
+    if(STEPS[cur]?.fit[0]==='P_RES1') setMmMode(mmBtns[(mmIdx+1)%mmBtns.length].dataset.mm);
     else{ const h = document.documentElement; h.dataset.theme = h.dataset.theme==='dark'?'light':'dark'; }
   }
   else if(k==='l'||k==='L'){ toggleClock(); }
