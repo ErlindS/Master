@@ -177,7 +177,21 @@ Stufe 5 fragt deshalb die Hardware erst zur Laufzeit ab: Über `d.get_info` lese
 Alle fünf Stufen stehen — zurück in der Gesamtübersicht sehen wir wieder unsere drei Probleme, fünf Stufen und vier Zielgeräte.
 
 `[Klick · Harter Cut: 4.1 Messmetriken]`
-Ganz kurz vorab zu den zwei Metriken, die ich gemessen habe: Links die **Zeit** auf dem Host mit `steady_clock`. Den ersten Lauf messe ich immer getrennt, weil dort der JIT-Compiler übersetzt; gewertet wird der **Median aus fünf warmen Läufen**. Rechts **GFLOPS** (`2 · n³ / t`) bzw. GB/s — damit können wir CPU und GPUs größenunabhängig direkt vergleichen.
+Bevor wir in die Zahlen gehen, ganz kurz: Wie messe ich eigentlich — und warum gibt es zwei verschiedene Metriken?
+
+**Die gemeinsame Grundlage für beide Metriken ist die Zeit.** Ich starte auf dem Host eine Stoppuhr, `steady_clock`, schicke den Auftrag an das Gerät und stoppe, sobald das Ergebnis da ist. Den allerersten Lauf werte ich nicht, weil dort noch der JIT-Compiler den Kernel für das Gerät übersetzt. Danach messe ich fünfmal und nehme den **Median** — also den mittleren Wert, damit ein einzelner Ausreißer nichts verfälscht. Diese Stoppuhr ist für alle drei Probleme exakt dieselbe, in SYCL genauso wie in CUDA.
+
+Nur: Reine Millisekunden lassen sich schlecht vergleichen. Eine doppelt so große Matrix dauert eben länger, und „15 Millisekunden" sagt allein noch nicht, ob das gut oder schlecht ist. Deshalb rechne ich die Zeit in einen **Durchsatz** um — also: Wie viel schafft das Gerät pro Sekunde? Und genau hier trennen sich die Wege, je nachdem, was das Problem ausbremst.
+
+**Links: GFLOPS — für die Matrixmultiplikation.** Sie ist **rechengebunden**: Jeder geladene Wert wird sehr oft wiederverwendet, die Daten sind also schnell da, und dann rechnen die Rechenwerke durch. Der Engpass ist das Rechnen. Also zähle ich Rechenoperationen: Für zwei `n × n`-Matrizen sind das `n³` Multiplikationen und `n³` Additionen, zusammen `2 · n³`. Diese Zahl messe ich nicht, die folgt direkt aus der Formel. Geteilt durch die gemessene Zeit ergibt das Milliarden Rechenoperationen pro Sekunde. Die Frage dahinter: **Wie schnell wird gerechnet?**
+
+**Rechts: GB/s — für Stencil und Reduktion.** Diese beiden sind **speichergebunden**. Beim Stencil wird pro Gitterpunkt nur ein Mittelwert aus vier Nachbarn gebildet, bei der Reduktion pro Zahl nur eine einzige Addition. Die Rechenwerke langweilen sich und warten fast die ganze Zeit darauf, dass Daten aus dem Speicher nachkommen. Würde ich hier GFLOPS angeben, sähe die H100 mit ein, zwei Prozent ihrer Spitzenleistung katastrophal aus — obwohl sie ihren Speicher fast ausreizt. Also zähle ich hier **Bytes**.
+
+Auch die Bytes messe ich nicht, ich rechne sie aus — nämlich wie viele Daten das Problem **mindestens** bewegen muss: Beim Stencil wird jeder der `n²` Punkte einmal gelesen und einmal geschrieben, je 4 Byte, und das in jedem der 100 Zeitschritte. Bei der Reduktion wird jede der `n` Zahlen genau einmal gelesen, also 4 Byte mal `n`. Geteilt durch dieselbe gemessene Zeit ergibt das Gigabyte pro Sekunde. Die Frage dahinter: **Wie schnell kommen die Daten nach?**
+
+Ein schöner Nebeneffekt: GB/s kann ich direkt mit dem Datenblatt vergleichen. Die RTX 5060 Ti schafft laut Hersteller 448 GB/s — unser bester Stencil kommt auf rund 360, also etwa 80 Prozent dessen, was die Hardware überhaupt hergibt.
+
+Kurz zusammengefasst: **Eine Stoppuhr, zwei Umrechnungen** — und jedes Problem wird an dem gemessen, was es tatsächlich ausbremst.
 
 `[Klick · Rückzoom auf Gesamtübersicht]`
 Soo — jetzt kommen die interessanten Zahlen! Starten wir mit der Matrixmultiplikation.
@@ -187,7 +201,17 @@ Soo — jetzt kommen die interessanten Zahlen! Starten wir mit der Matrixmultipl
 `[Klick · Zoom in P_RES1: Matrixmultiplikation]`
 Hier seht ihr die GFLOPS bei `n = 2048`: **Schwarz** ist immer SYCL, **Grün** direkt darunter das entsprechende native CUDA.
 
-Schon Stufe 1 liefert gegenüber einem einzelnen CPU-Kern über 15.000-fachen Speedup. Drei Dinge springen sofort ins Auge:
+Bevor wir uns die Unterschiede zwischen den Stufen anschauen, lohnt sich ein kurzer Blick darauf, wo wir eigentlich hergekommen sind.
+
+`[Klick · Schwenk nach rechts: Vergleich mit einem CPU-Kern]`
+Erinnert euch an **Stufe 0** — die drei verschachtelten `for`-Schleifen, ganz normales C++ auf einem einzigen CPU-Kern. Bei `n = 1024` braucht dieser eine Kern für die Matrixmultiplikation rund **4 bis 7 Sekunden**, je nachdem, in welchem Rechner er steckt.
+
+Der schnellste SYCL-Kernel braucht für dieselbe Rechnung auf der **H100** gerade einmal **0,35 Millisekunden**. Das ist rund **16.000-mal schneller** — auf der L40S ähnlich. Die RTX 5060 Ti, also eine ganz normale Spielegrafikkarte, schafft immerhin noch rund das **3.200-Fache**. Und selbst wenn wir gar keine Grafikkarte haben: Derselbe SYCL-Code nutzt auf dem Ryzen alle sechs Kerne und die Vektoreinheiten und ist damit schon **360-mal** schneller als ein einzelner Kern.
+
+Um sich das vorzustellen: **Was die H100 in einer Sekunde rechnet, bräuchte ein einzelner CPU-Kern rund viereinhalb Stunden.** Und dafür mussten wir im Kern nur die beiden äußeren Schleifen durch ein `parallel_for` ersetzen.
+
+`[Klick · Schwenk zurück zur Matrixmultiplikation]`
+Zurück zu unserer Tabelle. Innerhalb der Stufen springen drei Dinge sofort ins Auge:
 - **Stufe 2b (Buffer)** fällt schraffiert überall stark ab — auf der H100 von `4.811` auf `2.468` GFLOPS, weil jeder Lauf die Transfers mitbezahlt.
 - **Stufe 3 vs. Stufe 4**: Auf dem Ryzen (`149` GFLOPS, Faktor 3!) und der **H100** (`6.348`) gewinnt Tiling. Auf **RTX** (`1.595`) und **L40S** (`5.563`) ist in SYCL dagegen Stufe 3 im globalen Speicher schneller und schlägt dort sogar CUDA — während **grünes CUDA** beim Tiling deutlich davonzieht (`2.055`, `6.883`, `7.949` GFLOPS).
 - **Stufe 5** verliert auf den GPUs wieder etwas Leistung, weil DPC++ Specialization Constants im CUDA-Backend emuliert.
@@ -198,7 +222,7 @@ Noch ein schneller Blick auf den Datentransfer bei `n = 2048`: Auf der CPU liegt
 ### 4.2 Ergebnis 2 — 2D-Stencil (`15:50–16:35`)
 
 `[Klick · P_RES3: 2D-Stencil]`
-Beim speichergebundenen **2D-Stencil** in GB/s dreht sich das Bild komplett:
+Beim speichergebundenen **2D-Stencil** — jetzt wie angekündigt in GB/s statt GFLOPS — dreht sich das Bild komplett:
 **Stufe 1 (`malloc_shared`)** bricht auf der H100 um massive **74 %** ein (`410` statt `1.553` GB/s), weil die automatische Migration über 100 Zeitschritte bremst. Buffer kosten ebenfalls `43 %`. Der klare Sieger ist hier nicht Tiling, sondern **Stufe 3 (`W = 16`) im globalen Speicher**: Auf der H100 springt SYCL auf **`1.931` GB/s** und schlägt natives CUDA (`1.910`) — und selbst im lokalen Speicher liegt SYCL (`1.238`) deutlich vor CUDA (`762`). Das Problem entscheidet also, welche Stufe gewinnt.
 
 ### 4.2 Ergebnis 3 — Reduktion (`16:35–17:20`)
@@ -206,7 +230,7 @@ Beim speichergebundenen **2D-Stencil** in GB/s dreht sich das Bild komplett:
 `[Klick · P_RES4 Ansicht 1: Reduktion]`
 Bei der **Reduktion** sehen wir das drastischste Ergebnis direkt links bei **Atomic**: Grünes CUDA erreicht `142` bis `202` GB/s, während SYCL mit `atomic_ref<float>` auf **`0,01` bis `0,03` GB/s** abstürzt — auf der H100 sind das **39 Sekunden statt 1,9 Millisekunden**, Faktor 20.500! Ursache im erzeugten PTX-Code: CUDA nutzt eine einzige Hardware-Instruktion (`atom.global.add.f32`), DPC++ dagegen erzeugt eine langsame Compare-and-Swap-Schleife.
 
-Erst die **Baumreduktion** (Stufe 3/4), **Stufe 5** (`711` GB/s auf L40S) und **`sycl::reduction`** (`1.020` GB/s auf H100) holen massiv auf, bleiben aber unter CUB (`2.704` GB/s).
+Erst die **Baumreduktion** (Stufe 3/4) und **Stufe 5** holen massiv auf: Auf RTX und L40S erreicht Stufe 5 mit `370` bzw. `715` GB/s nahezu CUDA (`407` bzw. `726`). Auf der H100 bleibt SYCL dagegen mit `564` GB/s weit hinter CUDA (`2.149`) zurück.
 
 ### 4.2 Gesamtvergleich CUDA (F3) & Portabilität (F2) (`17:20–18:35`)
 
@@ -229,18 +253,19 @@ Damit lassen sich alle drei Forschungsfragen klar beantworten:
 `[Klick · Antwort F3]`
 **F3:** Im globalen Speicher erreicht SYCL `81` bis `108 %` von CUDA — die Abstraktion selbst ist kostenlos, Einbrüche entstehen gezielt im DPC++-PTX-Backend.
 
-### 4.4 Fazit & Schluss (`19:20–20:00`)
+### 4.4 Reserve: Drei Erkenntnisse (`19:20–19:45`, **optional — keine Folie**)
+
+> Nur sagen, wenn noch Zeit übrig ist — noch auf der F3-Folie, vor dem Klick zu „Vielen Dank!". Steht auch in den Sprechernotizen von „Antwort auf F3".
 
 Zum Schluss drei Erkenntnisse zum Mitnehmen:
 
-`[Klick · Fazit 01]`
-Erstens: *„Einmal schreiben, überall ausführen“* hält SYCL für die **funktionale Korrektheit** zu 100 Prozent ein.
+Erstens: *„Einmal schreiben, überall ausführen"* hält SYCL für die **funktionale Korrektheit** zu 100 Prozent ein.
 
-`[Klick · Fazit 02]`
 Zweitens: SYCL vereinheitlicht die **Schnittstelle**, nicht die Physik der Hardware — Speichermodell und Gruppengrößen bleiben Entwickleraufgabe.
 
-`[Klick · Fazit 03]`
 Und drittens: Auf den letzten Metern entscheiden **Compiler-Backends und Codeerzeugung** über den Abstand zu CUDA — der nächste spannende Schritt wären AdaptiveCpp und Messungen auf einer AMD MI300A.
+
+### Schluss
 
 `[Klick · Vielen Dank!]`
 Vielen Dank für eure Aufmerksamkeit — ich freue mich auf eure Fragen!

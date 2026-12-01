@@ -1,0 +1,63 @@
+variante;geraet;n;erster_lauf_ms;median_ms;gb_s;korrekt;selector
+stencil4_gemeinsam;NVIDIA GeForce RTX 5060 Ti;4096;132.256;62.033;216.37;ja;cuda:gpu
+stencil5_buffer;NVIDIA GeForce RTX 5060 Ti;4096;84.891;61.106;219.65;ja;cuda:gpu
+stencil5_buffer_wieder;NVIDIA GeForce RTX 5060 Ti;4096;49.924;49.637;270.40;ja;cuda:gpu
+stencil1_2d;NVIDIA GeForce RTX 5060 Ti;4096;39.686;39.551;339.35;ja;cuda:gpu
+stencil1_2d_sync;NVIDIA GeForce RTX 5060 Ti;4096;40.107;40.355;332.59;ja;cuda:gpu
+stencil2_1d;NVIDIA GeForce RTX 5060 Ti;4096;86.713;49.945;268.73;ja;cuda:gpu
+stencil3_lokal_B16;NVIDIA GeForce RTX 5060 Ti;4096;61.228;44.403;302.27;ja;cuda:gpu
+stencil7_geraet_B16;NVIDIA GeForce RTX 5060 Ti;4096;58.052;57.916;231.75;ja;cuda:gpu
+stencil7_geraet_flach_B16;NVIDIA GeForce RTX 5060 Ti;4096;60.037;60.303;222.57;ja;cuda:gpu
+stencil6_gruppe_W8;NVIDIA GeForce RTX 5060 Ti;4096;52.651;37.603;356.94;ja;cuda:gpu
+stencil6_gruppe_W16;NVIDIA GeForce RTX 5060 Ti;4096;36.134;36.851;364.22;ja;cuda:gpu
+stencil6_gruppe_W32;NVIDIA GeForce RTX 5060 Ti;4096;47.227;47.043;285.31;ja;cuda:gpu
+stencil4_gemeinsam;NVIDIA GeForce RTX 5060 Ti;8192;238.422;234.459;228.98;ja;cuda:gpu
+stencil5_buffer;NVIDIA GeForce RTX 5060 Ti;8192;230.268;230.453;232.96;ja;cuda:gpu
+stencil5_buffer_wieder;NVIDIA GeForce RTX 5060 Ti;8192;194.185;192.276;279.22;ja;cuda:gpu
+stencil1_2d;NVIDIA GeForce RTX 5060 Ti;8192;153.802;153.831;349.00;ja;cuda:gpu
+stencil1_2d_sync;NVIDIA GeForce RTX 5060 Ti;8192;154.078;153.881;348.89;ja;cuda:gpu
+stencil2_1d;NVIDIA GeForce RTX 5060 Ti;8192;246.180;244.911;219.21;ja;cuda:gpu
+stencil3_lokal_B16;NVIDIA GeForce RTX 5060 Ti;8192;182.834;184.039;291.72;ja;cuda:gpu
+stencil7_geraet_B16;NVIDIA GeForce RTX 5060 Ti;8192;201.263;201.318;266.68;ja;cuda:gpu
+stencil7_geraet_flach_B8;NVIDIA GeForce RTX 5060 Ti;8192;204.306;204.353;262.72;ja;cuda:gpu
+stencil6_gruppe_W8;NVIDIA GeForce RTX 5060 Ti;8192;147.626;147.651;363.61;ja;cuda:gpu
+stencil6_gruppe_W16;NVIDIA GeForce RTX 5060 Ti;8192;150.386;150.285;357.23;ja;cuda:gpu
+stencil6_gruppe_W32;NVIDIA GeForce RTX 5060 Ti;8192;190.904;190.934;281.18;ja;cuda:gpu
+stencil4_gemeinsam;AMD Ryzen 5 5600X 6-Core Processor             ;4096;830.934;758.547;17.69;ja;opencl:cpu
+stencil5_buffer;AMD Ryzen 5 5600X 6-Core Processor             ;4096;821.195;770.029;17.43;ja;opencl:cpu
+stencil5_buffer_wieder;AMD Ryzen 5 5600X 6-Core Processor             ;4096;876.914;759.079;17.68;ja;opencl:cpu
+stencil1_2d;AMD Ryzen 5 5600X 6-Core Processor             ;4096;946.763;791.832;16.95;ja;opencl:cpu
+stencil1_2d_sync;AMD Ryzen 5 5600X 6-Core Processor             ;4096;856.548;742.730;18.07;ja;opencl:cpu
+stencil2_1d;AMD Ryzen 5 5600X 6-Core Processor             ;4096;1198.187;1159.912;11.57;ja;opencl:cpu
+stencil3_lokal_B16;AMD Ryzen 5 5600X 6-Core Processor             ;4096;1574.973;1416.167;9.48;ja;opencl:cpu
+stencil7_geraet_B16;AMD Ryzen 5 5600X 6-Core Processor             ;4096;1525.263;1546.051;8.68;ja;opencl:cpu
+stencil7_geraet_flach_B16;AMD Ryzen 5 5600X 6-Core Processor             ;4096;1315.763;1313.278;10.22;ja;opencl:cpu
+stencil6_gruppe_W8;AMD Ryzen 5 5600X 6-Core Processor             ;4096;1181.427;1199.525;11.19;ja;opencl:cpu
+stencil6_gruppe_W16;AMD Ryzen 5 5600X 6-Core Processor             ;4096;1274.330;1157.453;11.60;ja;opencl:cpu
+stencil6_gruppe_W32;AMD Ryzen 5 5600X 6-Core Processor             ;4096;1278.727;1154.803;11.62;ja;opencl:cpu
+stencil4_gemeinsam;AMD Ryzen 5 5600X 6-Core Processor             ;8192;3143.331;3100.585;17.32;ja;opencl:cpu
+stencil5_buffer;AMD Ryzen 5 5600X 6-Core Processor             ;8192;3056.973;2927.192;18.34;ja;opencl:cpu
+stencil5_buffer_wieder;AMD Ryzen 5 5600X 6-Core Processor             ;8192;3034.112;2932.385;18.31;ja;opencl:cpu
+stencil1_2d;AMD Ryzen 5 5600X 6-Core Processor             ;8192;3581.111;3404.979;15.77;ja;opencl:cpu
+stencil1_2d_sync;AMD Ryzen 5 5600X 6-Core Processor             ;8192;3139.952;3007.712;17.85;ja;opencl:cpu
+stencil2_1d;AMD Ryzen 5 5600X 6-Core Processor             ;8192;4336.862;4333.561;12.39;ja;opencl:cpu
+stencil3_lokal_B16;AMD Ryzen 5 5600X 6-Core Processor             ;8192;5603.125;5467.997;9.82;ja;opencl:cpu
+stencil7_geraet_B16;AMD Ryzen 5 5600X 6-Core Processor             ;8192;6390.454;6165.578;8.71;ja;opencl:cpu
+stencil7_geraet_flach_B16;AMD Ryzen 5 5600X 6-Core Processor             ;8192;5337.521;5349.811;10.04;ja;opencl:cpu
+stencil6_gruppe_W8;AMD Ryzen 5 5600X 6-Core Processor             ;8192;4893.463;4784.942;11.22;ja;opencl:cpu
+stencil6_gruppe_W16;AMD Ryzen 5 5600X 6-Core Processor             ;8192;4649.534;4601.105;11.67;ja;opencl:cpu
+stencil6_gruppe_W32;AMD Ryzen 5 5600X 6-Core Processor             ;8192;4759.612;4582.826;11.71;ja;opencl:cpu
+cuda_stencil_managed_B16;NVIDIA GeForce RTX 5060 Ti;4096;60.425;60.267;222.70;ja;cuda
+cuda_stencil_global_B16;NVIDIA GeForce RTX 5060 Ti;4096;36.969;37.104;361.74;ja;cuda
+cuda_stencil_shared_B16;NVIDIA GeForce RTX 5060 Ti;4096;47.343;45.899;292.42;ja;cuda
+cuda_stencil_geraet_B16;NVIDIA GeForce RTX 5060 Ti;4096;47.996;47.977;279.76;ja;cuda
+cuda_stencil_gruppe_W8;NVIDIA GeForce RTX 5060 Ti;4096;38.068;37.391;358.95;ja;cuda
+cuda_stencil_gruppe_W16;NVIDIA GeForce RTX 5060 Ti;4096;37.900;37.836;354.74;ja;cuda
+cuda_stencil_gruppe_W32;NVIDIA GeForce RTX 5060 Ti;4096;46.496;46.481;288.76;ja;cuda
+cuda_stencil_managed_B16;NVIDIA GeForce RTX 5060 Ti;8192;239.693;233.815;229.61;ja;cuda
+cuda_stencil_global_B16;NVIDIA GeForce RTX 5060 Ti;8192;151.329;151.761;353.76;ja;cuda
+cuda_stencil_shared_B16;NVIDIA GeForce RTX 5060 Ti;8192;190.628;189.853;282.78;ja;cuda
+cuda_stencil_geraet_B8;NVIDIA GeForce RTX 5060 Ti;8192;197.740;198.320;270.71;ja;cuda
+cuda_stencil_gruppe_W8;NVIDIA GeForce RTX 5060 Ti;8192;149.522;150.134;357.59;ja;cuda
+cuda_stencil_gruppe_W16;NVIDIA GeForce RTX 5060 Ti;8192;152.883;151.874;353.50;ja;cuda
+cuda_stencil_gruppe_W32;NVIDIA GeForce RTX 5060 Ti;8192;184.247;185.533;289.37;ja;cuda

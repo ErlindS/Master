@@ -390,9 +390,26 @@ pre.dk .hl-ok{display:block;background:var(--c2-bg);margin:0 -28px;padding:0 28p
 .rcrash{width:100%;height:44px;border-radius:8px;background:var(--c5-bg);border:1.5px dashed var(--c5);
   display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:25px;font-weight:700;color:var(--ink)}
 
+/* Exkurs: Speedup gegenüber einem CPU-Kern (Schwenk rechts neben P_RES1) */
+.sp-sub{font-size:34px;color:var(--ink2);margin:6px 0 40px}
+.sp-rows{display:flex;flex-direction:column;gap:40px}
+.sp-row{display:grid;grid-template-columns:330px 1fr 330px;align-items:center;gap:36px}
+.sp-dev{font-size:40px;font-weight:700;color:var(--ink);line-height:1.15}
+.sp-dev small{display:block;font-size:24px;font-weight:500;color:var(--ink2);margin-top:6px}
+.sp-mid{display:flex;flex-direction:column;gap:12px}
+.sp-times{font-family:var(--mono);font-size:27px;color:var(--ink2)}
+.sp-times b{color:var(--ink)}
+.sp-trk{height:44px;border-radius:9px;background:var(--surface2);border:1.5px solid var(--line);overflow:hidden}
+.sp-bar{height:100%;width:var(--w);min-width:10px;background:var(--c4);border-radius:8px}
+.sp-fac{font-family:var(--mono);font-size:58px;font-weight:700;color:var(--ink);text-align:right;letter-spacing:-.02em}
+.sp-punch{margin-top:56px;padding-top:36px;border-top:2px solid var(--rule);font-size:46px;font-weight:600;color:var(--ink);line-height:1.35}
+.sp-punch b{color:var(--c4)}
 /* Metriken-Folie (Harter Cut: Zeit & GFLOPS — kachelfrei, Schrift schwarz, Farbe nur in Grafik) */
-.met-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;align-items:stretch;padding:16px 0 6px;flex:1}
-.met-col{display:flex;flex-direction:column;justify-content:center;gap:40px;padding:12px 64px 12px 0}
+.met-base{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:64px;padding:8px 0 28px;border-bottom:2px solid var(--rule)}
+.met-base-txt{font-size:38px;line-height:1.45;color:var(--ink)}
+.met-base svg{height:150px;width:100%;display:block}
+.met-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;align-items:stretch;padding:60px 0 6px;flex:1}
+.met-col{display:flex;flex-direction:column;justify-content:flex-start;gap:40px;padding:12px 64px 12px 0}
 .met-col + .met-col{border-left:2px solid var(--rule);padding:12px 0 12px 64px}
 .met-vis{height:440px;display:flex;align-items:center;justify-content:center}
 .met-vis svg{width:100%;height:100%;display:block}
@@ -1209,62 +1226,44 @@ const P_METRICS = mk({id:'P_METRICS', cls:'panel', tw:2560, tx:ST5_CX, html:`
   <div class="p-head">
     <div>
       <div class="p-kicker">4.1 Metriken</div>
-      <div class="p-title">Messmetriken</div>
+      <div class="p-title">Messmetriken — gemessen wird dort, wo es klemmt</div>
     </div>
   </div>
   <div class="met-grid">
     <div class="met-col">
       <div class="met-vis" aria-hidden="true">
         <svg class="arch-svg" viewBox="0 0 560 176" width="100%">
-          <!-- 1. Lauf (JIT) getrennt -->
-          <rect x="8" y="34" width="112" height="72" rx="8" fill="var(--surface2)" stroke="var(--rule)" stroke-width="2" stroke-dasharray="6 5"/>
-          <text class="m txt" x="64" y="66" text-anchor="middle" font-size="16" font-weight="700">1. Lauf</text>
-          <text class="m txt2" x="64" y="88" text-anchor="middle" font-size="14">JIT getrennt</text>
-          <line x1="142" y1="22" x2="142" y2="120" stroke="var(--rule)" stroke-width="2" stroke-dasharray="4 4"/>
-          <!-- 5 Messläufe → Median -->
-          <rect x="166" y="42" width="64" height="64" rx="7" fill="var(--surface2)" stroke="var(--line)" stroke-width="2"/>
-          <text class="m txt" x="198" y="80" text-anchor="middle" font-size="17" font-weight="600">L1</text>
-          <rect x="242" y="42" width="64" height="64" rx="7" fill="var(--surface2)" stroke="var(--line)" stroke-width="2"/>
-          <text class="m txt" x="274" y="80" text-anchor="middle" font-size="17" font-weight="600">L2</text>
-          <rect x="318" y="30" width="72" height="76" rx="8" fill="var(--c4)" stroke="var(--c4)" stroke-width="2"/>
-          <text class="m" x="354" y="64" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">L3</text>
-          <text class="m" x="354" y="88" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Median</text>
-          <rect x="402" y="42" width="64" height="64" rx="7" fill="var(--surface2)" stroke="var(--line)" stroke-width="2"/>
-          <text class="m txt" x="434" y="80" text-anchor="middle" font-size="17" font-weight="600">L4</text>
-          <rect x="478" y="42" width="64" height="64" rx="7" fill="var(--surface2)" stroke="var(--line)" stroke-width="2"/>
-          <text class="m txt" x="510" y="80" text-anchor="middle" font-size="17" font-weight="600">L5</text>
-          <!-- Zeitachse -->
-          <line x1="8" y1="146" x2="540" y2="146" stroke="var(--ink)" stroke-width="2.4"/>
-          <polygon points="548,146 534,139 534,153" fill="var(--ink)"/>
-          <text class="m txt2" x="8" y="168" font-size="14" font-weight="600">Auftrag (Host)</text>
-          <text class="m txt2" x="548" y="168" text-anchor="end" font-size="14" font-weight="600">Ergebnis · t</text>
+          <text class="m txt" x="20" y="96" font-size="34" font-weight="700">GFLOPS =</text>
+          <text class="m txt" x="372" y="64" text-anchor="middle" font-size="40" font-weight="700">2 · n³</text>
+          <line x1="234" y1="84" x2="510" y2="84" stroke="var(--c4)" stroke-width="5" stroke-linecap="round"/>
+          <text class="m txt" x="372" y="128" text-anchor="middle" font-size="40" font-weight="700">t · 10⁹</text>
+          <text class="m txt2" x="372" y="24" text-anchor="middle" font-size="15" font-weight="600">Rechenoperationen</text>
+          <text class="m txt2" x="372" y="162" text-anchor="middle" font-size="15" font-weight="600">gemessene Zeit in Sekunden</text>
         </svg>
       </div>
-      <div class="met-name">Zeit <span class="met-unit">ms / s</span></div>
+      <div class="met-name">GFLOPS <span class="met-unit">10⁹ Rechenop./s</span></div>
       <ul class="met-pts">
-        <li>Gemessen auf dem Host mit <span class="mono">steady_clock</span></li>
-        <li>Median aus 5 Läufen · 1. Lauf (JIT) separat</li>
-        <li>Direkte Grundlage für Speedup &amp; Transferanteil</li>
+        <li><b>Matrixmultiplikation</b> — rechengebunden</li>
+        <li>Operationen aus der Formel: n³ Multiplikationen + n³ Additionen</li>
+        <li>Frage: <b>Wie schnell wird gerechnet?</b></li>
       </ul>
     </div>
     <div class="met-col">
       <div class="met-vis" aria-hidden="true">
         <svg class="arch-svg" viewBox="0 0 560 176" width="100%">
-          <!-- Formelgrafik GFLOPS = 2n³ / (t · 10⁹) -->
-          <text class="m txt" x="28" y="96" font-size="34" font-weight="700">GFLOPS =</text>
-          <text class="m txt" x="372" y="64" text-anchor="middle" font-size="40" font-weight="700">2 · n³</text>
-          <line x1="234" y1="84" x2="510" y2="84" stroke="var(--c4)" stroke-width="5" stroke-linecap="round"/>
-          <text class="m txt" x="372" y="128" text-anchor="middle" font-size="40" font-weight="700">t · 10⁹</text>
-          <!-- Dezente Annotation -->
-          <text class="m txt2" x="372" y="24" text-anchor="middle" font-size="15" font-weight="600">Rechenoperationen (n × n)</text>
-          <text class="m txt2" x="372" y="162" text-anchor="middle" font-size="15" font-weight="600">Laufzeit in Sekunden</text>
+          <text class="m txt" x="20" y="96" font-size="34" font-weight="700">GB/s =</text>
+          <text class="m txt" x="352" y="64" text-anchor="middle" font-size="40" font-weight="700">Bytes</text>
+          <line x1="194" y1="84" x2="510" y2="84" stroke="var(--c4)" stroke-width="5" stroke-linecap="round"/>
+          <text class="m txt" x="352" y="128" text-anchor="middle" font-size="40" font-weight="700">t · 10⁹</text>
+          <text class="m txt2" x="352" y="24" text-anchor="middle" font-size="15" font-weight="600">mindestens bewegte Daten (lesen + schreiben)</text>
+          <text class="m txt2" x="352" y="162" text-anchor="middle" font-size="15" font-weight="600">gemessene Zeit in Sekunden</text>
         </svg>
       </div>
-      <div class="met-name">GFLOPS <span class="met-unit">10⁹ Op/s</span></div>
+      <div class="met-name">GB/s <span class="met-unit">10⁹ Byte/s</span></div>
       <ul class="met-pts">
-        <li>Milliarden Gleitkommaoperationen pro Sekunde</li>
-        <li>Unabhängig von <span class="mono">n</span> (<span class="mono">1024</span> vs. <span class="mono">2048</span>)</li>
-        <li>Macht CPU &amp; GPUs direkt vergleichbar</li>
+        <li><b>Stencil &amp; Reduktion</b> — speichergebunden</li>
+        <li>Bytes ausgerechnet, nicht gemessen:<br><span class="mono">Stencil 2·4 B·n²·100</span> · <span class="mono">Reduktion 4 B·n</span></li>
+        <li>Frage: <b>Wie schnell kommen die Daten nach?</b></li>
       </ul>
     </div>
   </div>
@@ -1302,7 +1301,7 @@ const P_RES1 = mk({id:'P_RES1', cls:'panel', interactive:true, tw:2560, tx:ST5_C
           <td>Ryzen 5 5600X</td>
           <td></td><td></td><td></td><td></td><td></td><td></td>
         </tr>
-        <tr data-n2048="1108,1110,863,1595,1426,1350" data-n1024="1102,1094,645,1573,1388,1240" data-cuda2048="1518,1536,0,1536,2055,0" data-cuda1024="1556,1437,0,1437,1886,0">
+        <tr data-n2048="1108,1110,863,1595,1426,1350" data-n1024="1102,1094,645,1573,1388,1240" data-cuda2048="1518,1536,0,1536,2055,1384" data-cuda1024="1556,1437,0,1437,1886,1313">
           <td>RTX 5060 Ti</td>
           <td></td><td></td><td></td><td></td><td></td><td></td>
         </tr>
@@ -1323,6 +1322,53 @@ const P_RES1 = mk({id:'P_RES1', cls:'panel', interactive:true, tw:2560, tx:ST5_C
     <div class="tx-row"><b>RTX 5060 Ti</b><div class="tx-bar"><div style="width:78.8%;background:var(--bar-l40s)">Kernel 15,47 ms</div><div style="width:21.2%;background:var(--c5)">4,16 ms</div></div><span class="mono">Transfer: 27 %</span></div>
     <div class="tx-row"><b>NVIDIA L40S</b><div class="tx-bar"><div style="width:72.9%;background:var(--bar-l40s)">Kernel 5,85 ms</div><div style="width:27.1%;background:var(--c5)">2,17 ms</div></div><span class="mono">Transfer: 37 %</span></div>
     <div class="tx-row"><b>NVIDIA H100</b><div class="tx-bar"><div style="width:57.4%;background:var(--bar-h100)">Kernel 3,57 ms</div><div style="width:42.6%;background:var(--c5)">Transfer 2,65 ms</div></div><b class="mono">Transfer: 74 %</b></div>
+  </div>
+`});
+
+const P_CPU = mk({id:'P_CPU', cls:'panel', tw:2560, tx:ST5_CX + 3160, html:`
+  <div class="p-head">
+    <div>
+      <div class="p-kicker">4.2 Ergebnisse · Exkurs</div>
+      <div class="p-title">Zum Vergleich: dieselbe Matmul auf einem einzigen CPU-Kern</div>
+    </div>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <div class="sp-sub">n = 1024 · Stufe 0 (sequentielles C++, ein Kern der Host-CPU) gegen den schnellsten SYCL-Kernel je Gerät</div>
+    <div class="sp-rows">
+      <div class="sp-row">
+        <div class="sp-dev">Ryzen 5 5600X<small>6 Kerne · Stufe 5</small></div>
+        <div class="sp-mid">
+          <div class="sp-times">1 CPU-Kern <b>4,3 s</b> &nbsp;→&nbsp; SYCL <b>12 ms</b></div>
+          <div class="sp-trk"><div class="sp-bar" style="--w:2.2%"></div></div>
+        </div>
+        <div class="sp-fac">≈ 360×</div>
+      </div>
+      <div class="sp-row">
+        <div class="sp-dev">RTX 5060 Ti<small>Stufe 3</small></div>
+        <div class="sp-mid">
+          <div class="sp-times">1 CPU-Kern <b>4,3 s</b> &nbsp;→&nbsp; SYCL <b>1,37 ms</b></div>
+          <div class="sp-trk"><div class="sp-bar" style="--w:19.5%"></div></div>
+        </div>
+        <div class="sp-fac">≈ 3.200×</div>
+      </div>
+      <div class="sp-row">
+        <div class="sp-dev">NVIDIA L40S<small>Stufe 3</small></div>
+        <div class="sp-mid">
+          <div class="sp-times">1 CPU-Kern <b>6,7 s</b> &nbsp;→&nbsp; SYCL <b>0,41 ms</b></div>
+          <div class="sp-trk"><div class="sp-bar" style="--w:100%"></div></div>
+        </div>
+        <div class="sp-fac">≈ 16.200×</div>
+      </div>
+      <div class="sp-row">
+        <div class="sp-dev">NVIDIA H100<small>Stufe 2</small></div>
+        <div class="sp-mid">
+          <div class="sp-times">1 CPU-Kern <b>5,6 s</b> &nbsp;→&nbsp; SYCL <b>0,35 ms</b></div>
+          <div class="sp-trk"><div class="sp-bar" style="--w:98.2%"></div></div>
+        </div>
+        <div class="sp-fac">≈ 16.000×</div>
+      </div>
+    </div>
+    <div class="sp-punch">Was die H100 in <b>1 Sekunde</b> rechnet, braucht ein einzelner CPU-Kern rund <b>4½ Stunden</b>.</div>
   </div>
 `});
 
@@ -1351,21 +1397,21 @@ const P_RES3 = mk({id:'P_RES3', cls:'panel', tw:2560, tx:ST5_CX, html:`
     <tbody>
       <tr>
         <td>Ryzen 5 5600X</td>
-        <td><span class="rval dim">—</span></td>
-        <td><div class="rcell"><div class="ritem"><span class="rval">15,6</span><div class="rtrk"><div class="rbar sycl" style="--w:100%"></div></div></div></div></td>
-        <td><span class="rval dim">—</span></td>
-        <td><span class="rval dim">—</span></td>
-        <td><div class="rcell"><div class="ritem"><span class="rval">8,7</span><div class="rtrk"><div class="rbar sycl" style="--w:56%"></div></div></div></div></td>
-        <td><span class="rval dim">—</span></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">17,3</span><div class="rtrk"><div class="rbar sycl" style="--w:95%"></div></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">15,6</span><div class="rtrk"><div class="rbar sycl" style="--w:85%"></div></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">18,3</span><div class="rtrk"><div class="rbar hatch" style="--w:100%"></div></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">11,7</span><div class="rtrk"><div class="rbar sycl" style="--w:64%"></div></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">8,7</span><div class="rtrk"><div class="rbar sycl" style="--w:48%"></div></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">8,7</span><div class="rtrk"><div class="rbar sycl" style="--w:48%"></div></div></div></div></td>
       </tr>
       <tr>
         <td>RTX 5060 Ti</td>
-        <td><span class="rval dim">—</span></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">229</span><div class="rtrk"><div class="rbar sycl" style="--w:62%"></div></div></div><div class="ritem cuda"><span class="rval">230</span><div class="rtrk"><div class="rbar cuda" style="--w:62%"></div></div></div></div></td>
         <td><div class="rcell"><div class="ritem"><span class="rval">357</span><div class="rtrk"><div class="rbar sycl" style="--w:97%"></div></div></div><div class="ritem cuda"><span class="rval">368</span><div class="rtrk"><div class="rbar cuda" style="--w:100%"></div></div></div></div></td>
-        <td><span class="rval dim">—</span></td>
-        <td><span class="rval dim">—</span></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">279</span><div class="rtrk"><div class="rbar hatch" style="--w:76%"></div></div></div></div></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">357</span><div class="rtrk"><div class="rbar sycl" style="--w:97%"></div></div></div><div class="ritem cuda"><span class="rval">354</span><div class="rtrk"><div class="rbar cuda" style="--w:96%"></div></div></div></div></td>
         <td><div class="rcell"><div class="ritem"><span class="rval">300</span><div class="rtrk"><div class="rbar sycl" style="--w:82%"></div></div></div><div class="ritem cuda"><span class="rval">297</span><div class="rtrk"><div class="rbar cuda" style="--w:81%"></div></div></div></div></td>
-        <td><span class="rval dim">—</span></td>
+        <td><div class="rcell"><div class="ritem"><span class="rval">267</span><div class="rtrk"><div class="rbar sycl" style="--w:73%"></div></div></div><div class="ritem cuda"><span class="rval">271</span><div class="rtrk"><div class="rbar cuda" style="--w:74%"></div></div></div></div></td>
       </tr>
       <tr>
         <td>NVIDIA L40S</td>
@@ -1399,45 +1445,50 @@ const P_RES4 = mk({id:'P_RES4', cls:'panel', tw:2560, tx:ST5_CX, html:`
   </div>
 
   <div id="s15RedView" class="res-wrap">
-    <div class="res-leg"><span><i class="sw-sycl"></i>SYCL</span><span><i class="sw-cuda"></i>CUDA / CUB</span></div>
-    <table class="res-tbl stacked" aria-label="Reduktion Bandbreite in GB/s: Geräte × Stufen">
+    <div class="res-leg"><span><i class="sw-sycl"></i>SYCL</span><span><i class="sw-cuda"></i>CUDA</span></div>
+    <table class="res-tbl stacked" aria-label="Reduktion Bandbreite in GB/s: Geräte × Stufen" style="table-layout:fixed"><colgroup><col style="width:16%"><col span="5" style="width:16.8%"></colgroup>
       <thead>
         <tr>
           <th>Gerät</th>
-          <th>St. 1–2b<br>Atomic</th>
-          <th>St. 3 / 4<br>Baum lokal</th>
+          <th>Stufe 1<br>Shared</th>
+          <th>Stufe 2<br>Device</th>
+          <th>Stufe 2b<br>Buffer</th>
+          <th>Stufe 3 / 4<br>Baum lokal</th>
           <th>Stufe 5<br>Gerät</th>
-          <th>sycl::reduction<br>/ CUB</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td>Ryzen 5 5600X</td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">2,3</span><div class="rtrk"><div class="rbar sycl" style="--w:13%"></div></div></div></div></td>
           <td><div class="rcell"><div class="ritem"><span class="rval">2,4</span><div class="rtrk"><div class="rbar sycl" style="--w:13%"></div></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">2,4</span><div class="rtrk"><div class="rbar hatch" style="--w:13%"></div></div></div></div></td>
           <td><div class="rcell"><div class="ritem"><span class="rval">17,9</span><div class="rtrk"><div class="rbar sycl" style="--w:100%"></div></div></div></div></td>
-          <td><span class="rval dim">—</span></td>
-          <td><div class="rcell"><div class="ritem"><span class="rval">16,0</span><div class="rtrk"><div class="rbar sycl" style="--w:89%"></div></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">15,0</span><div class="rtrk"><div class="rbar sycl" style="--w:84%"></div></div></div></div></td>
         </tr>
         <tr>
           <td>RTX 5060 Ti</td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">0,03</span><div class="rtrk"><div class="rbar sycl" style="--w:2%"></div></div></div><div class="ritem cuda"><span class="rval">175</span><div class="rtrk"><div class="rbar cuda" style="--w:42%"></div></div></div></div></td>
           <td><div class="rcell"><div class="ritem"><span class="rval">0,03</span><div class="rtrk"><div class="rbar sycl" style="--w:2%"></div></div></div><div class="ritem cuda"><span class="rval">202</span><div class="rtrk"><div class="rbar cuda" style="--w:48%"></div></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">0,03</span><div class="rtrk"><div class="rbar hatch" style="--w:2%"></div></div></div></div></td>
           <td><div class="rcell"><div class="ritem"><span class="rval">404</span><div class="rtrk"><div class="rbar sycl" style="--w:96%"></div></div></div><div class="ritem cuda"><span class="rval">419</span><div class="rtrk"><div class="rbar cuda" style="--w:100%"></div></div></div></div></td>
-          <td><span class="rval dim">—</span></td>
-          <td><div class="rcell"><div class="ritem"><span class="rval">356</span><div class="rtrk"><div class="rbar sycl" style="--w:85%"></div></div></div><div class="ritem cuda"><span class="rval">419</span><div class="rtrk"><div class="rbar cuda" style="--w:100%"></div></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">370</span><div class="rtrk"><div class="rbar sycl" style="--w:88%"></div></div></div><div class="ritem cuda"><span class="rval">407</span><div class="rtrk"><div class="rbar cuda" style="--w:97%"></div></div></div></div></td>
         </tr>
         <tr>
           <td>NVIDIA L40S</td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">0,01</span><div class="rtrk"><div class="rbar sycl" style="--w:2%"></div></div></div><div class="ritem cuda"><span class="rval">141</span><div class="rtrk"><div class="rbar cuda" style="--w:19%"></div></div></div></div></td>
           <td><div class="rcell"><div class="ritem"><span class="rval">0,01</span><div class="rtrk"><div class="rbar sycl" style="--w:2%"></div></div></div><div class="ritem cuda"><span class="rval">159</span><div class="rtrk"><div class="rbar cuda" style="--w:21%"></div></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">0,01</span><div class="rtrk"><div class="rbar hatch" style="--w:2%"></div></div></div></div></td>
           <td><div class="rcell"><div class="ritem"><span class="rval">208</span><div class="rtrk"><div class="rbar sycl" style="--w:28%"></div></div></div><div class="ritem cuda"><span class="rval">744</span><div class="rtrk"><div class="rbar cuda" style="--w:100%"></div></div></div></div></td>
           <td><div class="rcell"><div class="ritem"><span class="rval">715</span><div class="rtrk"><div class="rbar sycl" style="--w:96%"></div></div></div><div class="ritem cuda"><span class="rval">726</span><div class="rtrk"><div class="rbar cuda" style="--w:98%"></div></div></div></div></td>
-          <td><div class="rcell"><div class="ritem"><span class="rval">618</span><div class="rtrk"><div class="rbar sycl" style="--w:83%"></div></div></div><div class="ritem cuda"><span class="rval">723</span><div class="rtrk"><div class="rbar cuda" style="--w:97%"></div></div></div></div></td>
         </tr>
         <tr>
           <td>NVIDIA H100</td>
-          <td><div class="rcell"><div class="ritem"><span class="rval">0,01</span><div class="rtrk"><div class="rbar sycl" style="--w:2%"></div></div></div><div class="ritem cuda"><span class="rval">142</span><div class="rtrk"><div class="rbar cuda" style="--w:5%"></div></div></div></div></td>
-          <td><div class="rcell"><div class="ritem"><span class="rval">111</span><div class="rtrk"><div class="rbar sycl" style="--w:4%"></div></div></div><div class="ritem cuda"><span class="rval">2.125</span><div class="rtrk"><div class="rbar cuda" style="--w:79%"></div></div></div></div></td>
-          <td><div class="rcell"><div class="ritem"><span class="rval">564</span><div class="rtrk"><div class="rbar sycl" style="--w:21%"></div></div></div><div class="ritem cuda"><span class="rval">2.149</span><div class="rtrk"><div class="rbar cuda" style="--w:80%"></div></div></div></div></td>
-          <td><div class="rcell"><div class="ritem"><span class="rval">892</span><div class="rtrk"><div class="rbar sycl" style="--w:33%"></div></div></div><div class="ritem cuda"><span class="rval">2.697</span><div class="rtrk"><div class="rbar cuda" style="--w:100%"></div></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">0,01</span><div class="rtrk"><div class="rbar sycl" style="--w:2%"></div></div></div><div class="ritem cuda"><span class="rval">111</span><div class="rtrk"><div class="rbar cuda" style="--w:5%"></div></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">0,01</span><div class="rtrk"><div class="rbar sycl" style="--w:2%"></div></div></div><div class="ritem cuda"><span class="rval">142</span><div class="rtrk"><div class="rbar cuda" style="--w:7%"></div></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">0,01</span><div class="rtrk"><div class="rbar hatch" style="--w:2%"></div></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">111</span><div class="rtrk"><div class="rbar sycl" style="--w:5%"></div></div></div><div class="ritem cuda"><span class="rval">2.125</span><div class="rtrk"><div class="rbar cuda" style="--w:99%"></div></div></div></div></td>
+          <td><div class="rcell"><div class="ritem"><span class="rval">564</span><div class="rtrk"><div class="rbar sycl" style="--w:26%"></div></div></div><div class="ritem cuda"><span class="rval">2.149</span><div class="rtrk"><div class="rbar cuda" style="--w:100%"></div></div></div></div></td>
         </tr>
       </tbody>
     </table>
@@ -1598,32 +1649,6 @@ const P_ANS = mk({id:'P_ANS', cls:'panel', tw:2560, tx:ST5_CX, html:`
   </div>
 `});
 
-const P_FAZIT = mk({id:'P_FAZIT', cls:'panel', tw:2560, tx:ST5_CX, html:`
-  <div class="p-head">
-    <div>
-      <div class="p-kicker">4.4 Fazit</div>
-      <div class="p-title">Drei Erkenntnisse zum Mitnehmen</div>
-    </div>
-  </div>
-  <div class="card-stack">
-    <div class="card frag" data-step="1" style="flex-direction:row;align-items:center;gap:40px;padding:42px 52px">
-      <span class="mono c-blue" style="font-size:52px;font-weight:700">01</span>
-      <p style="font-size:50px;color:var(--ink);font-weight:600;line-height:1.28">„Einmal schreiben, überall ausführen“ hält SYCL für die <span class="c-blue">funktionale Korrektheit</span> zu 100 % ein.</p>
-    </div>
-    <div class="card frag" data-step="2" style="flex-direction:row;align-items:center;gap:40px;padding:42px 52px">
-      <span class="mono c-blue" style="font-size:52px;font-weight:700">02</span>
-      <p style="font-size:50px;color:var(--ink);font-weight:600;line-height:1.28">SYCL vereinheitlicht die <b>Schnittstelle</b>, nicht die Physik der Hardware — Speichermodell &amp; Gruppengrößen bleiben Entwickleraufgabe.</p>
-    </div>
-    <div class="card hi frag" data-step="3" style="flex-direction:row;align-items:center;gap:40px;padding:42px 52px">
-      <span class="mono c-red" style="font-size:52px;font-weight:700">03</span>
-      <div>
-        <p style="font-size:50px;color:var(--ink);font-weight:600;line-height:1.28">Auf den letzten Metern entscheiden <b>Compiler-Backends &amp; PTX-Codeerzeugung</b> über den Abstand zu CUDA.</p>
-        <p class="muted" style="font-size:35px;margin-top:18px"><b>Ausblick:</b> Vergleich mit <b>AdaptiveCpp</b> · Messungen auf <b>AMD MI300A</b> · gezielte Architektur-Flags (<span class="mono">--cuda-gpu-arch</span>).</p>
-      </div>
-    </div>
-  </div>
-`});
-
 const CLOSE = mk({id:'CLOSE', cls:'sec', t:'Vielen Dank!',
   s:'Ich freue mich auf eure Fragen.<br><b>Erlind Sejdiu</b> &nbsp;·&nbsp; Hochschule Karlsruhe', tw:2400, tx:ST5_CX});
 
@@ -1676,10 +1701,10 @@ function layout(){
 
   /* 04 Ergebnisse & Fazit (gerade nach unten) */
   [P_RES1, P_RES3, P_RES4, P_F2].forEach(p=>placeY(p, 680));
+  P_CPU.ty = P_RES1.ty;   /* Exkurs rechts neben der Matmul-Folie */
 
   placeY(P_ANS, 700);
 
-  placeY(P_FAZIT, 680);
   placeY(CLOSE, 400);
   CH = y;
 
@@ -1841,8 +1866,8 @@ const STEPS = [
 
   /* Harter Cut: die zwei Metriken (Zeit & GFLOPS) */
   {fit:['P_METRICS'], vis:['P_METRICS'], tag:'metrics',
-   chap:'04 · Ergebnisse & Fazit', cue:'Metriken · Zeit & GFLOPS', target:'14:10–14:22',
-   note:'Bevor wir die Messwerte anschauen, kurz zu unseren zwei Metriken: Zeit (Median aus fünf Läufen mit steady_clock, erster JIT-Lauf getrennt) und GFLOPS (2n³ / t · 10⁹) als geräte- und größenunabhängiger Durchsatz.'},
+   chap:'04 · Ergebnisse & Fazit', cue:'Metriken · GFLOPS & GB/s', target:'14:10–14:22',
+   note:'Grundlage ist bei beiden die Zeit t (steady_clock, erster JIT-Lauf getrennt, Median aus fünf Läufen). Daraus zwei Durchsätze, je nach Engpass: links GFLOPS für die rechengebundene Matrixmultiplikation (2n³ Operationen / t), rechts GB/s für Stencil und Reduktion (mindestens bewegte Bytes / t; Stencil 2·4 B·n²·100, Reduktion 4 B·n). Die Bytes werden ausgerechnet, nicht gemessen. Merksatz: Jedes Problem wird an dem gemessen, was es ausbremst.'},
 
   /* Harter Cut zurück zur großen Übersicht → nächster Klick zoomt direkt in Matrixmultiplikation (P_RES1) */
   {fit:['P_METHOD'], vis:['P_METHOD'], methodStep:4, anim:'method', tag:'ov2',
@@ -1852,6 +1877,12 @@ const STEPS = [
   /* Ergebnis 1: Matmul (X = Stufen, Y = 4 Geräte) */
   {fit:['P_RES1'], vis:['P_RES1'], chap:'04 · Ergebnisse & Fazit', cue:'Ergebnis 1 · Matrixmultiplikation', target:'14:20–15:05',
    note:'Bis zu 15.600× Speedup ab Stufe 1! Bei n = 2048 gewinnt auf H100 (6.348 GFLOPS) und Ryzen (176 GFLOPS, 3,5×) das Tiling, auf RTX & L40S aber Stufe 3 ohne Local Memory (~11 % schneller). Buffer kosten bis zu +64 %. Taste T: Auf H100 macht PCIe-Transfer bereits 74 % der Kernelzeit aus!'},
+
+  /* Exkurs: Schwenk nach rechts — Speedup gegenüber einem CPU-Kern — und zurück */
+  {fit:['P_CPU'], vis:['P_RES1','P_CPU'], chap:'04 · Ergebnisse & Fazit', cue:'Exkurs · Vergleich mit einem CPU-Kern', target:'',
+   note:'Kurzer Schwenk: Dieselbe Matrixmultiplikation ganz klassisch, sequentiell auf einem einzigen CPU-Kern (Stufe 0), dauert bei n = 1024 rund 4 bis 7 Sekunden. Der schnellste SYCL-Kernel braucht auf der H100 0,35 ms – rund 16.000-mal schneller. Selbst der Ryzen mit allen 6 Kernen ist 360-mal schneller als ein einzelner Kern. Anschaulich: Was die H100 in einer Sekunde rechnet, bräuchte ein CPU-Kern rund viereinhalb Stunden.'},
+  {fit:['P_RES1'], vis:['P_RES1','P_CPU'], chap:'04 · Ergebnisse & Fazit', cue:'Zurück · Matrixmultiplikation', target:'',
+   note:'Zurück zur Tabelle — weiter mit Stufe 2b, Stufe 3 vs. 4 und dem Transferanteil (Taste T).'},
 
   /* Ergebnis 2: 2D-Stencil */
   {fit:['P_RES3'], vis:['P_RES3'], chap:'04 · Ergebnisse & Fazit', cue:'Ergebnis 2 · 2D-Stencil', target:'15:05–16:15',
@@ -1873,18 +1904,10 @@ const STEPS = [
   {fit:['P_ANS'], vis:['P_ANS'], fragStep:2, chap:'04 · Ergebnisse & Fazit', cue:'Antwort auf F2', target:'18:25–18:50',
    note:'Zu F2: Funktional laufen alle Stufen unverändert — für hohe Leistung bleiben aber harte Hardwarelimits (T = 64 crasht auf GPUs) und die Problemklasse (Matmul vs. Stencil vs. Reduktion) gerätespezifisch.'},
   {fit:['P_ANS'], vis:['P_ANS'], fragStep:3, chap:'04 · Ergebnisse & Fazit', cue:'Antwort auf F3', target:'18:50–19:15',
-   note:'Zu F3: Im globalen Speicher erreicht SYCL 81–104 % von CUDA — die Sprachabstraktion selbst kostet nichts. Bei Local Memory (69–79 %) und Float-Atomics (5 %) liegt der Rückstand im DPC++-PTX-Backend. Bei Stufe 5 muss ich eine frühere Aussage korrigieren: Der Einbruch entsteht nicht durch die Specialization Constant allein, sondern durch den Laufzeit-Parameter als solchen. Gegen ein CUDA-Programm, das die Kachelgröße ebenfalls erst auf dem Gerät wählt, erreicht SYCL 86 bis 96 Prozent. Und welche Sprache dabei mehr zahlt, dreht sich je nach Problem: Beim Stencil kostet es DPC++ 14 bis 42 Prozent und CUDA fast nichts, bei der Matrixmultiplikation kostet es CUDA rund 30 Prozent und DPC++ nur 5 bis 13.'},
-
-  /* Fazit (3 Schritte) */
-  {fit:['P_FAZIT'], vis:['P_FAZIT'], fragStep:1, chap:'Schluss', cue:'Fazit (1/3)', target:'19:15–19:28',
-   note:'Erstens: „Einmal schreiben, überall ausführen“ erfüllt SYCL für die funktionale Korrektheit zu 100 Prozent.'},
-  {fit:['P_FAZIT'], vis:['P_FAZIT'], fragStep:2, chap:'Schluss', cue:'Fazit (2/3)', target:'19:28–19:42',
-   note:'Zweitens: SYCL vereinheitlicht die Schnittstelle, aber nicht die Physik der Hardware — Tuning bleibt Entwickleraufgabe.'},
-  {fit:['P_FAZIT'], vis:['P_FAZIT'], fragStep:3, chap:'Schluss', cue:'Fazit (3/3) & Ausblick', target:'19:42–19:55',
-   note:'Drittens: Auf den letzten Metern entscheiden Compiler und Backends — Vergleich mit AdaptiveCpp und AMD MI300A sind der nächste Schritt.'},
+   note:'Zu F3: Im globalen Speicher erreicht SYCL 81–104 % von CUDA — die Sprachabstraktion selbst kostet nichts. Bei Local Memory (69–79 %) und Float-Atomics (5 %) liegt der Rückstand im DPC++-PTX-Backend. Bei Stufe 5 muss ich eine frühere Aussage korrigieren: Der Einbruch entsteht nicht durch die Specialization Constant allein, sondern durch den Laufzeit-Parameter als solchen. Gegen ein CUDA-Programm, das die Kachelgröße ebenfalls erst auf dem Gerät wählt, erreicht SYCL 86 bis 96 Prozent. Und welche Sprache dabei mehr zahlt, dreht sich je nach Problem: Beim Stencil kostet es DPC++ 14 bis 42 Prozent und CUDA fast nichts, bei der Matrixmultiplikation kostet es CUDA rund 30 Prozent und DPC++ nur 5 bis 13. ▸ RESERVE – nur wenn noch Zeit ist, drei Erkenntnisse zum Mitnehmen: (1) „Einmal schreiben, überall ausführen“ hält SYCL für die funktionale Korrektheit zu 100 Prozent ein. (2) SYCL vereinheitlicht die Schnittstelle, nicht die Physik der Hardware – Speichermodell und Gruppengrößen bleiben Entwickleraufgabe. (3) Auf den letzten Metern entscheiden Compiler-Backends und PTX-Codeerzeugung über den Abstand zu CUDA. Ausblick: Vergleich mit AdaptiveCpp, Messungen auf AMD MI300A, gezielte Architektur-Flags (--cuda-gpu-arch).'},
 
   /* Schluss */
-  {fit:['CLOSE'], vis:['CLOSE'], chap:'Schluss', cue:'Fragen', target:'19:55–20:00',
+  {fit:['CLOSE'], vis:['CLOSE'], chap:'Schluss', cue:'Fragen', target:'19:15–20:00',
    note:'Vielen Dank — ich freue mich auf eure Fragen!'},
 ];
 
@@ -2378,7 +2401,7 @@ addEventListener('keydown', e=>{
   else if(k==='t'||k==='T'){
     const vis = STEPS[cur]?.vis || [];
     if(vis.includes('P_ST2')) setMemMode(btnMemBuf.classList.contains('on'));
-    else if(vis.includes('P_RES1')) setMmMode(mmBtns[(mmIdx+1)%mmBtns.length].dataset.mm);
+    else if(STEPS[cur]?.fit[0]==='P_RES1') setMmMode(mmBtns[(mmIdx+1)%mmBtns.length].dataset.mm);
     else{ const h = document.documentElement; h.dataset.theme = h.dataset.theme==='dark'?'light':'dark'; }
   }
   else if(k==='l'||k==='L'){ toggleClock(); }
