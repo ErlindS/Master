@@ -677,7 +677,7 @@ const P_SYCL = mk({id:'P_SYCL', cls:'panel', tw:2560, tx:SW_END_CX, html:`
   </div>
 `});
 
-/* 1.3 Forschungsfragen (flache Karten ohne Baum und ohne Über-/Unterüberschriften) */
+/* 1.3 Forschungsfragen (kachelfrei, offene Zeilen — spiegelt 4.3) */
 const P_FQ = mk({id:'P_FQ', cls:'panel', tw:2560, tx:SW_END_CX, html:`
   <div class="p-head">
     <div>
@@ -685,18 +685,18 @@ const P_FQ = mk({id:'P_FQ', cls:'panel', tw:2560, tx:SW_END_CX, html:`
       <div class="p-title">Forschungsfragen</div>
     </div>
   </div>
-  <div class="card-stack">
-    <div class="card fq-row frag" data-step="1">
-      <span class="fq-id">F1</span>
-      <p class="fq-txt">Welche Konzepte stellt SYCL für eine schrittweise Portierung bereit — und wie lösen sie dieses Dilemma?</p>
+  <div style="display:flex;flex-direction:column;flex:1">
+    <div class="frag" data-step="1" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:20px 0;border-bottom:2px solid var(--rule)">
+      <span class="mono" style="font-size:44px;font-weight:700;color:var(--ink)">F1</span>
+      <p style="font-size:50px;font-weight:600;line-height:1.32;color:var(--ink);letter-spacing:-.015em">Welche Konzepte stellt SYCL für eine schrittweise Portierung bereit — und wie lösen sie dieses Dilemma?</p>
     </div>
-    <div class="card fq-row frag" data-step="2">
-      <span class="fq-id">F2</span>
-      <p class="fq-txt">Welche Stufen laufen unverändert über CPU und GPUs — und welche Parameter bleiben gerätespezifisch?</p>
+    <div class="frag" data-step="2" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:20px 0;border-bottom:2px solid var(--rule)">
+      <span class="mono" style="font-size:44px;font-weight:700;color:var(--ink)">F2</span>
+      <p style="font-size:50px;font-weight:600;line-height:1.32;color:var(--ink);letter-spacing:-.015em">Welche Stufen laufen unverändert über CPU und GPUs — und welche Parameter bleiben gerätespezifisch?</p>
     </div>
-    <div class="card fq-row frag" data-step="3">
-      <span class="fq-id">F3</span>
-      <p class="fq-txt">Inwieweit erreicht portables SYCL auf NVIDIA-GPUs das Niveau von CUDA — und wodurch entstehen Leistungsunterschiede?</p>
+    <div class="frag" data-step="3" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:20px 0">
+      <span class="mono" style="font-size:44px;font-weight:700;color:var(--ink)">F3</span>
+      <p style="font-size:50px;font-weight:600;line-height:1.32;color:var(--ink);letter-spacing:-.015em">Inwieweit erreicht portables SYCL auf NVIDIA-GPUs das Niveau von CUDA — und wodurch entstehen Leistungsunterschiede?</p>
     </div>
   </div>
 `});
@@ -1579,7 +1579,7 @@ const P_F2 = mk({id:'P_F2', cls:'panel', tw:2560, tx:ST5_CX, html:`
   </div>
 `});
 
-/* Synthese: Antworten auf F1–F3 (flache Karten, spiegelt Folie 1.3) */
+/* Synthese: Antworten auf F1–F3 (kachelfrei, offene Zeilen) */
 const P_ANS = mk({id:'P_ANS', cls:'panel', tw:2560, tx:ST5_CX, html:`
   <div class="p-head">
     <div>
@@ -1587,27 +1587,27 @@ const P_ANS = mk({id:'P_ANS', cls:'panel', tw:2560, tx:ST5_CX, html:`
       <div class="p-title">Antworten auf die Forschungsfragen</div>
     </div>
   </div>
-  <div class="card-stack">
-    <div class="card fq-row frag" data-step="1">
-      <div class="fq-qhead">
-        <span class="fq-id">F1</span>
-        <span class="fq-q">Welche Konzepte stellt SYCL für eine schrittweise Portierung bereit — und wie lösen sie dieses Dilemma?</span>
+  <div style="display:flex;flex-direction:column;flex:1">
+    <div class="frag" data-step="1" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:20px 0;border-bottom:2px solid var(--rule)">
+      <div style="display:flex;align-items:baseline;gap:20px">
+        <span class="mono" style="font-size:36px;font-weight:700;color:var(--ink);flex-shrink:0">F1</span>
+        <span style="font-size:32px;font-weight:500;line-height:1.3;color:var(--ink2)">Welche Konzepte stellt SYCL für eine schrittweise Portierung bereit — und wie lösen sie dieses Dilemma?</span>
       </div>
-      <p class="fq-ans"><b>Schrittweise statt alles auf einmal:</b> Schon ein kleiner Umbau reicht für einen gemeinsamen Code auf CPU und GPU — mehr Kontrolle lässt sich bei Bedarf dazuschalten.</p>
+      <p style="font-size:44px;font-weight:700;line-height:1.32;color:var(--ink)">Ein C++-Quellcode, stufenlos von einfachem Einstieg (Queue, USM) bis zur vollen Hardwarekontrolle (Work-Groups, Local Memory)</p>
     </div>
-    <div class="card fq-row frag" data-step="2">
-      <div class="fq-qhead">
-        <span class="fq-id">F2</span>
-        <span class="fq-q">Welche Stufen laufen unverändert über CPU und GPUs — und welche Parameter bleiben gerätespezifisch?</span>
+    <div class="frag" data-step="2" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:20px 0;border-bottom:2px solid var(--rule)">
+      <div style="display:flex;align-items:baseline;gap:20px">
+        <span class="mono" style="font-size:36px;font-weight:700;color:var(--ink);flex-shrink:0">F2</span>
+        <span style="font-size:32px;font-weight:500;line-height:1.3;color:var(--ink2)">Welche Stufen laufen unverändert über CPU und GPUs — und welche Parameter bleiben gerätespezifisch?</span>
       </div>
-      <p class="fq-ans"><b>Läuft überall — aber nicht überall gleich schnell:</b> Der Code läuft unverändert auf jedem Gerät, doch für hohes Tempo müssen Einstellungen weiter zur Hardware und Aufgabe passen.</p>
+      <p style="font-size:44px;font-weight:700;line-height:1.32;color:var(--ink)">Alle Stufen laufen funktional unverändert, aber Kachelgröße, Gruppengröße und beste Stufe bleiben geräte- und problemabhängig</p>
     </div>
-    <div class="card fq-row frag" data-step="3">
-      <div class="fq-qhead">
-        <span class="fq-id">F3</span>
-        <span class="fq-q">Inwieweit erreicht portables SYCL auf NVIDIA-GPUs das Niveau von CUDA — und wodurch entstehen Leistungsunterschiede?</span>
+    <div class="frag" data-step="3" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:20px 0">
+      <div style="display:flex;align-items:baseline;gap:20px">
+        <span class="mono" style="font-size:36px;font-weight:700;color:var(--ink);flex-shrink:0">F3</span>
+        <span style="font-size:32px;font-weight:500;line-height:1.3;color:var(--ink2)">Inwieweit erreicht portables SYCL auf NVIDIA-GPUs das Niveau von CUDA — und wodurch entstehen Leistungsunterschiede?</span>
       </div>
-      <p class="fq-ans"><b>SYCL bremst nicht — der Compiler entscheidet:</b> Oft ist SYCL genauso schnell wie CUDA; große Unterschiede entstehen erst beim Übersetzen für die GPU. Flexibilität kostet zudem <b>beide</b> Sprachen.</p>
+      <p style="font-size:44px;font-weight:700;line-height:1.32;color:var(--ink)">Im globalen Speicher auf CUDA-Niveau, Unterschiede bei Local Memory und Atomics entstehen im Compiler-Backend und nicht durch SYCL</p>
     </div>
   </div>
 `});
@@ -2052,6 +2052,43 @@ const P_BACKUP_RED_CAS = mk({id:'P_BACKUP_RED_CAS', cls:'panel', tw:2560, tx:ST5
   </div>
 `});
 
+/* Quellen-Folie (allerletzte Folie) */
+const P_SOURCES = mk({id:'P_SOURCES', cls:'panel', tw:2560, tx:ST5_CX, html:`
+  <div class="p-head">
+    <div>
+      <div class="p-kicker">Anhang</div>
+      <div class="p-title">Quellen</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:80px;flex:1;align-content:center">
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="mono" style="font-size:26px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-bottom:12px;border-bottom:2px solid var(--rule)">Literatur &amp; Dokumentation</div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:18px;font-size:27px;line-height:1.38;color:var(--ink2)">
+        <li><b style="color:var(--ink)">Khronos SYCL Working Group</b> · SYCL 2020 Specification · <span class="mono" style="font-size:23px">registry.khronos.org/SYCL</span></li>
+        <li><b style="color:var(--ink)">Reinders et al. (2023)</b> · Data Parallel C++: Programming Accelerated Systems Using C++ and SYCL, 2. Aufl., Apress</li>
+        <li><b style="color:var(--ink)">Hwu, Kirk &amp; El Hajj (2022)</b> · Programming Massively Parallel Processors, 4. Aufl., Morgan Kaufmann</li>
+        <li><b style="color:var(--ink)">Pennycook, Sewall &amp; Lee (2016 / 2019)</b> · A Metric for Performance Portability (PMBS / FGCS)</li>
+        <li><b style="color:var(--ink)">Alpay &amp; Heuveline (2020 / 2023)</b> · hipSYCL &amp; AdaptiveCpp (IWOCL ’20 / ’23)</li>
+        <li><b style="color:var(--ink)">Deakin &amp; McIntosh-Smith (2020)</b> · Evaluating the Performance of HPC-Style SYCL Applications (IWOCL ’20)</li>
+        <li><b style="color:var(--ink)">Intel Corporation</b> · oneAPI DPC++ Compiler &amp; Specialization Constants · <span class="mono" style="font-size:23px">github.com/intel/llvm</span></li>
+        <li><b style="color:var(--ink)">NVIDIA Corporation</b> · CUDA, cuBLAS &amp; CUB Documentation · <span class="mono" style="font-size:23px">docs.nvidia.com/cuda</span></li>
+      </ul>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:20px;border-left:2px solid var(--rule);padding-left:64px">
+      <div class="mono" style="font-size:26px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-bottom:12px;border-bottom:2px solid var(--rule)">Bildquellen (Einstieg)</div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:22px;font-size:26px;line-height:1.4;color:var(--ink2)">
+        <li><b style="color:var(--ink)">Fingerzeig</b><br><span class="mono" style="font-size:21px;color:var(--muted)">yourtango.com/2021343958/why-its-rude-point-etiquette-guide-hand-gestures</span></li>
+        <li><b style="color:var(--ink)">NVIDIA-Grafikkarte</b><br><span class="mono" style="font-size:21px;color:var(--muted)">nvidia.com/de-de/geforce/news/geforce-rtx-founders-graphics-card-breakdown</span></li>
+        <li><b style="color:var(--ink)">Jensen Huang</b><br><span class="mono" style="font-size:21px;color:var(--muted)">sueddeutsche.de/kultur/jensen-huang-nvidia-ki-kuenstliche-intelligenz-trump-li.3585169</span></li>
+        <li><b style="color:var(--ink)">AMD-Grafikkarte</b><br><span class="mono" style="font-size:21px;color:var(--muted)">amd.com/de/products/graphics/workstations/radeon-pro/w7700.html</span></li>
+        <li><b style="color:var(--ink)">AMD-Fehlermeldung</b><br><span class="mono" style="font-size:21px;color:var(--muted)">pcforum.amd.com/s/question/0D5Pd000014KGduKAG/how-do-i-fix-this-error</span></li>
+      </ul>
+    </div>
+  </div>
+`});
+
 /* =======================================================================
    LAYOUT (Exakte Vermessung & vertikaler Baum-Aufbau)
    ===================================================================== */
@@ -2099,7 +2136,7 @@ function layout(){
   placeY(P_METRICS, 740);
 
   /* 04 Ergebnisse & Fazit (gerade nach unten) */
-  [P_RES1, P_RES3, P_RES4, P_F2].forEach(p=>placeY(p, 680));
+  [P_RES1, P_RES3, P_RES4].forEach(p=>placeY(p, 680));
   P_CPU.ty = P_RES1.ty;   /* Exkurs rechts neben der Matmul-Folie */
 
   placeY(P_ANS, 700);
@@ -2107,7 +2144,9 @@ function layout(){
   placeY(CLOSE, 680);
   placeY(P_BACKUP_H100, 680);
   placeY(P_BACKUP_RED3, 680);
-  placeY(P_BACKUP_RED_CAS, 400);
+  placeY(P_BACKUP_RED_CAS, 680);
+  placeY(P_F2, 680);
+  placeY(P_SOURCES, 400);
   CH = y;
 
   nodes.forEach(n=>{
@@ -2284,10 +2323,6 @@ const STEPS = [
   {fit:['P_RES4'], vis:['P_RES4'], res4All:true, chap:'04 · Ergebnisse & Fazit', cue:'Ergebnis 3 · Gesamtvergleich CUDA (F3)', target:'17:00–17:35',
    note:'Gesamtbild gegen 100 %-CUDA (F3): Im globalen Speicher kostet SYCL nichts (81–104 %)! Rückstände entstehen gezielt im DPC++-Backend bei Local Memory (69–79 %) und Float-Atomics (5–33 %). Wichtig für die Einordnung: Hier steht SYCL jeweils gegen einen CUDA-Kernel mit fest übersetzten Parametern.'},
 
-  /* Ergebnis F2: Portabilität über CPU & GPUs */
-  {fit:['P_F2'], vis:['P_F2'], chap:'04 · Ergebnisse & Fazit', cue:'Portabilität CPU & GPUs (F2)', target:'17:35–18:05',
-   note:'Zusammenfassung zu F2: Ein einziges SYCL-Binary läuft über CPU und alle drei GPUs. Bei fester Kachelgröße T = 16 erreichen wir PP = 0,97, während das CPU-Optimum T = 64 auf jeder GPU crasht (PP = 0,00). Stufe 5 verhindert den Crash per get_info (PP = 0,94), aber Kachelgröße und beste Stufe bleiben geräte- und problemabhängig.'},
-
   /* Synthese: Antworten auf F1–F3 (schrittweise, kein Baum) */
   {fit:['P_ANS'], vis:['P_ANS'], fragStep:1, chap:'04 · Ergebnisse & Fazit', cue:'Antwort auf F1', target:'18:00–18:25',
    note:'Zu F1: SYCL liefert einen fein abgestuften Baukasten — Stufe 1 löst Herstellerbindung sofort, Stufen 2–5 erlauben stufenlose Wahl zwischen Komfort und Hardwarekontrolle.'},
@@ -2307,6 +2342,10 @@ const STEPS = [
    note:'Warum bei der Reduktion unter Stufe 3 „mit St. 4“ steht: Bei Matmul und Stencil bringt allein das Bilden von Work-Groups (Stufe 3) schon bessere L1-Cache-Nutzung. Bei der Reduktion ändert reines Gruppieren ohne lokalen Speicher nichts — weiter schreiben alle 1.048.576 Work-Items einzeln per Atomic auf *sum. Erst der lokale Speicher pro Work-Group fasst 256 Werte im Baum zusammen (4.096 statt 1.048.576 Atomics). Und weil lokaler Speicher in SYCL immer nur pro Work-Group existiert, fallen Stufe 3 und 4 hier zusammen.'},
   {fit:['P_BACKUP_RED_CAS'], vis:['P_BACKUP_RED_CAS'], chap:'Backup', cue:'Reduktion · CAS-Stau auf H100 (St. 4 & 5)', target:'Q&A',
    note:'Warum SYCL bei der Reduktion auf der H100 selbst in Stufe 4 (111 GB/s) und Stufe 5 (564 GB/s) hinter CUDA (2.149 GB/s) liegt: Am Ende jeder Work-Group steht weiter ein Atomic auf *sum. CUDA nutzt den Hardware-Befehl atom.add.f32, DPC++ erzeugt eine Compare-and-Swap-Schleife (bei Kollision wiederholen). Auf der H100 dauert das Einlesen aller 67 Mio. Zahlen nur 0,125 ms — selbst bei ~1.100 Gruppen in Stufe 5 dauert die CAS-Schleife noch ~0,35 ms (3× länger als das Lesen), bei 4.096 Gruppen in Stufe 4 sogar ~2,3 ms.'},
+  {fit:['P_F2'], vis:['P_F2'], chap:'Backup', cue:'Performance-Portabilität CPU & GPUs (F2)', target:'Q&A',
+   note:'Zusammenfassung zu F2: Ein einziges SYCL-Binary läuft über CPU und alle drei GPUs. Bei fester Kachelgröße T = 16 erreichen wir PP = 0,97, während das CPU-Optimum T = 64 auf jeder GPU crasht (PP = 0,00). Stufe 5 verhindert den Crash per get_info (PP = 0,94), aber Kachelgröße und beste Stufe bleiben geräte- und problemabhängig.'},
+  {fit:['P_SOURCES'], vis:['P_SOURCES'], chap:'Anhang', cue:'Quellen', target:'',
+   note:'Ausgewählte Literatur-, Dokumentations- und Bildquellen (vollständiges Literaturverzeichnis in der Seminararbeit).'},
 ];
 
 /* =======================================================================

@@ -1,0 +1,417 @@
+% =============================================================================
+% Practical SAT Solving - Uebungsblatt 3
+% Dozent: Prof. Dr. Carsten Sinz
+% Autor: Erlind Sejdiu
+% =============================================================================
+\documentclass[11pt, a4paper]{article}
+
+% --- Sprache und Layout ---
+\usepackage[ngerman]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[left=2.0cm, right=2.0cm, top=1.8cm, bottom=1.8cm]{geometry}
+\usepackage{parskip}
+
+% --- Mathe und Tabellen ---
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\newcommand{\mstrike}[1]{%
+  \begingroup
+  \sbox0{$#1$}%
+  \rlap{\color{red!75!black}\rule[0.55ex]{\wd0}{0.7pt}}%
+  {\color{black!55}\usebox0}%
+  \endgroup
+}
+
+% --- Hyperref ---
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue
+}
+
+% --- Kurzschreibweisen ---
+\newcommand{\nx}[1]{\overline{x}_{#1}}
+\newcommand{\n}[1]{\overline{#1}}
+
+\begin{document}
+
+% --- Header ---
+\begin{flushleft}
+    \textbf{Practical SAT Solving} -- WS 2026/27 \hfill \textbf{Erlind Sejdiu \& Johannes Ott}\\
+    Prof. Dr. Carsten Sinz \hfill Hochschule Karlsruhe (HKA)\\
+    \rule{\textwidth}{0.4pt}
+\end{flushleft}
+
+\begin{center}
+    {\Large\bfseries Übungsblatt 3}
+\end{center}
+\vspace{0.2em}
+
+% =============================================================================
+\section*{Aufgabe 1: Cardinality Constraints}
+% =============================================================================
+
+\subsection*{a) Rückführung von $\ge k(l_1, \dots, l_n)$ auf einen \emph{at-most-$k'$ constraint}}
+
+\textbf{Beispiele für $n = 3$:}
+\begin{align*}
+    k = 2: \quad & {\ge 2}(l_1, l_2, l_3) \;\Longleftrightarrow\; \text{mind.\ } 2 \text{ wahr} \;\Longleftrightarrow\; \text{höchstens } 3 - 2 = 1 \text{ falsch} \;\Longleftrightarrow\; {\le 1}(\n{l}_1, \n{l}_2, \n{l}_3) \\
+    &\quad \text{Klauseln: } (l_1 \lor l_2) \land (l_1 \lor l_3) \land (l_2 \lor l_3) \\[4pt]
+    k = 1: \quad & {\ge 1}(l_1, l_2, l_3) \;\Longleftrightarrow\; \text{mind.\ } 1 \text{ wahr} \;\Longleftrightarrow\; \text{höchstens } 3 - 1 = 2 \text{ falsch} \;\Longleftrightarrow\; {\le 2}(\n{l}_1, \n{l}_2, \n{l}_3) \\
+    &\quad \text{Klauseln: } (l_1 \lor l_2 \lor l_3)
+\end{align*}
+
+\textbf{Allgemein ($k' = n - k$, Literale negieren):}
+\begin{equation*}
+    {\ge k}(l_1, \dots, l_n) \;\Longleftrightarrow\; {\le (n - k)}(\n{l}_1, \dots, \n{l}_n)
+\end{equation*}
+
+\subsection*{b) Sequential-Counter-Codierung für $k = 1$ und Unit Propagation}
+
+\textbf{Schritt 1: Allgemeine Sequential-Counter-Codierung für ${\le k}(l_1, \dots, l_n)$}
+
+Aus der Vorlesung (mit Hilfsvariablen $s_{i,j}$ für $1 \le i < n$, $1 \le j \le k$):
+\begin{equation*}
+\begin{aligned}
+    &(\neg l_1 \lor s_{1,1}) \\
+    &(\neg s_{1,j}) \hspace{10.2em} \text{für } 1 < j \le k \\
+    &\left.\begin{array}{@{}l@{}}
+        (\neg l_i \lor s_{i,1}) \\
+        (\neg s_{i-1,1} \lor s_{i,1}) \\
+        \left.\begin{array}{@{}l@{}}
+            (\neg l_i \lor \neg s_{i-1,j-1} \lor s_{i,j}) \\
+            (\neg s_{i-1,j} \lor s_{i,j})
+        \end{array}\right\} \text{ für } 1 < j \le k \\
+        (\neg l_i \lor \neg s_{i-1,k})
+    \end{array}\right\} \text{ für } 1 < i < n \\
+    &(\neg l_n \lor \neg s_{n-1,k})
+\end{aligned}
+\end{equation*}
+
+\textbf{Schritt 2: Einsetzen von $k = 1$}
+
+Überall, wo $k$ vorkommt, wird $1$ eingesetzt:
+\begin{equation*}
+\begin{aligned}
+    &(\neg l_1 \lor s_{1,1}) \\
+    &(\neg s_{1,j}) \hspace{10.2em} \text{für } 1 < j \le 1 \\
+    &\left.\begin{array}{@{}l@{}}
+        (\neg l_i \lor s_{i,1}) \\
+        (\neg s_{i-1,1} \lor s_{i,1}) \\
+        \left.\begin{array}{@{}l@{}}
+            (\neg l_i \lor \neg s_{i-1,j-1} \lor s_{i,j}) \\
+            (\neg s_{i-1,j} \lor s_{i,j})
+        \end{array}\right\} \text{ für } 1 < j \le 1 \\
+        (\neg l_i \lor \neg s_{i-1,1})
+    \end{array}\right\} \text{ für } 1 < i < n \\
+    &(\neg l_n \lor \neg s_{n-1,1})
+\end{aligned}
+\end{equation*}
+
+\newpage
+\textbf{Schritt 3: Streichen der Terme mit leerer Indexmenge ($1 < j \le 1$)}
+
+Da die Indexmenge $\{j \mid 1 < j \le 1\} = \emptyset$ leer ist, entfallen alle zugehörigen Klauseln (insbesondere auch die Unit-Klauseln $(\neg s_{1,j})$):
+\begin{equation*}
+\begin{aligned}
+    &(\neg l_1 \lor s_{1,1}) \\
+    &\mstrike{(\neg s_{1,j}) \hspace{10.2em} \text{für } 1 < j \le 1} \\
+    &\left.\begin{array}{@{}l@{}}
+        (\neg l_i \lor s_{i,1}) \\
+        (\neg s_{i-1,1} \lor s_{i,1}) \\
+        \left.\begin{array}{@{}l@{}}
+            \mstrike{(\neg l_i \lor \neg s_{i-1,j-1} \lor s_{i,j})} \\
+            \mstrike{(\neg s_{i-1,j} \lor s_{i,j})}
+        \end{array}\right\} \mstrike{\text{ für } 1 < j \le 1} \\
+        (\neg l_i \lor \neg s_{i-1,1})
+    \end{array}\right\} \text{ für } 1 < i < n \\
+    &(\neg l_n \lor \neg s_{n-1,1})
+\end{aligned}
+\end{equation*}
+
+\textbf{Bereinigtes Ergebnis für $k = 1$ (für $n \ge 2$):}  
+Es verbleiben explizit folgende $3n - 4$ binäre Klauseln mit den $n - 1$ Hilfsvariablen $s_{1,1}, \dots, s_{n-1,1}$:
+\begin{equation*}
+\begin{aligned}
+    &(\neg l_1 \lor s_{1,1}) \\
+    &\left.\begin{array}{@{}l@{}}
+        (\neg l_i \lor s_{i,1}) \\
+        (\neg s_{i-1,1} \lor s_{i,1}) \\
+        (\neg l_i \lor \neg s_{i-1,1})
+    \end{array}\right\} \text{ für } 1 < i < n \\
+    &(\neg l_n \lor \neg s_{n-1,1})
+\end{aligned}
+\end{equation*}
+
+\textbf{Vereinfachung mittels Unit Propagation:}  
+In dieser Klauselmenge treten \textbf{keine Unit-Klauseln} auf (alle Klauseln sind binär). Auch semantisch ist für $n \ge 2$ keine der Variablen $l_i$ oder $s_{i,1}$ auf einen festen Wahrheitswert festgelegt (z.\,B.\ sind sowohl alle $l_i = 0, s_{i,1} = 0$ als auch $l_1 = 1, l_2 = \dots = l_n = 0, s_{i,1} = 1$ Modelle). Unit Propagation kann die Formel daher \textbf{nicht weiter vereinfachen}.
+
+\subsection*{c) Modifizierte Sequential-Counter-Codierung für $= k(l_1, \dots, l_n)$}
+
+\textbf{Idee:}  
+In der ${\le k}$-Codierung erzwingen die Klauseln lediglich die Richtung $\bigl(\sum_{r=1}^{i} l_r \ge j\bigr) \Rightarrow s_{i,j}$. Um zusätzlich ${\ge k}$ (und damit insgesamt $= k$) zu fordern, genügt es nicht, nur eine Abschlussklausel $(s_{n,k})$ hinzuzufügen, da die Zählervariablen sonst frei auf wahr gesetzt werden könnten. Daher werden für $k \ge 1$ folgende drei Anpassungen vorgenommen:
+\begin{enumerate}
+    \item Der Zähler wird bis $i = n$ fortgeführt (Hilfsvariablen $s_{i,j}$ für $1 \le i \le n$, $1 \le j \le k$).
+    \item Für jedes Zählergatter wird zusätzlich die \textbf{Rückrichtung} ($\Rightarrow$) der Äquivalenzen
+    \begin{equation*}
+        s_{1,1} \Leftrightarrow l_1, \qquad
+        s_{i,1} \Leftrightarrow l_i \lor s_{i-1,1}, \qquad
+        s_{i,j} \Leftrightarrow (l_i \land s_{i-1,j-1}) \lor s_{i-1,j} \quad (1 < j \le k)
+    \end{equation*}
+    codiert, sodass $s_{i,j} \Leftrightarrow \bigl(\sum_{r=1}^{i} l_r \ge j\bigr)$ gilt.
+    \item Die Unit-Klausel $(s_{n,k})$ erzwingt, dass insgesamt mindestens $k$ Literale wahr sind, während das Überlaufverbot $(\neg l_i \lor \neg s_{i-1,k})$ höchstens $k$ wahre Literale sicherstellt.
+\end{enumerate}
+
+\textbf{Klauseln der modifizierten Codierung für ${= k}(l_1, \dots, l_n)$ ($k \ge 1$):}
+\begin{align*}
+    &(\neg l_1 \lor s_{1,1}),\quad (\neg s_{1,1} \lor l_1) && \text{(Äquivalenz } s_{1,1} \Leftrightarrow l_1\text{)} \\
+    &(\neg s_{1,j}) && \text{für } 1 < j \le k \\[4pt]
+    &\left.\begin{array}{@{}l@{}}
+        (\neg l_i \lor s_{i,1}),\quad (\neg s_{i-1,1} \lor s_{i,1}),\quad (\neg s_{i,1} \lor l_i \lor s_{i-1,1}) \\[3pt]
+        \left.\begin{array}{@{}l@{}}
+            (\neg l_i \lor \neg s_{i-1,j-1} \lor s_{i,j}),\quad (\neg s_{i-1,j} \lor s_{i,j}) \\
+            (\neg s_{i,j} \lor l_i \lor s_{i-1,j}),\quad (\neg s_{i,j} \lor s_{i-1,j-1} \lor s_{i-1,j})
+        \end{array}\right\} \text{ für } 1 < j \le k \\[10pt]
+        (\neg l_i \lor \neg s_{i-1,k})
+    \end{array}\right\} && \text{für } 1 < i \le n \\[4pt]
+    &(s_{n,k}) && \text{(mindestens } k \text{ Literale wahr)}
+\end{align*}
+
+\emph{Hinweise:}
+\begin{itemize}
+    \item Da aus $s_{i-1,j}$ stets $s_{i-1,j-1}$ folgt, lässt sich die Klausel $(\neg s_{i,j} \lor s_{i-1,j-1} \lor s_{i-1,j})$ äquivalent (und mit stärkerer Propagation) zur Binärklausel $(\neg s_{i,j} \lor s_{i-1,j-1})$ vereinfachen.
+    \item Für den Sonderfall $k = 0$ lautet die Codierung einfach $\bigwedge_{i=1}^{n} (\neg l_i)$.
+\end{itemize}
+
+\newpage
+
+% =============================================================================
+\section*{Aufgabe 2: Finite-Domain-Codierung}
+% =============================================================================
+
+Gegeben sind die Finite-Domain-Variablen $m \in \{M_1, M_2, M_3\}$ und $g \in \{G_1, G_2\}$ sowie die Abhängigkeiten:
+\begin{equation*}
+    m = M_1 \;\Longrightarrow\; g = G_1 \qquad\text{und}\qquad \neg(m = M_2 \land g = G_1).
+\end{equation*}
+\emph{(Die zulässigen Wertekombinationen sind genau $(M_1, G_1)$, $(M_2, G_2)$, $(M_3, G_1)$ und $(M_3, G_2)$.)}
+
+\subsection*{a) One-Hot-Encoding (Direct Encoding)}
+
+\textbf{Boolesche Variablen:}
+\begin{itemize}
+    \item $m_1, m_2, m_3$ mit der Bedeutung $m_i \Leftrightarrow (m = M_i)$ für $i \in \{1, 2, 3\}$
+    \item $g_1, g_2$ mit der Bedeutung $g_j \Leftrightarrow (g = G_j)$ für $j \in \{1, 2\}$
+\end{itemize}
+
+\textbf{1.\ Domänen-Constraints (\emph{exactly-one} pro Finite-Domain-Variable):}
+\begin{align*}
+    \text{Für } m:\quad & (m_1 \lor m_2 \lor m_3) \land (\n{m}_1 \lor \n{m}_2) \land (\n{m}_1 \lor \n{m}_3) \land (\n{m}_2 \lor \n{m}_3) \\
+    \text{Für } g:\quad & (g_1 \lor g_2) \land (\n{g}_1 \lor \n{g}_2)
+\end{align*}
+
+\textbf{2.\ Abhängigkeiten in KNF:}
+\begin{align*}
+    m = M_1 \Rightarrow g = G_1 & \;\equiv\; (m_1 \Rightarrow g_1) \;\equiv\; (\n{m}_1 \lor g_1) \\
+    \neg(m = M_2 \land g = G_1) & \;\equiv\; \neg(m_2 \land g_1) \;\equiv\; (\n{m}_2 \lor \n{g}_1)
+\end{align*}
+
+\textbf{Gesamte KNF-Formel (One-Hot-Encoding):}
+\begin{equation*}
+    (m_1 \lor m_2 \lor m_3) \land (\n{m}_1 \lor \n{m}_2) \land (\n{m}_1 \lor \n{m}_3) \land (\n{m}_2 \lor \n{m}_3)
+    \land (g_1 \lor g_2) \land (\n{g}_1 \lor \n{g}_2)
+    \land (\n{m}_1 \lor g_1) \land (\n{m}_2 \lor \n{g}_1)
+\end{equation*}
+
+\subsection*{b) Log-Encoding (Binary Encoding)}
+
+\textbf{Boolesche Variablen und Binärcodierung:}  
+Für $m$ werden $\lceil \log_2 3 \rceil = 2$ Bits $b_1^m, b_0^m$ und für $g$ wird $\lceil \log_2 2 \rceil = 1$ Bit $b_0^g$ eingeführt:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}ccc@{\hspace{2cm}}ccc@{}}
+    \toprule
+    Wert von $m$ & $(b_1^m, b_0^m)$ & Formel & Wert von $g$ & $b_0^g$ & Formel \\
+    \midrule
+    $M_1$ & $00$ & $\n{b}_1^m \land \n{b}_0^m$ & $G_1$ & $0$ & $\n{b}_0^g$ \\
+    $M_2$ & $01$ & $\n{b}_1^m \land b_0^m$    & $G_2$ & $1$ & $b_0^g$ \\
+    $M_3$ & $10$ & $b_1^m \land \n{b}_0^m$    &       &     & \\
+    \emph{unzulässig} & $11$ & $b_1^m \land b_0^m$ & & & \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{1.\ Ausschluss unzulässiger Werte:}
+\begin{itemize}
+    \item Für $m$ muss der Binärcode $11$ ausgeschlossen werden:
+    \begin{equation*}
+        \neg(b_1^m \land b_0^m) \;\equiv\; (\n{b}_1^m \lor \n{b}_0^m)
+    \end{equation*}
+    \item Für $g$ sind beide Belegungen ($0, 1$) zulässig; es ist keine Ausschlussklausel nötig.
+\end{itemize}
+
+\textbf{2.\ Abhängigkeiten in KNF:}
+\begin{align*}
+    m = M_1 \Rightarrow g = G_1
+    &\;\equiv\; (\n{b}_1^m \land \n{b}_0^m) \Rightarrow \n{b}_0^g
+     \;\equiv\; \neg(\n{b}_1^m \land \n{b}_0^m) \lor \n{b}_0^g
+     \;\equiv\; (b_1^m \lor b_0^m \lor \n{b}_0^g) \\
+    \neg(m = M_2 \land g = G_1)
+    &\;\equiv\; \neg(\n{b}_1^m \land b_0^m \land \n{b}_0^g)
+     \;\equiv\; (b_1^m \lor \n{b}_0^m \lor b_0^g)
+\end{align*}
+
+\textbf{Gesamte KNF-Formel (Log-Encoding):}
+\begin{equation*}
+    (\n{b}_1^m \lor \n{b}_0^m) \;\land\; (b_1^m \lor b_0^m \lor \n{b}_0^g) \;\land\; (b_1^m \lor \n{b}_0^m \lor b_0^g)
+\end{equation*}
+
+\newpage
+
+% =============================================================================
+\section*{Aufgabe 3: Bucket Elimination}
+% =============================================================================
+
+Gegeben ist die Formel
+\begin{equation*}
+    F = (\nx1 \lor x_3 \lor x_4 \lor x_5) \land (\nx3 \lor x_4 \lor x_5) \land (\nx1 \lor x_3 \lor \nx4)
+        \land (x_1 \lor x_2) \land (x_1 \lor \nx2) \land (\nx1 \lor \nx5) \land (\nx3 \lor \nx4 \lor x_5)
+\end{equation*}
+mit der Variablenordnung $x_1 \succ x_2 \succ x_3 \succ x_4 \succ x_5$.
+
+\subsection*{Initiale Bucket-Verteilung}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{$}c<{$}>{$}l<{$}@{}}
+    \toprule
+    \text{Var.} & \text{Bucket} \\
+    \midrule
+    x_1 & (\nx1, x_3, x_4, x_5),\; (\nx1, x_3, \nx4),\; (x_1, x_2),\; (x_1, \nx2),\; (\nx1, \nx5) \\
+    x_2 & \emptyset \\
+    x_3 & (\nx3, x_4, x_5),\; (\nx3, \nx4, x_5) \\
+    x_4 & \emptyset \\
+    x_5 & \emptyset \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Schritt 1: Bucket $x_1$ abarbeiten}
+
+\begin{equation*}
+    (x_2, x_3, x_4, x_5),\; (x_2, x_3, \nx4),\; (x_2, \nx5),\;
+    (\nx2, x_3, x_4, x_5),\; (\nx2, x_3, \nx4),\; (\nx2, \nx5).
+\end{equation*}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{$}c<{$}>{$}l<{$}@{}}
+    \toprule
+    \text{Var.} & \text{Bucket} \\
+    \midrule
+    x_1 & \text{\emph{processed}} \\
+    x_2 & (x_2, x_3, x_4, x_5),\; (x_2, x_3, \nx4),\; (x_2, \nx5),\; (\nx2, x_3, x_4, x_5),\; (\nx2, x_3, \nx4),\; (\nx2, \nx5) \\
+    x_3 & (\nx3, x_4, x_5),\; (\nx3, \nx4, x_5) \\
+    x_4 & \emptyset \\
+    x_5 & \emptyset \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Schritt 2: Bucket $x_2$ abarbeiten}
+
+Resolvieren der 3 positiven mit den 3 negativen $x_2$-Klauseln über $x_2$:
+\begin{itemize}
+    \item $(x_2, x_3, x_4, x_5) \otimes (\nx2, x_3, x_4, x_5) = (x_3, x_4, x_5)$ $\to$ Bucket $x_3$
+    \item $(x_2, x_3, x_4, x_5) \otimes (\nx2, x_3, \nx4)$ $\to$ Tautologie ($x_4, \nx4$)
+    \item $(x_2, x_3, x_4, x_5) \otimes (\nx2, \nx5)$ $\to$ Tautologie ($x_5, \nx5$)
+    \item $(x_2, x_3, \nx4) \otimes (\nx2, x_3, x_4, x_5)$ $\to$ Tautologie ($\nx4, x_4$)
+    \item $(x_2, x_3, \nx4) \otimes (\nx2, x_3, \nx4) = (x_3, \nx4)$ $\to$ Bucket $x_3$
+    \item $(x_2, x_3, \nx4) \otimes (\nx2, \nx5) = (x_3, \nx4, \nx5)$ $\to$ Bucket $x_3$
+    \item $(x_2, \nx5) \otimes (\nx2, x_3, x_4, x_5)$ $\to$ Tautologie ($\nx5, x_5$)
+    \item $(x_2, \nx5) \otimes (\nx2, x_3, \nx4) = (x_3, \nx4, \nx5)$ $\to$ Duplikat (bereits in Bucket $x_3$)
+    \item $(x_2, \nx5) \otimes (\nx2, \nx5) = (\nx5)$ $\to$ Bucket $x_5$
+\end{itemize}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{$}c<{$}>{$}l<{$}@{}}
+    \toprule
+    \text{Var.} & \text{Bucket} \\
+    \midrule
+    x_1 & \text{\emph{processed}} \\
+    x_2 & \text{\emph{processed}} \\
+    x_3 & (\nx3, x_4, x_5),\; (\nx3, \nx4, x_5),\; (x_3, x_4, x_5),\; (x_3, \nx4),\; (x_3, \nx4, \nx5) \\
+    x_4 & \emptyset \\
+    x_5 & (\nx5) \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Schritt 3: Bucket $x_3$ abarbeiten}
+
+Resolvieren der positiven Klauseln $(x_3, x_4, x_5)$, $(x_3, \nx4)$, $(x_3, \nx4, \nx5)$ mit den negativen Klauseln $(\nx3, x_4, x_5)$, $(\nx3, \nx4, x_5)$ über $x_3$:
+\begin{itemize}
+    \item $(x_3, x_4, x_5) \otimes (\nx3, x_4, x_5) = (x_4, x_5)$ $\to$ Bucket $x_4$
+    \item $(x_3, x_4, x_5) \otimes (\nx3, \nx4, x_5)$ $\to$ Tautologie ($x_4, \nx4$)
+    \item $(x_3, \nx4) \otimes (\nx3, x_4, x_5)$ $\to$ Tautologie ($\nx4, x_4$)
+    \item $(x_3, \nx4) \otimes (\nx3, \nx4, x_5) = (\nx4, x_5)$ $\to$ Bucket $x_4$
+    \item $(x_3, \nx4, \nx5) \otimes (\nx3, x_4, x_5)$ $\to$ Tautologie ($\nx4, x_4$ und $\nx5, x_5$)
+    \item $(x_3, \nx4, \nx5) \otimes (\nx3, \nx4, x_5)$ $\to$ Tautologie ($\nx5, x_5$)
+\end{itemize}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{$}c<{$}>{$}l<{$}@{}}
+    \toprule
+    \text{Var.} & \text{Bucket} \\
+    \midrule
+    x_1 & \text{\emph{processed}} \\
+    x_2 & \text{\emph{processed}} \\
+    x_3 & \text{\emph{processed}} \\
+    x_4 & (x_4, x_5),\; (\nx4, x_5) \\
+    x_5 & (\nx5) \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Schritt 4: Bucket $x_4$ abarbeiten}
+
+Resolvieren über $x_4$:
+\begin{itemize}
+    \item $(x_4, x_5) \otimes (\nx4, x_5) = (x_5)$ $\to$ Bucket $x_5$
+\end{itemize}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{$}c<{$}>{$}l<{$}@{}}
+    \toprule
+    \text{Var.} & \text{Bucket} \\
+    \midrule
+    x_1 & \text{\emph{processed}} \\
+    x_2 & \text{\emph{processed}} \\
+    x_3 & \text{\emph{processed}} \\
+    x_4 & \text{\emph{processed}} \\
+    x_5 & (\nx5),\; (x_5) \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Schritt 5: Bucket $x_5$ abarbeiten}
+
+Resolvieren über $x_5$:
+\begin{itemize}
+    \item $(x_5) \otimes (\nx5) = \square$ \quad (leere Klausel $\bot$)
+\end{itemize}
+
+Die Formel $F$ \textbf{unerfüllbar (UNSAT)}.
+
+\end{document}
