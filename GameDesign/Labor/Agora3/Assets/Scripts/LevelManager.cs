@@ -53,27 +53,41 @@ public class LevelManager : MonoBehaviour
 
     [Header("Kunden")]
     [Tooltip("Sekunden bis zum ersten Kunden")]
-    public float firstCustomerDelay = 2f;
+    public float firstCustomerDelay = 1.2f;
     [Tooltip("Wartezeit zwischen zwei neuen Kunden (am Anfang / später)")]
-    public float spawnIntervalStart = 12f;
-    public float spawnIntervalEnd = 5f;
+    public float spawnIntervalStart = 4.5f;
+    public float spawnIntervalEnd = 2.0f;
     [Tooltip("Geduld eines Kunden an der Theke in Sekunden (am Anfang / später)")]
     public float patienceStart = 60f;
     public float patienceEnd = 30f;
     [Tooltip("Nach so vielen bedienten Kunden ist die volle Schwierigkeit erreicht")]
-    public int servedForFullDifficulty = 12;
-    [Tooltip("Gleichzeitige Kunden: am Anfang 1, alle n bedienten Kunden einer mehr")]
+    public int servedForFullDifficulty = 16;
+    [Tooltip("Gleichzeitige Kunden: Basisanzahl ab Runde 1 (wächst pro Runde)")]
     public int servedPerExtraCustomer = 3;
     [Tooltip("Verkaufspreis = Teilpreise * Faktor (+ Trinkgeld für schnelle Bedienung)")]
     public float priceMultiplier = 2f;
     public float customerWalkSpeed = 3f;
 
-    [Header("Maschine")]
-    [Tooltip("So lange baut die Maschine ein fehlendes Teil (kostenlos)")]
+    [Header("Runden")]
+    [Tooltip("So viele Käufer bilden eine Runde, danach öffnet sich der Boost-Karten-Screen")]
+    public int customersPerRound = 10;
+    [Tooltip("So viele Käufer kommen direkt zu Beginn jeder Runde gleichzeitig herein")]
+    public int initialBurstPerRound = 3;
+
+    [Header("Maschine (Kombinierer)")]
+    [Tooltip("So lange baut der Kombinierer ein fehlendes Teil (Fallback, kostenlos)")]
     public float partBuildTime = 4f;
     [Tooltip("So lange dauert das Zusammenbauen eines Produkts")]
     public float assembleTime = 1.5f;
     public Color machineColor = new Color(0.25f, 0.45f, 0.85f);
+
+    [Header("Produktionsmaschinen (Waren-Erzeuger)")]
+    [Tooltip("Basiszeit in Sekunden, um eine Ware herzustellen (wird durch rote Bürger schneller)")]
+    public float producerBaseTime = 7f;
+    [Tooltip("Wie viele fertige Waren maximal auf einer Maschine liegen können")]
+    public int producerMaxStock = 3;
+    [Tooltip("Abhol-Intervall in Sekunden, wenn der Ball auf einer Produktionsmaschine bleibt")]
+    public float producerPickupRepeatTime = 0.3f;
 
     [Header("Markt")]
     public Color marketColor = new Color(1f, 0.55f, 0.8f);
@@ -142,17 +156,45 @@ public class LevelManager : MonoBehaviour
     // Stationen
     private readonly bool[,] machineGrid = new bool[GridSize, GridSize];
     private readonly int[,] marketStall = new int[GridSize, GridSize]; // -1 = kein Stand, sonst Index in TradeCatalog.Parts
+    private readonly int[,] producerGrid = new int[GridSize, GridSize]; // -1 = keine Produktionsmaschine, sonst Index in producers
     private readonly List<Vector2Int> counterCells = new List<Vector2Int>();
     private readonly List<Vector2Int> entryCells = new List<Vector2Int>();
     private Vector3 machineCenterLocal;
     private TextMeshPro machineLabel;
     private Transform machineGear;
+    private TextMeshPro[] marketLabels;
 
-    // Kunden
+    private class PartProducer
+    {
+        public int partIndex;
+        public TradeCatalog.Part part;
+        public bool unlocked;
+        public int stock;
+        public float timer;
+        public Vector3 centerLocal;
+        public Renderer padRenderer;
+        public Transform gear;
+        public TextMeshPro label;
+        public readonly List<GameObject> stockVisuals = new List<GameObject>();
+    }
+
+    private readonly List<PartProducer> producers = new List<PartProducer>();
+    private int lastProducer = -1;
+    private float producerPickupTimer;
+
+    // Kunden & Runden
     private readonly List<EnemyMovement> customers = new List<EnemyMovement>();
+    private readonly List<TradeCatalog.CustomerType> customerBag = new List<TradeCatalog.CustomerType>();
     private EnemyMovement[] counterTaken;
     private int pendingCustomers;
     private float spawnTimer;
+
+    public int CurrentRound { get; private set; } = 1;
+    private int roundSpawned;
+    private int roundResolved;
+    private RoundBoostShopUI roundShop;
+
+    private int MaxProducerStock => producerMaxStock + (ball != null ? ball.ExtraFactoryStock : 0);
 
     // Maschine
     private string machineJob;      // Name des Teils oder Produkts, das gerade entsteht
@@ -205,7 +247,13 @@ public class LevelManager : MonoBehaviour
         // Blaues Quadrat (Rundweg) und die Bestellliste oben rechts entfernt (auf Wunsch)
 
         BuildShop();
-        spawnTimer = firstCustomerDelay;
+        if (ball != null) ball.BonusesChanged += RefreshAllPricesAndLabels;
+
+        roundShop = FindAnyObjectByType<RoundBoostShopUI>();
+        if (roundShop == null) roundShop = gameObject.AddComponent<RoundBoostShopUI>();
+        roundShop.Init(ball, this);
+
+        StartRound(1);
     }
 
     void FindReferences()
@@ -224,6 +272,7 @@ public class LevelManager : MonoBehaviour
 
     void OnDestroy()
     {
+        if (ball != null) ball.BonusesChanged -= RefreshAllPricesAndLabels;
         fixedNavMesh.Remove();
     }
 
@@ -234,11 +283,15 @@ public class LevelManager : MonoBehaviour
         string[] rows = shopMap.Replace("\r", "").Trim('\n').Split('\n');
         List<Vector2Int> marketCells = new List<Vector2Int>();
         List<Vector2Int> machineCells = new List<Vector2Int>();
+        Dictionary<int, List<Vector2Int>> producerCellsByPart = new Dictionary<int, List<Vector2Int>>();
         List<GameObject> newWalls = new List<GameObject>();
 
         for (int r = 0; r < GridSize; r++)
             for (int c = 0; c < GridSize; c++)
+            {
                 marketStall[r, c] = -1;
+                producerGrid[r, c] = -1;
+            }
 
         for (int r = 0; r < rows.Length && r < GridSize; r++)
         {
@@ -259,16 +312,59 @@ public class LevelManager : MonoBehaviour
                     newWalls.Add(SpawnWall(r, start, c - start));
                     continue;
                 }
-                switch (ch)
+                if (ch >= '1' && ch <= '9')
                 {
-                    case 'M': machineGrid[r, c] = true; machineCells.Add(new Vector2Int(r, c)); break;
-                    case 'P': marketCells.Add(new Vector2Int(r, c)); break;
-                    case 'C': counterCells.Add(new Vector2Int(r, c)); break;
-                    case 'E': entryCells.Add(new Vector2Int(r, c)); break;
-                    case 'S': playground.CenterBoardOn(CellToBoardLocal(r, c, 0.5f)); break;
+                    int idx = ch - '1';
+                    if (idx < TradeCatalog.Parts.Count)
+                    {
+                        if (!producerCellsByPart.ContainsKey(idx))
+                            producerCellsByPart[idx] = new List<Vector2Int>();
+                        producerCellsByPart[idx].Add(new Vector2Int(r, c));
+                    }
+                }
+                else
+                {
+                    switch (ch)
+                    {
+                        case 'M': machineGrid[r, c] = true; machineCells.Add(new Vector2Int(r, c)); break;
+                        case 'P': marketCells.Add(new Vector2Int(r, c)); break;
+                        case 'C': counterCells.Add(new Vector2Int(r, c)); break;
+                        case 'E': entryCells.Add(new Vector2Int(r, c)); break;
+                        case 'S': playground.CenterBoardOn(CellToBoardLocal(r, c, 0.5f)); break;
+                    }
                 }
                 c++;
             }
+        }
+
+        // Falls in der (ggf. aus der Szene geladenen) Karte noch keine 1..4 eingetragen sind:
+        // Produktionsmaschinen automatisch im freien oberen Bereich (Zeile 1-2) platzieren.
+        if (producerCellsByPart.Count == 0)
+        {
+            int[] startCols = { 2, 5, 8, 11 };
+            for (int i = 0; i < TradeCatalog.Parts.Count && i < startCols.Length; i++)
+            {
+                List<Vector2Int> cells = new List<Vector2Int>();
+                for (int r = 1; r <= 2; r++)
+                {
+                    for (int c = startCols[i]; c <= startCols[i] + 1; c++)
+                    {
+                        if (!wallGrid[r, c] && !machineGrid[r, c])
+                            cells.Add(new Vector2Int(r, c));
+                    }
+                }
+                if (cells.Count > 0) producerCellsByPart[i] = cells;
+            }
+        }
+
+        // Mehr Plätze an der Theke (6 statt 4), damit immer mehrere Käufer gleichzeitig warten
+        if (counterCells.Count <= 4)
+        {
+            int row = counterCells.Count > 0 ? counterCells[0].x : 17;
+            counterCells.Clear();
+            int[] cols = { 2, 5, 8, 11, 14, 17 };
+            foreach (int col in cols)
+                if (!wallGrid[row, col]) counterCells.Add(new Vector2Int(row, col));
         }
 
         counterTaken = new EnemyMovement[counterCells.Count];
@@ -279,6 +375,7 @@ public class LevelManager : MonoBehaviour
         foreach (GameObject wall in newWalls) StartCoroutine(RiseWall(wall.transform));
 
         BuildMachine(machineCells);
+        BuildProducers(producerCellsByPart);
         BuildMarket(marketCells);
         BuildCounter();
         BuildEntries();
@@ -293,7 +390,8 @@ public class LevelManager : MonoBehaviour
         machineCenterLocal = (a + b) / 2f;
         Vector3 size = new Vector3(c1 - c0 + 1, 0f, r1 - r0 + 1) * CellSize;
 
-        // Blauer Untergrund der Maschine entfernt (auf Wunsch)
+        // Blauer Untergrund der Kombinier-Station
+        CreatePad("MachinePad", machineCenterLocal, size, machineColor * 0.85f, 0.2f);
 
         // Zahnrad (dreht sich, solange gearbeitet wird) – liegt am Rand, damit der Ball darüber rollt
         GameObject gear = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -304,7 +402,57 @@ public class LevelManager : MonoBehaviour
         PlaceOnBoard(gear.transform, machineCenterLocal + new Vector3(0f, 0.08f, 0f));
         machineGear = gear.transform;
 
-        // Beschriftung der Maschine ("M" / Baufortschritt) entfernt (auf Wunsch)
+        machineLabel = CreateLabel("MachineLabel", machineCenterLocal + Vector3.up * 1.35f, 4.5f, Color.white);
+        SetMachineLabel(null);
+    }
+
+    void BuildProducers(Dictionary<int, List<Vector2Int>> cellsByPart)
+    {
+        producers.Clear();
+        for (int partIdx = 0; partIdx < TradeCatalog.Parts.Count; partIdx++)
+        {
+            if (!cellsByPart.TryGetValue(partIdx, out List<Vector2Int> cells) || cells.Count == 0) continue;
+
+            GetBounds(cells, out int r0, out int r1, out int c0, out int c1);
+            Vector3 a = CellToBoardLocal(r0, c0, 0f);
+            Vector3 b = CellToBoardLocal(r1, c1, 0f);
+            Vector3 center = (a + b) / 2f;
+            Vector3 size = new Vector3(c1 - c0 + 1, 0f, r1 - r0 + 1) * CellSize;
+
+            TradeCatalog.Part part = TradeCatalog.Parts[partIdx];
+            bool startsUnlocked = part.machineCost <= 0;
+            int producerIndex = producers.Count;
+
+            foreach (Vector2Int cell in cells)
+                producerGrid[cell.x, cell.y] = producerIndex;
+
+            Color padColor = startsUnlocked ? part.color * 0.85f : Color.Lerp(part.color, Color.gray, 0.7f) * 0.45f;
+            GameObject pad = CreatePad($"ProducerPad_{part.name}", center, size * 0.94f, padColor, startsUnlocked ? 0.25f : 0.05f);
+
+            GameObject gear = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            gear.name = $"ProducerGear_{part.name}";
+            Destroy(gear.GetComponent<Collider>());
+            gear.GetComponent<Renderer>().material = MakeMaterial(part.color * 0.65f, 0.15f);
+            gear.transform.localScale = new Vector3(size.x * 0.55f, 0.04f, size.z * 0.55f);
+            PlaceOnBoard(gear.transform, center + Vector3.up * 0.08f);
+
+            TextMeshPro label = CreateLabel($"ProducerLabel_{part.name}", center + Vector3.up * 1.45f, 3.6f, Color.white);
+
+            PartProducer prod = new PartProducer
+            {
+                partIndex = partIdx,
+                part = part,
+                unlocked = startsUnlocked,
+                stock = 0,
+                timer = 0f,
+                centerLocal = center,
+                padRenderer = pad.GetComponent<Renderer>(),
+                gear = gear.transform,
+                label = label
+            };
+            producers.Add(prod);
+            RefreshProducerLabel(prod);
+        }
     }
 
     void BuildMarket(List<Vector2Int> cells)
@@ -325,6 +473,7 @@ public class LevelManager : MonoBehaviour
         // Rosa Untergrund des Markts entfernt (auf Wunsch)
 
         // Je Stand: kleiner farbiger Würfel, Name und Preis
+        marketLabels = new TextMeshPro[parts];
         for (int i = 0; i < parts; i++)
         {
             List<Vector2Int> stall = cells.FindAll(p => marketStall[p.x, p.y] == i);
@@ -341,9 +490,29 @@ public class LevelManager : MonoBehaviour
             PlaceOnBoard(cube.transform, s + Vector3.up * 0.6f);
             cube.AddComponent<Rotator>();
 
-            // Beschriftung der Marktstände (Name + Preis) entfernt (auf Wunsch)
+            marketLabels[i] = CreateLabel("StallLabel " + part.name, s + Vector3.up * 1.35f, 3.8f, Color.white);
         }
-        // Beschriftung "Markt" entfernt (auf Wunsch)
+        RefreshMarketLabels();
+    }
+
+    void RefreshMarketLabels()
+    {
+        if (marketLabels == null) return;
+        for (int i = 0; i < marketLabels.Length && i < TradeCatalog.Parts.Count; i++)
+        {
+            if (marketLabels[i] == null) continue;
+            TradeCatalog.Part part = TradeCatalog.Parts[i];
+            int price = ball != null ? ball.GetBuyPrice(part.price) : part.price;
+            string colorHex = price < part.price ? "#44DD66" : "#FFD94A";
+            marketLabels[i].text = $"<color={colorHex}><b>{price} G</b></color>";
+        }
+    }
+
+    void RefreshAllPricesAndLabels()
+    {
+        RefreshMarketLabels();
+        foreach (PartProducer p in producers) RefreshProducerLabel(p);
+        foreach (EnemyMovement e in customers) if (e != null) e.RefreshRewardLabel();
     }
 
     void BuildCounter()
@@ -425,34 +594,68 @@ public class LevelManager : MonoBehaviour
         if (ball == null) return;
 
         customers.RemoveAll(c => c == null);
+        if (ball.IsPaused || (roundShop != null && roundShop.IsOpen)) return;
+
         UpdateSpawning();
 
         int r = -1, c = -1;
         if (!ball.IsGameOver) BallCell(out r, out c);
         UpdateMachine(r, c);
+        UpdateProducers(r, c);
         UpdateMarket(r, c);
         UpdateCameraTarget();
         UpdateOrdersUi();
     }
 
+    void StartRound(int roundNumber)
+    {
+        CurrentRound = roundNumber;
+        roundSpawned = 0;
+        roundResolved = 0;
+        spawnTimer = 3.5f;
+        StartCoroutine(SpawnInitialRoundBurst());
+    }
+
+    IEnumerator SpawnInitialRoundBurst()
+    {
+        yield return new WaitForSeconds(0.5f);
+        int burst = Mathf.Min(initialBurstPerRound, customersPerRound, counterCells.Count);
+        for (int i = 0; i < burst; i++)
+        {
+            if (ball == null || ball.IsGameOver || ball.IsPaused) yield break;
+            if (roundSpawned >= customersPerRound) yield break;
+            int slot = FreeCounterSlot();
+            if (slot >= 0)
+            {
+                roundSpawned++;
+                StartCoroutine(SpawnCustomer(slot));
+            }
+            yield return new WaitForSeconds(0.45f);
+        }
+    }
+
     void UpdateSpawning()
     {
         if (ball.IsGameOver || enemy == null || counterCells.Count == 0 || entryCells.Count == 0) return;
+        if (roundSpawned >= customersPerRound) return;
 
         int active = 0;
         foreach (EnemyMovement e in customers)
             if (e.CurrentState != EnemyMovement.State.Leaving) active++;
-        int allowed = Mathf.Min(counterCells.Count, 1 + ball.Served / Mathf.Max(1, servedPerExtraCustomer));
+        int allowed = Mathf.Min(counterCells.Count, 3 + CurrentRound);
 
-        // Ist niemand da, kommt der nächste Kunde schneller
-        if (active + pendingCustomers == 0) spawnTimer = Mathf.Min(spawnTimer, 2f);
+        // Wenn weniger als 2 Käufer da sind, kommt sofort Nachschub, damit man sich immer entscheiden muss
+        if (active + pendingCustomers < 2) spawnTimer = Mathf.Min(spawnTimer, 1.0f);
 
         spawnTimer -= Time.deltaTime;
         if (spawnTimer > 0f || active + pendingCustomers >= allowed) return;
 
         int slot = FreeCounterSlot();
         if (slot < 0) return;
-        spawnTimer = Mathf.Lerp(spawnIntervalStart, spawnIntervalEnd, Difficulty);
+        float intervalStart = Mathf.Min(spawnIntervalStart, 4.5f);
+        float intervalEnd = Mathf.Min(spawnIntervalEnd, 2.2f);
+        spawnTimer = Mathf.Lerp(intervalStart, intervalEnd, Difficulty);
+        roundSpawned++;
         StartCoroutine(SpawnCustomer(slot));
     }
 
@@ -503,15 +706,17 @@ public class LevelManager : MonoBehaviour
         if (NavMesh.SamplePosition(counterNav, out hit, 2f, NavMesh.AllAreas)) counterNav = hit.position;
 
         TradeCatalog.Product wish = PickWish();
+        TradeCatalog.CustomerType buyerType = PickCustomerType();
         int reward = Mathf.RoundToInt(TradeCatalog.PartCost(wish) * priceMultiplier);
-        float patience = Mathf.Lerp(patienceStart, patienceEnd, Difficulty) + 6f * (wish.parts.Length - 2);
+        float patience = (Mathf.Lerp(patienceStart, patienceEnd, Difficulty) + 6f * (wish.parts.Length - 2))
+                         * (ball != null ? ball.PatienceMultiplier : 1f);
 
         EnemyMovement clone = Instantiate(enemy, navPos, enemy.transform.rotation);
-        clone.name = "Kunde (" + wish.name + ")";
+        clone.name = $"{TradeCatalog.ProfileOf(buyerType).name} ({wish.name})";
         clone.walkSpeed = customerWalkSpeed;
         clone.gameObject.SetActive(true);
         clone.Teleport(navPos);
-        clone.Setup(this, ball, wish, patience, reward, slot, counterNav, navPos);
+        clone.Setup(this, ball, wish, buyerType, patience, reward, slot, counterNav, navPos);
         StartCoroutine(GrowIn(clone.transform));
         customers.Add(clone);
         counterTaken[slot] = clone;
@@ -522,11 +727,13 @@ public class LevelManager : MonoBehaviour
     // Baut ein paar zufällige Mauerstücke, ohne dass dabei etwas unerreichbar wird.
     void SpawnRandomWalls()
     {
+        float spawnChance = ball != null ? ball.WallSpawnChanceMultiplier : 1f;
         int count = Random.Range(Mathf.Min(randomWallsMin, randomWallsMax),
                                  Mathf.Max(randomWallsMin, randomWallsMax) + 1);
         List<GameObject> fresh = new List<GameObject>();
         for (int i = 0; i < count; i++)
         {
+            if (Random.value > spawnChance) continue;
             GameObject wall = TrySpawnRandomWall();
             if (wall != null) fresh.Add(wall);
         }
@@ -587,11 +794,48 @@ public class LevelManager : MonoBehaviour
         }
     }
 
+    public int RandomWallCount => randomWalls.Count;
+
+    // Entfernt einen zufälligen Kasten (Mauerstück) vom Spielfeld – wird im Runden-Shop gegen Geld genutzt
+    public bool RemoveOneRandomWall()
+    {
+        if (randomWalls.Count == 0) return false;
+        int idx = randomWalls.Count - 1;
+        foreach (Vector2Int cell in randomWallCells[idx]) wallGrid[cell.x, cell.y] = false;
+        if (randomWalls[idx] != null) Destroy(randomWalls[idx]);
+        randomWalls.RemoveAt(idx);
+        randomWallCells.RemoveAt(idx);
+        RebuildNavMesh();
+        foreach (EnemyMovement e in customers) if (e != null) e.OnNavMeshRebuilt();
+        return true;
+    }
+
+    // Noch nicht gekaufte Produktionsmaschinen (für gelegentliche Maschinen-Karten im Runden-Shop)
+    public List<int> GetLockedProducerPartIndices()
+    {
+        List<int> locked = new List<int>();
+        foreach (PartProducer p in producers)
+            if (!p.unlocked) locked.Add(p.partIndex);
+        return locked;
+    }
+
+    public bool UnlockProducerByPartIndex(int partIndex)
+    {
+        PartProducer p = producers.Find(prod => prod.partIndex == partIndex);
+        if (p == null || p.unlocked) return false;
+        p.unlocked = true;
+        p.timer = 0f;
+        if (p.padRenderer != null)
+            p.padRenderer.material = MakeMaterial(p.part.color * 0.85f, 0.25f);
+        RefreshProducerLabel(p);
+        return true;
+    }
+
     // Darf auf dieser Zelle eine Mauer stehen? (nichts Wichtiges zubauen, niemanden einsperren)
     bool CanBuildWallAt(int row, int col)
     {
         if (row < 1 || row >= GridSize - 1 || col < 1 || col >= GridSize - 1) return false;
-        if (wallGrid[row, col] || machineGrid[row, col] || marketStall[row, col] >= 0) return false;
+        if (wallGrid[row, col] || machineGrid[row, col] || marketStall[row, col] >= 0 || producerGrid[row, col] >= 0) return false;
 
         // Stationen und ihre direkte Umgebung frei lassen
         foreach (Vector2Int cell in counterCells) if (Near(cell, row, col, 1)) return false;
@@ -599,7 +843,7 @@ public class LevelManager : MonoBehaviour
         for (int r = row - 1; r <= row + 1; r++)
             for (int c = col - 1; c <= col + 1; c++)
                 if (r >= 0 && r < GridSize && c >= 0 && c < GridSize
-                    && (machineGrid[r, c] || marketStall[r, c] >= 0)) return false;
+                    && (machineGrid[r, c] || marketStall[r, c] >= 0 || producerGrid[r, c] >= 0)) return false;
 
         // Nicht auf oder direkt neben den Ball
         if (BallCell(out int br, out int bc) && Mathf.Abs(br - row) <= 1 && Mathf.Abs(bc - col) <= 1) return false;
@@ -655,7 +899,7 @@ public class LevelManager : MonoBehaviour
         foreach (Vector2Int cell in entryCells) if (!seen[cell.x, cell.y]) return false;
         for (int r = 0; r < GridSize; r++)
             for (int c = 0; c < GridSize; c++)
-                if ((machineGrid[r, c] || marketStall[r, c] >= 0) && !seen[r, c]) return false;
+                if ((machineGrid[r, c] || marketStall[r, c] >= 0 || producerGrid[r, c] >= 0) && !seen[r, c]) return false;
 
         // Ball und Kunden dürfen nicht abgeschnitten werden
         if (BallCell(out int br, out int bc) && !seen[br, bc]) return false;
@@ -671,6 +915,26 @@ public class LevelManager : MonoBehaviour
         TradeCatalog.Product newest = pool[pool.Count - 1];
         if (pool.Count > 2 && Random.value < 0.3f) return newest;
         return pool[Random.Range(0, pool.Count)];
+    }
+
+    // Käufertyp aus gemischtem Beutel ziehen, damit alle drei Typen regelmäßig vorkommen
+    TradeCatalog.CustomerType PickCustomerType()
+    {
+        if (customerBag.Count == 0)
+        {
+            customerBag.Add(TradeCatalog.CustomerType.Politician);
+            customerBag.Add(TradeCatalog.CustomerType.Citizen);
+            customerBag.Add(TradeCatalog.CustomerType.Banker);
+            for (int i = customerBag.Count - 1; i > 0; i--)
+            {
+                int j = Random.Range(0, i + 1);
+                (customerBag[i], customerBag[j]) = (customerBag[j], customerBag[i]);
+            }
+        }
+        int last = customerBag.Count - 1;
+        TradeCatalog.CustomerType picked = customerBag[last];
+        customerBag.RemoveAt(last);
+        return picked;
     }
 
     IEnumerator GrowIn(Transform t)
@@ -689,13 +953,27 @@ public class LevelManager : MonoBehaviour
 
     public void OnCustomerServed(EnemyMovement customer, int coins)
     {
-        Popup($"+{coins} Münzen", new Color(1f, 0.85f, 0.2f), customer.transform.position + Vector3.up * 1.5f);
+        TradeCatalog.CustomerProfile profile = TradeCatalog.ProfileOf(customer.BuyerType);
+        string bonusLine = $"{TradeCatalog.ColoredCustomer(customer.BuyerType)} happy! ({profile.bonusShort})";
+        Popup($"+{coins} G\n<size=72%>{bonusLine}</size>", new Color(1f, 0.85f, 0.2f), customer.transform.position + Vector3.up * 1.6f);
+        OnRoundCustomerResolved();
     }
 
     public void OnCustomerAngry(EnemyMovement customer)
     {
         Popup("Kunde verärgert!", new Color(1f, 0.3f, 0.25f), customer.transform.position + Vector3.up * 1.5f);
         if (ball != null) ball.LoseReputation();
+        OnRoundCustomerResolved();
+    }
+
+    void OnRoundCustomerResolved()
+    {
+        roundResolved++;
+        if (roundResolved >= customersPerRound && ball != null && !ball.IsGameOver)
+        {
+            if (roundShop != null && !roundShop.IsOpen)
+                roundShop.Open(CurrentRound, () => StartRound(CurrentRound + 1));
+        }
     }
 
     public void OnCustomerLeaving(EnemyMovement customer)
@@ -735,9 +1013,10 @@ public class LevelManager : MonoBehaviour
         }
         if (job == null) { SetMachineLabel(hint); return; }
 
+        float speed = ball.SpeedMultiplier;
         machineProgress += Time.deltaTime;
-        float duration = isAssembly ? assembleTime : partBuildTime;
-        if (machineGear != null) machineGear.Rotate(0f, 360f * Time.deltaTime, 0f, Space.Self);
+        float duration = (isAssembly ? assembleTime : partBuildTime) / speed;
+        if (machineGear != null) machineGear.Rotate(0f, 360f * speed * Time.deltaTime, 0f, Space.Self);
 
         if (machineProgress >= duration)
         {
@@ -753,7 +1032,7 @@ public class LevelManager : MonoBehaviour
         }
 
         int percent = Mathf.FloorToInt(100f * machineProgress / duration);
-        SetMachineLabel((isAssembly ? "Baut zusammen: " : "Baut Teil: ") + TradeCatalog.Colored(job) + $"  {percent}%");
+        SetMachineLabel((isAssembly ? "Kombinieren: " : "Baut Teil: ") + TradeCatalog.Colored(job) + $"  {percent}%");
     }
 
     // Was soll die Maschine gerade tun?
@@ -789,7 +1068,131 @@ public class LevelManager : MonoBehaviour
     void SetMachineLabel(string status)
     {
         if (machineLabel == null) return;
-        machineLabel.text = status == null ? "<b>M</b>" : "<b>M</b>\n<size=45%>" + status + "</size>";
+        machineLabel.text = status == null ? "<b>Kombinierer</b>" : "<b>Kombinierer</b>\n<size=52%>" + status + "</size>";
+    }
+
+    // ----- Produktionsmaschinen (erzeugen Waren automatisch) -----
+
+    void UpdateProducers(int r, int c)
+    {
+        float speed = ball.SpeedMultiplier;
+        float duration = producerBaseTime / speed;
+
+        if (!ball.IsGameOver)
+        {
+            int maxStock = MaxProducerStock;
+            foreach (PartProducer p in producers)
+            {
+                if (!p.unlocked) continue;
+                if (p.stock < maxStock)
+                {
+                    p.timer += Time.deltaTime;
+                    if (p.gear != null) p.gear.Rotate(0f, 180f * speed * Time.deltaTime, 0f, Space.Self);
+                    if (p.timer >= duration)
+                    {
+                        p.timer -= duration;
+                        p.stock++;
+                        RebuildProducerStockVisuals(p);
+                    }
+                }
+                RefreshProducerLabel(p);
+            }
+        }
+
+        int idx = r >= 0 ? producerGrid[r, c] : -1;
+        if (idx < 0) { lastProducer = -1; return; }
+
+        PartProducer current = producers[idx];
+        if (idx != lastProducer)
+        {
+            lastProducer = idx;
+            producerPickupTimer = producerPickupRepeatTime;
+            TryInteractProducer(current);
+            return;
+        }
+
+        if (!current.unlocked) return;
+        producerPickupTimer -= Time.deltaTime;
+        if (producerPickupTimer <= 0f)
+        {
+            producerPickupTimer = producerPickupRepeatTime;
+            TryPickupFromProducer(current);
+        }
+    }
+
+    void TryInteractProducer(PartProducer p)
+    {
+        Vector3 at = ball.transform.position + Vector3.up * 1.4f;
+        if (!p.unlocked)
+        {
+            int cost = ball.GetBuyPrice(p.part.machineCost);
+            if (!ball.TryPay(cost))
+            {
+                Popup($"Maschine kostet {cost} G", new Color(1f, 0.5f, 0.4f), at);
+                return;
+            }
+            p.unlocked = true;
+            p.timer = 0f;
+            if (p.padRenderer != null)
+                p.padRenderer.material = MakeMaterial(p.part.color * 0.85f, 0.25f);
+            RefreshProducerLabel(p);
+            Popup($"{TradeCatalog.Colored(p.part.name)}-Maschine gekauft! (-{cost} G)", new Color(0.5f, 1f, 0.5f), at);
+            return;
+        }
+        TryPickupFromProducer(p);
+    }
+
+    void TryPickupFromProducer(PartProducer p)
+    {
+        if (!p.unlocked || p.stock <= 0) return;
+        Vector3 at = ball.transform.position + Vector3.up * 1.4f;
+        if (ball.IsFull) { Popup("Inventar voll", new Color(1f, 0.5f, 0.4f), at); return; }
+        if (ball.TryAdd(p.part.name))
+        {
+            p.stock--;
+            RebuildProducerStockVisuals(p);
+            RefreshProducerLabel(p);
+            Popup($"+1 {TradeCatalog.Colored(p.part.name)}", Color.white, at);
+        }
+    }
+
+    void RefreshProducerLabel(PartProducer p)
+    {
+        if (p.label == null) return;
+        if (!p.unlocked)
+        {
+            int cost = ball != null ? ball.GetBuyPrice(p.part.machineCost) : p.part.machineCost;
+            string colorHex = cost < p.part.machineCost ? "#44DD66" : "#FFD94A";
+            p.label.text = $"<color={colorHex}><b>{cost} G</b></color>";
+            return;
+        }
+        if (p.stock >= MaxProducerStock)
+        {
+            p.label.text = "";
+            return;
+        }
+        float duration = producerBaseTime / (ball != null ? ball.SpeedMultiplier : 1f);
+        int pct = Mathf.Clamp(Mathf.FloorToInt(100f * p.timer / Mathf.Max(0.01f, duration)), 0, 99);
+        p.label.text = $"<size=80%>{pct}%</size>";
+    }
+
+    void RebuildProducerStockVisuals(PartProducer p)
+    {
+        foreach (GameObject go in p.stockVisuals) if (go != null) Destroy(go);
+        p.stockVisuals.Clear();
+
+        for (int i = 0; i < p.stock; i++)
+        {
+            GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            cube.name = $"Produced_{p.part.name}_{i}";
+            Destroy(cube.GetComponent<Collider>());
+            cube.GetComponent<Renderer>().material = MakeMaterial(p.part.color, 0.35f);
+            cube.transform.localScale = Vector3.one * 0.34f;
+            float offsetX = (i - (p.stock - 1) / 2f) * 0.48f;
+            PlaceOnBoard(cube.transform, p.centerLocal + new Vector3(offsetX, 0.55f, 0f));
+            cube.AddComponent<Rotator>();
+            p.stockVisuals.Add(cube);
+        }
     }
 
     // ----- Markt -----
@@ -817,11 +1220,12 @@ public class LevelManager : MonoBehaviour
     void TryBuy(int stall)
     {
         TradeCatalog.Part part = TradeCatalog.Parts[stall];
+        int price = ball.GetBuyPrice(part.price);
         Vector3 at = ball.transform.position + Vector3.up * 1.4f;
         if (ball.IsFull) { Popup("Inventar voll", new Color(1f, 0.5f, 0.4f), at); return; }
-        if (!ball.TryPay(part.price)) { Popup("Zu wenig Münzen", new Color(1f, 0.5f, 0.4f), at); return; }
+        if (!ball.TryPay(price)) { Popup($"Kostet {price} G (zu wenig Geld)", new Color(1f, 0.5f, 0.4f), at); return; }
         ball.TryAdd(part.name);
-        Popup($"-{part.price}  {TradeCatalog.Colored(part.name)}", Color.white, at);
+        Popup($"-{price} G  {TradeCatalog.Colored(part.name)}", Color.white, at);
     }
 
     // ----- Kamera-Hinweis -----

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
+using TMPro;
 
 // Kunde (die roten Kugeln, früher die Gegner).
 // Er kommt durch einen Eingang aufs Brett, läuft zu einem freien Platz an der
@@ -32,9 +33,11 @@ public class EnemyMovement : MonoBehaviour
 
     public State CurrentState { get; private set; } = State.Arriving;
     public TradeCatalog.Product Wish { get; private set; }
+    public TradeCatalog.CustomerType BuyerType { get; private set; }
     public float PatienceLeft => patience;
     public float Patience01 => maxPatience > 0f ? patience / maxPatience : 0f;
     public int CounterSlot { get; private set; } = -1;
+    public int EffectiveReward => ball != null ? ball.GetSaleReward(baseReward) : baseReward;
 
     private BallGameLogic ball;
     private LevelManager shop;
@@ -42,12 +45,13 @@ public class EnemyMovement : MonoBehaviour
     private Vector3 boardStartPosition;
     private Vector3 counterNav, exitNav;
     private float patience, maxPatience;
-    private int reward;
+    private int baseReward;
 
     private Transform bubble;
     private Material borderMaterial;
     private Material barMaterial;
     private Transform patienceBar;
+    private TextMeshPro headerLabel;
     private float leaveTimer;
 
     // Awake statt Start: Der LevelManager klont Kunden und platziert sie
@@ -76,23 +80,52 @@ public class EnemyMovement : MonoBehaviour
     }
 
     // Vom LevelManager direkt nach dem Klonen aufgerufen (NavMesh-Koordinaten)
-    public void Setup(LevelManager shop, BallGameLogic ball, TradeCatalog.Product wish, float patience,
+    public void Setup(LevelManager shop, BallGameLogic ball, TradeCatalog.Product wish,
+                      TradeCatalog.CustomerType buyerType, float patience,
                       int reward, int counterSlot, Vector3 counterNav, Vector3 exitNav)
     {
         this.shop = shop;
         this.ball = ball;
         if (ball != null) player = ball.transform;
         Wish = wish;
+        BuyerType = buyerType;
         maxPatience = this.patience = patience;
-        this.reward = reward;
+        this.baseReward = reward;
         CounterSlot = counterSlot;
         this.counterNav = counterNav;
         this.exitNav = exitNav;
+
+        ApplyBuyerColor();
 
         navMeshAgent.speed = walkSpeed;
         CurrentState = State.Arriving;
         if (navMeshAgent.isOnNavMesh) navMeshAgent.SetDestination(counterNav);
         CreateBubble();
+    }
+
+    void ApplyBuyerColor()
+    {
+        Color c = TradeCatalog.ProfileOf(BuyerType).color;
+        foreach (Renderer r in GetComponentsInChildren<Renderer>())
+        {
+            Material m = new Material(r.sharedMaterial);
+            m.color = c;
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+            if (m.HasProperty("_EmissionColor"))
+            {
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", c * 0.25f);
+            }
+            r.material = m;
+        }
+    }
+
+    public void RefreshRewardLabel()
+    {
+        if (headerLabel == null) return;
+        TradeCatalog.CustomerProfile profile = TradeCatalog.ProfileOf(BuyerType);
+        string hex = ColorUtility.ToHtmlStringRGB(profile.color);
+        headerLabel.text = $"<color=#{hex}><b>{profile.name}</b></color>  <color=#9E6A00><b>+{EffectiveReward} G</b></color>";
     }
 
     public void Teleport(Vector3 navMeshPosition)
@@ -120,6 +153,7 @@ public class EnemyMovement : MonoBehaviour
         if (board != null) transform.position = navMeshAgent.nextPosition + boardDelta;
 
         if (Wish == null) return; // nur die Vorlage
+        if (ball != null && ball.IsPaused) return;
         if (ball != null && ball.IsGameOver && CurrentState != State.Leaving) Leave(false);
 
         switch (CurrentState)
@@ -163,10 +197,11 @@ public class EnemyMovement : MonoBehaviour
         diff.y = 0f;
         if (diff.sqrMagnitude > catchDistance * catchDistance) return;
 
-        int tip = Mathf.RoundToInt(Patience01 * 3f); // schnell bedient = Trinkgeld
-        if (ball.TryDeliver(Wish.name, reward + tip))
+        int tip = Mathf.RoundToInt(Patience01 * 3f) + ball.ExtraTipBonus; // schnell bedient = Trinkgeld
+        int totalPayout = EffectiveReward + tip;
+        if (ball.TryDeliver(Wish.name, totalPayout, BuyerType))
         {
-            if (shop != null) shop.OnCustomerServed(this, reward + tip);
+            if (shop != null) shop.OnCustomerServed(this, totalPayout);
             Leave(false);
         }
     }
@@ -183,10 +218,11 @@ public class EnemyMovement : MonoBehaviour
 
     // ---------- Sprechblase ----------
 
-    const float BubbleWidth = 3f, BubbleHeight = 1.8f;
+    const float BubbleWidth = 3.2f, BubbleHeight = 2.05f;
 
     // Weiße Sprechblase mit farbigem Rand (= Geduld):
-    //   die nötigen Teile als farbige Kästchen
+    //   oben Käufertyp (Politiker/Bürger/Bänker) + Erlös
+    //   Mitte: die nötigen Teile als farbige Kästchen
     //   unten der Geduld-Balken
     void CreateBubble()
     {
@@ -205,21 +241,32 @@ public class EnemyMovement : MonoBehaviour
         Quad("Tail", new Vector3(0f, -BubbleHeight / 2f - 0.05f, 0.02f), new Vector2(0.45f, 0.45f), borderMaterial)
             .localRotation = Quaternion.Euler(0f, 0f, 45f);
 
-        // Beschriftungen (Produktname, Teilenamen, "+") entfernt (auf Wunsch) –
-        // der Wunsch wird nur noch über die farbigen Kästchen gezeigt.
+        // Käufertyp + Erlös oben in der Sprechblase
+        GameObject headerGo = new GameObject("HeaderLabel");
+        headerGo.transform.SetParent(bubble, false);
+        headerGo.transform.localPosition = new Vector3(0f, 0.68f, -0.02f);
+        headerLabel = headerGo.AddComponent<TextMeshPro>();
+        headerLabel.rectTransform.sizeDelta = new Vector2(BubbleWidth - 0.1f, 0.55f);
+        headerLabel.alignment = TextAlignmentOptions.Center;
+        headerLabel.fontSize = 3.2f;
+        headerLabel.richText = true;
+        headerLabel.textWrappingMode = TextWrappingModes.NoWrap;
+        RefreshRewardLabel();
+
+        // Nötige Teile als farbige Kästchen
         int n = Wish.parts.Length;
-        float spacing = 0.95f;
+        float spacing = 0.92f;
         for (int i = 0; i < n; i++)
         {
             float x = (i - (n - 1) / 2f) * spacing;
             string part = Wish.parts[i];
-            Quad("Icon " + part, new Vector3(x, 0.12f, -0.01f), new Vector2(0.6f, 0.6f),
+            Quad("Icon " + part, new Vector3(x, -0.02f, -0.01f), new Vector2(0.58f, 0.58f),
                  UnlitMaterial(TradeCatalog.ColorOf(part)));
         }
 
         // Geduld-Balken
         barMaterial = UnlitMaterial(bubbleColorHappy);
-        patienceBar = Quad("PatienceBar", new Vector3(0f, -0.72f, -0.01f), new Vector2(BubbleWidth - 0.3f, 0.12f), barMaterial);
+        patienceBar = Quad("PatienceBar", new Vector3(0f, -0.78f, -0.01f), new Vector2(BubbleWidth - 0.3f, 0.12f), barMaterial);
     }
 
     Transform Quad(string name, Vector3 localPos, Vector2 size, Material mat)
@@ -265,7 +312,7 @@ public class EnemyMovement : MonoBehaviour
         SetColor(barMaterial, c);
         float full = BubbleWidth - 0.3f;
         patienceBar.localScale = new Vector3(Mathf.Max(0.001f, full * k), 0.12f, 1f);
-        patienceBar.localPosition = new Vector3(-full / 2f * (1f - k), -0.72f, -0.01f);
+        patienceBar.localPosition = new Vector3(-full / 2f * (1f - k), -0.78f, -0.01f);
 
         // Kurz vor Schluss wippt die Blase ungeduldig
         float wobble = k < 0.25f ? Mathf.Sin(Time.time * 20f) * 0.06f : 0f;

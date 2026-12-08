@@ -28,6 +28,7 @@ public class PlaygroundMovement : MonoBehaviour
     private Rigidbody boardRb;
     private Rigidbody ballRb;
     private Transform ballTransform;
+    private BallGameLogic ballLogic;
     private LevelManager level;
     private Vector3 startPosition;
     private Vector3 ballPosition;
@@ -56,6 +57,7 @@ public class PlaygroundMovement : MonoBehaviour
             Time.fixedDeltaTime = 1f / physicsRate;
 
         BallGameLogic ball = FindAnyObjectByType<BallGameLogic>();
+        ballLogic = ball;
         if (ball != null)
         {
             ballTransform = ball.transform;
@@ -122,12 +124,19 @@ public class PlaygroundMovement : MonoBehaviour
     void FixedUpdate()
     {
         if (ballTransform == null) return;
+        if (ballLogic != null && (ballLogic.IsPaused || ballLogic.IsGameOver))
+        {
+            velocity = Vector3.zero;
+            velocitySmoothing = Vector3.zero;
+            return;
+        }
         float dt = Time.fixedDeltaTime;
 
         Vector2 direct = ReadDevicesDirectly();
         Vector2 move = direct.sqrMagnitude > input.sqrMagnitude ? direct : input;
 
-        Vector3 targetVelocity = new Vector3(move.x, 0f, move.y) * ballSpeed;
+        float speed = ballSpeed * (ballLogic != null ? ballLogic.BallSpeedMultiplier : 1f);
+        Vector3 targetVelocity = new Vector3(move.x, 0f, move.y) * speed;
         velocity = Vector3.SmoothDamp(velocity, targetVelocity, ref velocitySmoothing, ballSmoothTime, Mathf.Infinity, dt);
 
         // Achsen getrennt prüfen, damit der Ball an Mauern entlanggleiten kann
