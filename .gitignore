@@ -53,3 +53,7 @@ GameDesign/Vorlesung/Ressourcen
 
 
 WissenschaftstheorieUndEthik/wissenschaftstheorie/Wissenschaftstheorie Buch.pdf
+
+# .NET-Projekte in Projektarbeit1 nicht ignorieren
+!Projektarbeit1/*/.csproj
+!Projektarbeit1/*/.sln
