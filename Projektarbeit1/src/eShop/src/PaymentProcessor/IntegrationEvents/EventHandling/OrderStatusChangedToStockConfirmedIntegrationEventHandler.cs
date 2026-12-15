@@ -1,4 +1,4 @@
-﻿namespace eShop.PaymentProcessor.IntegrationEvents.EventHandling;
+namespace eShop.PaymentProcessor.IntegrationEvents.EventHandling;
 
 public class OrderStatusChangedToStockConfirmedIntegrationEventHandler(
     IEventBus eventBus,
@@ -18,7 +18,15 @@ public class OrderStatusChangedToStockConfirmedIntegrationEventHandler(
         // Instead of a real payment we just take the env. var to simulate the payment 
         // The payment can be successful or it can fail
 
-        if (options.CurrentValue.PaymentSucceeded)
+        var paymentSucceeded = options.CurrentValue.PaymentSucceeded;
+        if (logger.IsEnabled(LogLevel.Debug))
+        {
+            logger.LogDebug(
+                "Evaluating payment for order {OrderId} (PaymentOptions:PaymentSucceeded={PaymentSucceeded})",
+                @event.OrderId, paymentSucceeded);
+        }
+
+        if (paymentSucceeded)
         {
             orderPaymentIntegrationEvent = new OrderPaymentSucceededIntegrationEvent(@event.OrderId);
         }

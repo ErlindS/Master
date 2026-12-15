@@ -1,4 +1,4 @@
-﻿using Aspire.Hosting.Dotnet;
+using Aspire.Hosting.Dotnet;
 using Aspire.Hosting.Eventing;
 using Aspire.Hosting.Foundry;
 using Aspire.Hosting.Lifecycle;
@@ -73,6 +73,8 @@ internal static class Extensions
         {
             var grafana = builder.AddContainer("grafana", "grafana/otel-lgtm", "latest")
                 .WithHttpEndpoint(targetPort: 3000, name: "http")
+                // Fester Port für Loki-API, damit llm-eval/collect.py Logs direkt exportieren kann.
+                .WithHttpEndpoint(port: 3100, targetPort: 3100, name: "loki", isProxied: false)
                 .WithEndpoint(targetPort: 4317, name: "otlp-grpc", scheme: "http")
                 .WithEndpoint(targetPort: 4318, name: "otlp-http", scheme: "http")
                 .WithVolume("eshop-grafana-data", "/data")

@@ -9,9 +9,9 @@ public static class TradeCatalog
 {
     public enum CustomerType
     {
-        Politician, // Blau: Steuer gesenkt (Verkauf bringt mehr ein, Kauf etwas günstiger)
-        Citizen,    // Rot: Maschinen produzieren schneller, schneller kombinieren
-        Banker      // Grün: Waren können billiger eingekauft werden
+        Politician,  // Blau: bedienen bringt Skillpunkte im blauen Ast
+        Citizen,     // Rot: bedienen bringt Skillpunkte im roten Ast
+        Entrepreneur // Grün: bedienen bringt Skillpunkte im grünen Ast
     }
 
     public class CustomerProfile
@@ -29,21 +29,21 @@ public static class TradeCatalog
             type = CustomerType.Politician,
             name = "Politiker",
             color = new Color(0.20f, 0.50f, 0.95f),
-            bonusShort = "Steuer runter (+Erlös)"
+            bonusShort = "+1 blauer Skillpunkt"
         },
         new CustomerProfile
         {
             type = CustomerType.Citizen,
             name = "Bürger",
             color = new Color(0.92f, 0.25f, 0.25f),
-            bonusShort = "+Tempo (Maschinen & Kombi)"
+            bonusShort = "+1 roter Skillpunkt"
         },
         new CustomerProfile
         {
-            type = CustomerType.Banker,
-            name = "Bänker",
+            type = CustomerType.Entrepreneur,
+            name = "Unternehmer",
             color = new Color(0.20f, 0.78f, 0.35f),
-            bonusShort = "Einkauf billiger"
+            bonusShort = "+1 grüner Skillpunkt"
         }
     };
 
@@ -59,7 +59,7 @@ public static class TradeCatalog
         RestoreReputation,       // +1 Ruf
         FactoryStorage,          // +1 Lagerplatz pro Fabrik
         FewerWallSpawns,         // Weniger neue Kästen pro Kunde
-        StrongerPopulationBuffs, // Boni von Politikern, Bürgern & Bänkern stärker
+        ExtraSkillPoint,  // +1 Skillpunkt in jedem Ast des Skilltrees
         UnlockMachine            // Schaltet eine noch gesperrte Produktionsmaschine frei
     }
 
@@ -79,8 +79,8 @@ public static class TradeCatalog
         return new BoostCard
         {
             kind = BoostKind.UnlockMachine,
-            title = $"{part.name}-Maschine",
-            description = $"Schaltet die {part.name}-Fabrik\nsofort auf dem Feld frei",
+            title = $"{part.name}-Fabrik",
+            description = "Freischalten",
             cost = cost,
             color = part.color,
             machinePartIndex = partIndex
@@ -92,90 +92,79 @@ public static class TradeCatalog
         new BoostCard
         {
             kind = BoostKind.ProductionSpeed,
-            title = "Turbo-Zahnräder",
-            description = "Fabriken & Kombinierer\narbeiten +25% schneller",
-            cost = 10,
-            color = new Color(0.92f, 0.30f, 0.28f)
+            title = "Produktion",
+            description = "+25% Tempo",
+            cost = 10
         },
         new BoostCard
         {
             kind = BoostKind.SaleRevenue,
-            title = "Steueroase",
-            description = "Alle Verkäufe bringen\n+20% mehr Geld",
-            cost = 12,
-            color = new Color(0.24f, 0.55f, 0.95f)
+            title = "Verkauf",
+            description = "+20% Erlös",
+            cost = 12
         },
         new BoostCard
         {
             kind = BoostKind.BuyDiscount,
-            title = "Großhandel",
-            description = "Einkäufe am Markt & Fabriken\nsind 15% günstiger",
-            cost = 10,
-            color = new Color(0.22f, 0.78f, 0.38f)
+            title = "Einkauf",
+            description = "-15% Kosten",
+            cost = 10
         },
         new BoostCard
         {
             kind = BoostKind.InventorySlot,
-            title = "Rucksack +1",
-            description = "Du kannst +1 Ware mehr\ngleichzeitig tragen",
-            cost = 14,
-            color = new Color(0.85f, 0.58f, 0.18f)
+            title = "Rucksack",
+            description = "+1 Inventar",
+            cost = 14
         },
         new BoostCard
         {
             kind = BoostKind.BallSpeed,
-            title = "Turbokugel",
-            description = "Dein Ball rollt\n+20% schneller",
-            cost = 10,
-            color = new Color(0.20f, 0.78f, 0.88f)
+            title = "Balltempo",
+            description = "+20% Tempo",
+            cost = 10
         },
         new BoostCard
         {
             kind = BoostKind.CustomerPatience,
-            title = "Geduldsfaden",
-            description = "Kunden warten\n+25% länger an der Theke",
-            cost = 10,
-            color = new Color(0.68f, 0.42f, 0.92f)
+            title = "Geduld",
+            description = "+25% Wartezeit",
+            cost = 10
         },
         new BoostCard
         {
             kind = BoostKind.ExtraTip,
-            title = "Goldenes Trinkgeld",
-            description = "Zufriedene Kunden geben\n+3 G extra Trinkgeld",
-            cost = 12,
-            color = new Color(0.95f, 0.78f, 0.20f)
+            title = "Trinkgeld",
+            description = "+3 G / Verkauf",
+            cost = 12
         },
         new BoostCard
         {
             kind = BoostKind.RestoreReputation,
-            title = "Ruf-Erholung",
-            description = "Stellt sofort\n+1 Ruf wieder her",
-            cost = 15,
-            color = new Color(0.92f, 0.38f, 0.58f)
+            title = "Ruf",
+            description = "+1 Ruf",
+            cost = 15
         },
         new BoostCard
         {
             kind = BoostKind.FactoryStorage,
-            title = "Maschinen-Slots +1",
-            description = "Alle Fabriken lagern +1 Ware mehr",
-            cost = 11,
-            color = new Color(0.55f, 0.72f, 0.30f)
+            title = "Fabriklager",
+            description = "+1 Platz",
+            cost = 11
         },
         new BoostCard
         {
             kind = BoostKind.FewerWallSpawns,
             title = "Weniger Kästen",
-            description = "40% weniger neue Kästen pro Kunde",
-            cost = 11,
-            color = new Color(0.52f, 0.58f, 0.68f)
+            description = "-40% neue Kästen",
+            cost = 11
         },
         new BoostCard
         {
-            kind = BoostKind.StrongerPopulationBuffs,
-            title = "Volksgunst",
-            description = "Alle Käufer-Buffs sind +50% stärker",
-            cost = 14,
-            color = new Color(0.88f, 0.45f, 0.92f)
+            kind = BoostKind.ExtraSkillPoint,
+            title = "Fortbildung",
+            description = "+1 Skillpunkt je Ast",
+            cost = 14
         }
     };
 

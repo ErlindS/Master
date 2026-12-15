@@ -1,4 +1,4 @@
-﻿namespace eShop.Ordering.API.Application.Commands;
+namespace eShop.Ordering.API.Application.Commands;
 
 using eShop.Ordering.Domain.AggregatesModel.OrderAggregate;
 
@@ -31,6 +31,8 @@ public class CreateOrderCommandHandler
 
     public async Task<bool> Handle(CreateOrderCommand message, CancellationToken cancellationToken)
     {
+        var totalStart = System.Diagnostics.Stopwatch.GetTimestamp();
+
         // Fehler F5 (Projektarbeit): Dienst rechnet zu lange (echte CPU-Last, kein Task.Delay).
         var cpuBurnMs = _configuration.GetValue<int>("Faults:CpuBurnMs");
         if (cpuBurnMs > 0)
@@ -38,9 +40,13 @@ public class CreateOrderCommandHandler
             BurnCpu(TimeSpan.FromMilliseconds(cpuBurnMs));
         }
 
+        var prepMs = System.Diagnostics.Stopwatch.GetElapsedTime(totalStart).TotalMilliseconds;
+
         // Add Integration event to clean the basket
+        var eventStart = System.Diagnostics.Stopwatch.GetTimestamp();
         var orderStartedIntegrationEvent = new OrderStartedIntegrationEvent(message.UserId);
         await _orderingIntegrationEventService.AddAndSaveEventAsync(orderStartedIntegrationEvent);
+        var eventMs = System.Diagnostics.Stopwatch.GetElapsedTime(eventStart).TotalMilliseconds;
 
         // Add/Update the Buyer AggregateRoot
         // DDD patterns comment: Add child entities and value-objects through the Order Aggregate-Root
@@ -49,16 +55,42 @@ public class CreateOrderCommandHandler
         var address = new Address(message.Street, message.City, message.State, message.Country, message.ZipCode);
         var order = new Order(message.UserId, message.UserName, address, message.CardTypeId, message.CardNumber, message.CardSecurityNumber, message.CardHolderName, message.CardExpiration);
 
+        var itemCount = 0;
         foreach (var item in message.OrderItems)
         {
+            itemCount++;
+            if (_logger.IsEnabled(LogLevel.Trace))
+            {
+                _logger.LogTrace(
+                    "Adding order item {ProductId} ({ProductName}) x{Units} @ {UnitPrice} for user {UserId}",
+                    item.ProductId, item.ProductName, item.Units, item.UnitPrice, message.UserId);
+            }
             order.AddOrderItem(item.ProductId, item.ProductName, item.UnitPrice, item.Discount, item.PictureUrl, item.Units);
         }
 
         _logger.LogInformation("Creating Order - Order: {@Order}", order);
 
+        var dbStart = System.Diagnostics.Stopwatch.GetTimestamp();
         _orderRepository.Add(order);
+        var saved = await _orderRepository.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+        var dbMs = System.Diagnostics.Stopwatch.GetElapsedTime(dbStart).TotalMilliseconds;
+        var totalMs = System.Diagnostics.Stopwatch.GetElapsedTime(totalStart).TotalMilliseconds;
 
-        return await _orderRepository.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+        if (_logger.IsEnabled(LogLevel.Debug))
+        {
+            _logger.LogDebug(
+                "CreateOrder step timings for user {UserId}: prep={PrepMs:F1} ms, saveEvent={EventMs:F1} ms, dbSave={DbMs:F1} ms, total={TotalMs:F1} ms, saved={Saved}",
+                message.UserId, prepMs, eventMs, dbMs, totalMs, saved);
+        }
+
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation(
+                "Finished CreateOrder for user {UserId} with {ItemCount} items in {ElapsedMs:F1} ms (saved={Saved})",
+                message.UserId, itemCount, totalMs, saved);
+        }
+
+        return saved;
     }
 
     private static void BurnCpu(TimeSpan duration)

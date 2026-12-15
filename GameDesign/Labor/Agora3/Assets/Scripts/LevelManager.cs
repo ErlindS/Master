@@ -193,6 +193,7 @@ public class LevelManager : MonoBehaviour
     private int roundSpawned;
     private int roundResolved;
     private RoundBoostShopUI roundShop;
+    private SkillTreeUI skillTree;
 
     private int MaxProducerStock => producerMaxStock + (ball != null ? ball.ExtraFactoryStock : 0);
 
@@ -252,6 +253,10 @@ public class LevelManager : MonoBehaviour
         roundShop = FindAnyObjectByType<RoundBoostShopUI>();
         if (roundShop == null) roundShop = gameObject.AddComponent<RoundBoostShopUI>();
         roundShop.Init(ball, this);
+
+        skillTree = FindAnyObjectByType<SkillTreeUI>();
+        if (skillTree == null) skillTree = gameObject.AddComponent<SkillTreeUI>();
+        skillTree.Init(ball);
 
         StartRound(1);
     }
@@ -594,7 +599,9 @@ public class LevelManager : MonoBehaviour
         if (ball == null) return;
 
         customers.RemoveAll(c => c == null);
-        if (ball.IsPaused || (roundShop != null && roundShop.IsOpen)) return;
+        if (ball.IsPaused) return;
+        if (roundShop != null && roundShop.IsOpen) return;
+        if (skillTree != null && skillTree.IsOpen) return;
 
         UpdateSpawning();
 
@@ -924,7 +931,7 @@ public class LevelManager : MonoBehaviour
         {
             customerBag.Add(TradeCatalog.CustomerType.Politician);
             customerBag.Add(TradeCatalog.CustomerType.Citizen);
-            customerBag.Add(TradeCatalog.CustomerType.Banker);
+            customerBag.Add(TradeCatalog.CustomerType.Entrepreneur);
             for (int i = customerBag.Count - 1; i > 0; i--)
             {
                 int j = Random.Range(0, i + 1);
@@ -970,10 +977,29 @@ public class LevelManager : MonoBehaviour
     {
         roundResolved++;
         if (roundResolved >= customersPerRound && ball != null && !ball.IsGameOver)
+            OpenRoundBreak();
+    }
+
+    // Rundenpause: Skilltree (Punkte aus bedienten Kunden) -> Aktionskarten -> nächste Runde
+    void OpenRoundBreak()
+    {
+        int finished = CurrentRound;
+        if (roundShop != null && roundShop.IsOpen) return;
+        if (skillTree != null && skillTree.IsOpen) return;
+
+        void OpenShop()
         {
-            if (roundShop != null && !roundShop.IsOpen)
-                roundShop.Open(CurrentRound, () => StartRound(CurrentRound + 1));
+            if (roundShop != null)
+            {
+                roundShop.Open(finished, () => StartRound(finished + 1));
+                return;
+            }
+            if (ball != null) ball.IsPaused = false;
+            StartRound(finished + 1);
         }
+
+        if (skillTree != null) skillTree.Open(finished, OpenShop);
+        else OpenShop();
     }
 
     public void OnCustomerLeaving(EnemyMovement customer)

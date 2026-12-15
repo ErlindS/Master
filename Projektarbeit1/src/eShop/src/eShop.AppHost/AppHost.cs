@@ -1,4 +1,4 @@
-﻿using System.IO.Pipes;
+using System.IO.Pipes;
 using eShop.AppHost;
 
 var builder = DistributedApplication.CreateBuilder(args);
@@ -22,6 +22,8 @@ var webhooksDb = postgres.AddDatabase("webhooksdb");
 
 // Fehlerinjektion (Projektarbeit): Toxiproxy vor PostgreSQL (F1) und Redis (F6), Feature-Flags (F4, F5, F7)
 builder.AddFaultFlags();
+// Log-Granularität (Projektarbeit): Stufen L0–L5 live umschaltbar via logging-granularity/log_level.py
+builder.AddLoggingGranularity();
 var toxiproxy = builder.ExecutionContext.IsRunMode ? builder.AddToxiproxy(postgres, redis) : null;
 var pgEndpoint = postgres.Resource.PrimaryEndpoint;
 var redisEndpoint = redis.Resource.PrimaryEndpoint;

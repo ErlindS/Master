@@ -172,26 +172,26 @@
 \section{Auf einen Blick}
 
 \begin{kernaussage}
-\textbf{Leitfrage:} Wie fein muss eine .NET-Microservice-Anwendung mit OpenTelemetry instrumentiert werden, damit sich Fehler finden lassen, ohne dass die Instrumentierung zu viel kostet?\\[3pt]
-\textbf{Antwortweg:} Dieselbe Anwendung in vier Stufen instrumentieren, Fehler einbauen und je Stufe \emph{Kosten} und \emph{Nutzen} messen. Der Messaufbau wird aus bestehenden Arbeiten übernommen.
+\textbf{Leitfrage:} Wie feingranular muss die Log-Implementierung einer verteilten .NET-Microservice-Anwendung sein, damit Fehler zuverlässig gefunden werden — bei vertretbarem Speicher- und Rechenaufwand?\\[3pt]
+\textbf{Antwortweg:} Dieselbe Anwendung (eShop) in sechs Log-Granularitätsstufen (\texttt{L0}--\texttt{L5}) betreiben, gezielt unterschiedliche Fehler (\texttt{F1}--\texttt{F7}) sowie Kontrollläufe (\texttt{NONE}) ausführen, Speicher- und Rechenkapazität messen und die exportierten Logs mit lokalen LLMs unterschiedlicher Parametergrößen auswerten.
 \end{kernaussage}
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-    blk/.style={draw=hkared, fill=hkared!10, rounded corners=3pt, align=center, minimum width=3.2cm, minimum height=1.1cm},
+    blk/.style={draw=hkared, fill=hkared!10, rounded corners=3pt, align=center, minimum width=3.4cm, minimum height=1.1cm},
     inst/.style={draw=hkagray, fill=hkagray!10, rounded corners=3pt, align=center, minimum width=3.2cm, minimum height=1.1cm},
 ]
 % obere Reihe: Methodik (rot), untere Reihe: Versuchsaufbau (grau)
-\node[blk] (meth) at (5,0) {Methodik\\\scriptsize Stufen S0--S3};
-\node[inst] (load) at (0,-2.4) {Last + Fehler\\\scriptsize Fehlerkatalog};
+\node[blk] (meth) at (5,0) {Methodik\\\scriptsize Stufen L0--L5 + lokale LLMs};
+\node[inst] (load) at (0,-2.4) {Last + Fehler\\\scriptsize k6, NONE + F1--F7};
 \node[inst] (sut) at (5,-2.4) {Testsystem\\\scriptsize eShop (.NET)};
-\node[inst] (mess) at (10,-2.4) {Messung\\\scriptsize Kosten und Nutzen};
-\draw[->] (meth) -- node[right, font=\scriptsize] {instrumentiert} (sut);
+\node[inst] (mess) at (10,-2.4) {Messung\\\scriptsize Ressourcen + LLM-RCA};
+\draw[->] (meth) -- node[right, font=\scriptsize] {konfiguriert} (sut);
 \draw[->] (load) -- (sut);
 \draw[->] (sut) -- (mess);
 \end{tikzpicture}
-\caption{Ablauf der Arbeit. Rot: Methodik (wird untersucht und verbessert). Grau: Versuchsaufbau (Messinstrument, bleibt unverändert).}
+\caption{Ablauf der Arbeit. Rot: Methodik (Log-Granularität L0--L5 und lokale LLM-Diagnose). Grau: Versuchsaufbau (Messinstrument, bleibt unverändert).}
 \label{fig:ueberblick}
 \end{figure}
 
@@ -201,10 +201,10 @@
 \toprule
 \textbf{Forschungsfrage} & \textbf{Erwartung (Hypothese)} \\
 \midrule
-FF1 Was kosten die Stufen S1--S3? & H1: Kosten steigen, von S2 auf S3 überproportional. \\
-FF2 Woher kommen die Kosten? & H2: Das Versenden der Daten ist der größte Anteil \cite{nou2025tracing}. \\
-FF3 Ab welcher Stufe werden Fehler auffindbar? & H3: S2 findet fast so viel wie S3, kostet aber deutlich weniger. \\
-FF4 Span, Event, Attribut oder Log? & H4: Events und Attribute sind günstiger als eigene Spans. \\
+FF1 Wie hoch ist der Ressourcenaufwand von L0--L5? & H1: Log-Volumen, CPU-Last und RAM steigen mit der Granularität; von L4 auf L5 überproportional. \\
+FF2 Ab welcher Stufe sind F1--F7 auffindbar? & H2: Harte Ausfälle ab L1/L2, Kontrollfluss-/Konfigurationsfehler ab L3, verschluckte Logik- (F4) und DB-vs.-CPU-Fehler (F1/F5) ab L4. \\
+FF3 Wie wirkt sich die LLM-Parameterzahl aus? & H3: Größere Modelle erzielen höhere Diagnosegenauigkeit; bei L5 kann starkes Log-Rauschen (Kontextlänge) insbesondere kleine Modelle verschlechtern. \\
+FF4 Wo liegt der Trade-off (Sweet Spot)? & H4: L3/L4 kombiniert mit einem mittelgroßen lokalen Modell (z.\,B.\ 7B--14B) liefert das beste Kosten-Nutzen-Verhältnis. \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -304,19 +304,19 @@ Alle vier Arbeiten folgen demselben Muster: \emph{Last} erzeugen, \emph{Fehler} 
 \centering
 \pipeline
   {k6\\\texttt{constant-}\\\texttt{arrival-rate},\\TPC-W-Mix}
-  {F1--F7: Infrastruktur und Code}
-  {\textbf{Stufen S0--S3,}\\\textbf{Erfassungsform}\\(Sampling 100\,\%)}
+  {NONE + F1--F7:\\Infrastruktur\\und Code}
+  {\textbf{Log-Stufen L0--L5,}\\\textbf{LLM-Größe}\\(z.\,B.\ 1.5B--32B)}
   {eShop\\(.NET)}
-  {Traces\\\textbf{und Logs}}
-  {Basislinie + Zerlegung;\\Klassifikator + Mensch}
-  {Latenz, CPU, RAM, Volumen;\\FC/OFO, Lokalisierung}
+  {\textbf{Strukturierte}\\\textbf{Logs} (OTLP\\$\rightarrow$ Loki)}
+  {Ressourcen-\\messung +\\\textbf{lokale LLMs}}
+  {CPU, RAM, Latenz,\\Log-Volumen;\\Full Match, FP, VRAM}
   {fehlern}{varn}
-\caption[Messaufbau dieser Arbeit]{Messaufbau dieser Arbeit. Last und Kostenmessung nach Nõu et al., Fehler nach TrainTicket und RCAEval, Sichtbarkeit nach OXN, Fehlersuche durch Menschen nach TrainTicket.}
+\caption[Messaufbau dieser Arbeit]{Messaufbau dieser Arbeit. Last und Overhead-Messung nach Nõu et al., Fehlerkatalog nach TrainTicket und RCAEval, automatisierte Ursachenanalyse über lokale LLMs verschiedener Parametergrößen.}
 \label{fig:eigen}
 \end{figure}
 
 \begin{kernaussage}
-\textbf{Abgrenzung:} OXN verändert, \emph{wie viele} Traces aufgezeichnet werden. Diese Arbeit verändert, \emph{was in einem Trace steht}. Nõu et al.\ messen nur Kosten, TrainTicket und RCAEval nur Nutzen. Diese Arbeit misst beides am selben System.
+\textbf{Abgrenzung:} OXN verändert, \emph{wie viele} Traces aufgezeichnet werden. Diese Arbeit verändert die \emph{Log-Granularität} (\texttt{L0}--\texttt{L5}) und untersucht systematisch sowohl die \emph{Ressourcenkosten} (Anwendung + LLM-Inferenz) als auch die \emph{Diagnosefähigkeit lokaler LLMs} über verschiedene Parametergrößen.
 \end{kernaussage}
 
 % =============================================================================
@@ -328,9 +328,9 @@ Alle vier Arbeiten folgen demselben Muster: \emph{Last} erzeugen, \emph{Fehler} 
 \toprule
  & \textbf{Methodik} (wird untersucht) & \textbf{Versuchsaufbau} (misst) \\
 \midrule
-Inhalt & Stufen S0--S3, Erfassungsform, Leitfaden & Testsystem, Last, Fehler, Messung \\
-Herkunft & Literatur & bestehende Studien und Benchmarks \\
-Änderbar? & ja, nach jeder Iteration & nein, vor der Bewertung eingefroren \\
+Inhalt & Log-Stufen L0--L5, lokale LLM-Evaluation (Parametergrößen) & Testsystem eShop, k6-Last, Fehler F1--F7 + NONE, Ressourcen- und Loki-Messung \\
+Herkunft & eigene Stufendefinition + OpenTelemetry/Structured Logging & bestehende Studien und Benchmarks \\
+Änderbar? & ja (Stufen und Modellauswahl) & nein, vor der Hauptmessung eingefroren \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -340,83 +340,40 @@ Herkunft & Literatur & bestehende Studien und Benchmarks \\
 % =============================================================================
 \section{Methodik: Was wird verändert?}\label{sec:methodik}
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[x=0.95cm, y=0.42cm,
-    sp/.style={draw=black!60, rounded corners=1pt, minimum height=0.32cm, inner sep=0pt},
-    lab/.style={font=\tiny, anchor=west, inner sep=1pt},
-]
-% Hilfsmakro: Zeile y, Start, Ende, Text, Farbe
-\newcommand{\spanbar}[5]{\fill[#5] (#2,-#1-0.35) rectangle (#3,-#1+0.35); \draw[black!60] (#2,-#1-0.35) rectangle (#3,-#1+0.35); \ifnum#1=0 \node[lab] at (#2,-#1) {#4};\else \node[lab] at (#3,-#1) {#4};\fi}
-% --- S1 ---
-\begin{scope}
-\node[kopf] at (2,1.4) {S1: automatisch};
-\spanbar{0}{0}{4.2}{POST /api/orders}{hkagray!25}
-\spanbar{1}{1.2}{2.7}{INSERT orders}{hkagray!15}
-\spanbar{2}{2.8}{3.8}{publish OrderStarted}{hkagray!15}
-\end{scope}
-% --- S2 ---
-\begin{scope}[xshift=5.4cm]
-\node[kopf] at (2,1.4) {S2: + fachliche Schritte};
-\spanbar{0}{0}{4.2}{POST /api/orders}{hkagray!25}
-\spanbar{1}{0.2}{1.1}{prüfen}{hkared!25}
-\spanbar{2}{1.15}{2.75}{speichern}{hkared!25}
-\spanbar{3}{1.2}{2.7}{INSERT orders}{hkagray!15}
-\spanbar{4}{2.8}{3.9}{Ereignis senden}{hkared!25}
-\spanbar{5}{2.85}{3.8}{publish}{hkagray!15}
-\end{scope}
-% --- S3 ---
-\begin{scope}[xshift=10.8cm]
-\node[kopf] at (2,1.4) {S3: + Methoden};
-\spanbar{0}{0}{4.2}{POST /api/orders}{hkagray!25}
-\spanbar{1}{0.2}{1.1}{prüfen}{hkared!25}
-\spanbar{2}{0.25}{0.6}{Adr.}{hkared!55}
-\spanbar{3}{0.65}{1.05}{Pos.}{hkared!55}
-\spanbar{4}{1.15}{2.75}{speichern}{hkared!25}
-\spanbar{5}{1.18}{1.5}{Map}{hkared!55}
-\spanbar{6}{1.5}{2.7}{INSERT orders}{hkagray!15}
-\spanbar{7}{2.8}{3.9}{Ereignis senden}{hkared!25}
-\spanbar{8}{2.85}{3.8}{publish}{hkagray!15}
-\end{scope}
-\draw[->, hkagray] (0,-3.6) -- node[below, font=\tiny] {Zeit} (4.2,-3.6);
-\end{tikzpicture}
-\caption[Granularitätsstufen am Beispiel]{Derselbe Vorgang \enquote{Bestellung abschicken} als Trace in den Stufen S1--S3. Grau: automatisch erzeugte Spans, rot: manuell ergänzte Spans. S0 erzeugt keinen Trace.}
-\label{fig:stufen}
-\end{figure}
+Die Methodik variiert gezielt zwei Einflussgrößen: die \textbf{Log-Granularität} der Zielanwendung (\texttt{L0}--\texttt{L5}) sowie die \textbf{Parameteranzahl lokaler Sprachmodelle} bei der anschließenden automatisierten Fehleranalyse.
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[x=1cm, y=1cm,
-    par/.style={draw=black!60, fill=hkagray!25, minimum height=0.35cm, inner sep=0pt},
-    chi/.style={draw=black!60, fill=hkared!25, minimum height=0.35cm, inner sep=0pt},
-    tt/.style={font=\scriptsize\bfseries, anchor=west},
-    lab/.style={font=\tiny, anchor=west, inner sep=1pt},
-]
-% (a) eigener Span
-\node[tt] at (0,0.6) {a) eigener Span};
-\draw[par] (0,0) rectangle (6,0.35); \node[lab] at (0,0.175) {prüfen};
-\draw[chi] (1.5,-0.5) rectangle (3.2,-0.15); \node[lab] at (1.5,-0.325) {Lagerprüfung};
-% (b) Event
-\node[tt] at (8,0.6) {b) Event};
-\draw[par] (8,0) rectangle (14,0.35); \node[lab] at (8,0.175) {prüfen};
-\fill[hkared] (11.2,0.175) +(0,0.2) -- +(0.2,0) -- +(0,-0.2) -- +(-0.2,0) -- cycle;
-\node[font=\tiny, below] at (11.2,-0.05) {\enquote{Artikel nicht verfügbar}};
-% (c) Attribut
-\node[tt] at (0,-1.4) {c) Attribut};
-\draw[par] (0,-2) rectangle (6,-1.65); \node[lab] at (0,-1.825) {prüfen};
-\node[draw=hkared, fill=hkared!10, font=\tiny, rounded corners=1pt] at (3,-2.45) {\texttt{stock.available = false}};
-\draw[hkared] (3,-2.3) -- (3,-2);
-% (d) Log
-\node[tt] at (8,-1.4) {d) Log-Eintrag};
-\draw[par] (8,-2) rectangle (14,-1.65); \node[lab] at (8,-1.825) {prüfen};
-\node[draw=hkagray, fill=white, font=\tiny\ttfamily, align=left, anchor=north west] (log) at (8,-2.3) {WARN Artikel nicht verfügbar trace\_id=4bf9\ldots};
-\draw[hkagray, dashed] (11,-2) -- (11,-2.3);
-\end{tikzpicture}
-\caption[Vier Erfassungsformen]{Dieselbe Information in vier Formen (Stufe S2). Gemessen wird, was jede Form kostet und ob sie bei der Fehlersuche hilft.}
-\label{fig:erfassung}
-\end{figure}
+\subsection{Log-Granularitätsstufen L0--L5}
 
-Die Regeln des Leitfadens stammen aus den Semantic Conventions \cite{otel_semconv}, Dapper \cite{sigelman2010dapper}, Canopy \cite{kaldor2017canopy}, Sambasivan et al.\ \cite{sambasivan2014trace} und Majors et al.\ \cite{majors2022observability}. Jede Regel erhält eine Quelle, ein Beispiel aus eShop und ein Messergebnis.
+Alle Dienste des eShop laden eine zentrale Konfigurationsdatei (\texttt{logging.json}) mit \texttt{reloadOnChange: true}, die sämtliche \texttt{appsettings*.json}-Regeln überschreibt und über \texttt{logging-granularity/log\_level.py} ohne Neustart umgeschaltet werden kann. Ergänzend protokolliert eine zentrale Request-Logging-Middleware in \texttt{eShop.ServiceDefaults} strukturierte HTTP-Metadaten (Methode, Pfad, Statuscode, Dauer, \texttt{TraceId}), und die Kern-Handler (\texttt{Ordering.API}, \texttt{Catalog.API}, \texttt{PaymentProcessor}, \texttt{Basket.API}) schreiben fachliche Schritt-Logs abgestuft auf \texttt{Information}, \texttt{Debug} und \texttt{Trace}.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\toprule
+\textbf{Stufe} & \textbf{Bezeichnung} & \textbf{LogLevel (App / FW)} & \textbf{Inhalt und erwartete Sichtbarkeit (F1--F7)} \\
+\midrule
+\texttt{L0} & Baseline (None) & \texttt{None} / \texttt{None} & Keine Anwendungs-Logs; Nullmessung für CPU-, RAM-, Latenz- und Speicher-Overhead. \\
+\texttt{L1} & Minimal (Error) & \texttt{Error} / \texttt{Error} & Nur Abstürze, HTTP~5xx und unbehandelte Exceptions (harte Ausfälle wie F2, F6). \\
+\texttt{L2} & Warnungen & \texttt{Warning} / \texttt{Warning} & + HTTP~4xx/5xx und langsame Requests ($\ge 500$\,ms); erste Symptome von F1/F5 ohne Ursache. \\
+\texttt{L3} & Kontrollfluss & \texttt{Info} / \texttt{Warning} & + strukturierte Request-Dauern, Events und Commands (F1, F2, F5, F6, F7; F3 indirekt; F4 bleibt unsichtbar). \\
+\texttt{L4} & Feingranular & \texttt{Debug} / EF SQL \texttt{Info} & + Schritt-Dauern (\texttt{prep} vs.\ \texttt{dbSave}), EF-Core-SQL-Befehle, Heartbeats und verschluckte Debug-Exceptions (F4; klare Trennung F1 vs.\ F5). \\
+\texttt{L5} & Maximal (Trace) & \texttt{Trace} / \texttt{Debug} & + Einzelartikel-/Mapping-Details und Framework-Debug; maximales Log-Volumen zur Prüfung von Rausch- und Context-Window-Effekten. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Automatisierte Fehlerdiagnose durch lokale LLMs}
+
+Statt einer rein manuellen Fehlersuche werden die exportierten Log-Zeitfenster derselben Läufe automatisiert an \textbf{lokale LLMs mit unterschiedlicher Parameteranzahl} übergeben (\texttt{llm-eval/evaluate.py} via Ollama bzw.\ OpenAI-kompatible lokale API). Um Architektur- und Trainingsunterschiede auszuschließen, wird innerhalb \textbf{derselben Modellfamilie} bei gleicher Quantisierung skaliert (z.\,B.\ \texttt{Qwen2.5} mit 1{,}5B, 3B, 7B, 14B und 32B Parametern, \texttt{temperature = 0}).
+
+Jedes Modell erhält denselben System-Prompt mit einer kurzen Architekturbeschreibung des eShop (ohne interne Fehler-IDs) sowie den Log-Auszug und muss ein striktes JSON-Schema zurückgeben:
+\begin{itemize}[nosep]
+    \item \texttt{fault\_detected} (bool): Wurde im Zeitfenster ein Fehler erkannt? (Auf \texttt{NONE}-Kontrollläufen misst dies direkt die \textbf{False-Positive- / Halluzinationsrate}.)
+    \item \texttt{suspected\_service}: Identifizierte Root-Cause-Komponente (z.\,B.\ \texttt{postgres}, \texttt{catalog-api}, \texttt{ordering-api}, \texttt{payment-processor}, \texttt{redis}, \texttt{basket-api}, \texttt{order-processor}, \texttt{none}).
+    \item \texttt{fault\_category}: Fehlerklasse (\texttt{db\_latency}, \texttt{service\_down}, \texttt{service\_hang}, \texttt{swallowed\_error}, \texttt{cpu\_bottleneck}, \texttt{cache\_unavailable}, \texttt{config\_error}, \texttt{none}).
+\end{itemize}
+
+Als \textbf{Full Match} gilt eine Diagnose genau dann, wenn Erkennung, Root-Cause-Dienst und Fehlerkategorie mit der Ground Truth übereinstimmen. Zusätzlich wird festgehalten, ob ein Log-Auszug das Kontextbudget (\texttt{max\_chars}) überschritten und gekürzt werden musste (\texttt{truncated}), um Informationsmangel sauber von Kontextüberlastung (Signal-to-Noise) zu trennen.
 
 % =============================================================================
 \clearpage
@@ -452,15 +409,15 @@ Die Regeln des Leitfadens stammen aus den Semantic Conventions \cite{otel_semcon
 % Fehlersteuerung
 \node[flt, text width=4.4cm] (fc) at (6.6,4.6) {\textbf{Fehlersteuerung (Skript)}\\Fehler + Stufe zufällig, verdeckte Notiz};
 % Telemetrie und Messung
-\node[tool, text width=2.4cm] (col) at (4,-2.9) {\textbf{OTel Collector}\\Spans/Logs zählen};
-\node[tool, text width=2.4cm] (be)  at (7.3,-2.9) {\textbf{Backend}\\Traces + Logs};
-\node[tool, text width=2.4cm] (cad) at (10.3,-2.9) {\textbf{cAdvisor}\\CPU, RAM je Container};
-\node[flt, text width=2.2cm, fill=hkared!30] (ana) at (0,-2.9) {\textbf{Auswertung}\\Skripte};
+\node[tool, text width=2.4cm] (col) at (4,-2.9) {\textbf{Grafana LGTM}\\OTLP $\rightarrow$ Loki};
+\node[tool, text width=2.4cm] (be)  at (7.3,-2.9) {\textbf{Log-Export}\\(\texttt{collect.py})};
+\node[tool, text width=2.4cm] (cad) at (10.3,-2.9) {\textbf{Ressourcen}\\CPU, RAM (\texttt{/proc})};
+\node[flt, text width=2.4cm, fill=hkared!30] (ana) at (0,-2.9) {\textbf{LLM-Eval}\\Ollama (\texttt{evaluate.py})};
 % Gruppen
 \begin{scope}[on background layer]
 \node[grp, fit={(cat)(pay)(tox)(pg)(mq)(2.7,3.25)}] (eshop) {};
 \end{scope}
-\node[font=\scriptsize\bfseries, anchor=north west] at ([xshift=3pt,yshift=-3pt]eshop.north west) {eShop (Docker Compose)};
+\node[font=\scriptsize\bfseries, anchor=north west] at ([xshift=3pt,yshift=-3pt]eshop.north west) {eShop (.NET Aspire)};
 % Pfeile Last
 \draw[->] (k6.east) -- ++(0.6,0) |- (cat.west);
 \draw[->] (k6.east) -- ++(0.6,0) |- (bas.west);
@@ -562,15 +519,16 @@ Warenkorb ändern, bestellen & Basket.API (gRPC), Ordering.API (REST) & ca.\ 20\
 \small
 \begin{tabularx}{\textwidth}{@{}l X X l@{}}
 \toprule
-\textbf{ID} & \textbf{Fehler} & \textbf{Eingebaut über} & \textbf{Vorbild} \\
+\textbf{ID} & \textbf{Fehler / Zustand} & \textbf{Eingebaut über} & \textbf{Vorbild} \\
 \midrule
-F1 & Datenbank langsam & Toxiproxy & RCAEval, OXN \\
-F2 & Basket.API ausgefallen & \texttt{docker stop} & RCAEval, OXN \\
-F3 & OrderProcessor hängt & \texttt{docker pause} & OXN \\
-F4 & Fehler in Geschäftslogik verschluckt & Feature-Flag & TrainTicket, RCAEval \\
-F5 & Dienst rechnet zu lange & Feature-Flag & RCAEval \\
-F6 & Redis nicht erreichbar & Toxiproxy & RCAEval \\
-F7 & falsche Konfiguration & Umgebungsvariable & TrainTicket \\
+NONE & Kontrolllauf (fehlerfrei) & kein Fehler (Prüfung auf False Positives) & Kontrollgruppe \\
+F1 & Datenbank langsam (300\,ms) & Toxiproxy (\texttt{postgres}) & RCAEval, OXN \\
+F2 & Basket.API ausgefallen & \texttt{aspire resource stop} / \texttt{docker stop} & RCAEval, OXN \\
+F3 & OrderProcessor hängt & \texttt{SIGSTOP} / \texttt{docker pause} & OXN \\
+F4 & Fehler in Geschäftslogik verschluckt & Feature-Flag (\texttt{Catalog.API}, nur Debug) & TrainTicket, RCAEval \\
+F5 & Dienst rechnet zu lange (300\,ms CPU) & Feature-Flag (\texttt{Ordering.API}) & RCAEval \\
+F6 & Redis nicht erreichbar & Toxiproxy (\texttt{redis} deaktiviert) & RCAEval \\
+F7 & falsche Konfiguration & \texttt{PaymentSucceeded=false} & TrainTicket \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -578,77 +536,45 @@ F7 & falsche Konfiguration & Umgebungsvariable & TrainTicket \\
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\fill[hkagray!20] (0,0) rectangle (4,0.6);
-\fill[hkared!25] (4,0) rectangle (13.5,0.6);
-\node[font=\scriptsize] at (2,0.3) {Normalbetrieb (2 min)};
-\node[font=\scriptsize] at (8.7,0.3) {Fehler aktiv};
+\fill[hkagray!20] (0,0) rectangle (3.5,0.6);
+\fill[hkared!25] (3.5,0) rectangle (9.5,0.6);
+\fill[hkagray!12] (9.5,0) rectangle (13.5,0.6);
+\node[font=\scriptsize] at (1.75,0.3) {Aufwärmen};
+\node[font=\scriptsize] at (6.5,0.3) {Messphase: Fehler aktiv + CPU/RAM-Sampling};
+\node[font=\scriptsize] at (11.5,0.3) {Cooldown + Loki-Export};
 \draw[->] (0,-0.2) -- (14,-0.2) node[right, font=\tiny] {Zeit};
 % Ereignisse
-\draw[hkared, very thick] (4,-0.35) -- (4,0.8);
-\node[font=\tiny, align=right, text=hkared, anchor=east] at (4.05,1.1) {Fehler an\\(zufälliger Zeitpunkt)};
-\draw[black, thick] (6.4,-0.35) -- (6.4,0.8);
-\node[font=\tiny, align=center] at (6.4,1.1) {Symptom\\\enquote{Bestellungen langsam}};
-\draw[decorate, decoration={brace, mirror, amplitude=5pt}] (6.4,-0.5) -- node[below=5pt, font=\tiny, align=center] {Diagnose nach Checkliste (max.\ 15 min)\\Schritte und Zeit werden gezählt} (12,-0.5);
-\draw[black, thick] (12.6,-0.35) -- (12.6,0.8);
-\node[font=\tiny, align=center] at (12.6,1.1) {Abgleich mit\\verdeckter Notiz};
-% Skript
-\node[fehlern, text width=3.4cm, font=\tiny, minimum height=7mm] (skr) at (1.7,2.3) {Skript: Fehler + Stufe zufällig, Notiz verdeckt};
-\draw[->, hkared, dashed] (skr.east) -| (4,1.45);
-\draw[->, hkared, dashed] (skr.east) -- (12.6,2.3) -- (12.6,1.45);
+\draw[hkared, very thick] (3.5,-0.35) -- (3.5,0.8);
+\node[font=\tiny, align=center, text=hkared] at (3.5,1.15) {Fehler ein\\(\texttt{fault.py})};
+\draw[black, thick] (9.5,-0.35) -- (9.5,0.8);
+\node[font=\tiny, align=center] at (9.5,1.15) {Fehler aus,\\Loki-Export};
+\draw[decorate, decoration={brace, mirror, amplitude=5pt}] (9.5,-0.45) -- node[below=5pt, font=\tiny, align=center] {Offline-Evaluation (\texttt{evaluate.py}):\\dieselben Logs an lokale LLMs (1.5B--32B) $\rightarrow$ JSON-Abgleich mit Ground Truth} (13.5,-0.45);
 \end{tikzpicture}
-\caption[Ablauf eines Fehlerversuchs]{Ablauf eines Fehlerversuchs nach dem Muster des Chaos Engineering \cite{basiri2016chaos}. Die diagnostizierende Person kennt den aktiven Fehler nicht.}
+\caption[Ablauf eines Fehlerversuchs]{Zweistufiger Ablauf: \texttt{collect.py} erfasst Ressourcen-Overhead und exportiert das Log-Fenster aus Loki; \texttt{evaluate.py} bewertet alle lokalen Modellgrößen reproduzierbar auf denselben Snapshots.}
 \label{fig:fehlerablauf}
 \end{figure}
 
 \subsection{Messung und Auswertung}
 
 \begin{kernaussage}
-Kosten werden von außen gemessen (k6, cAdvisor), nie aus den Traces selbst, denn S0 hat keine Traces.
+Speicher- und Rechenkapazität werden auf \textbf{zwei Ebenen} getrennt gemessen: (1)~Anwendungs-Overhead im laufenden eShop-Betrieb (im Vergleich zur Nullmessung \texttt{L0}) und (2)~Analysekosten der lokalen LLM-Inferenz.
 \end{kernaussage}
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}
-% Treppe der Varianten
-\begin{scope}
-\node[kopf] at (2.6,3.5) {vier Varianten je Stufe};
-\foreach \y/\t in {0/S0: ohne OpenTelemetry, 0.8/eingerichtet{,} nichts aufgezeichnet, 1.6/aufgezeichnet{,} nicht verschickt, 2.4/aufgezeichnet und verschickt}
-  \node[draw=black!60, fill=white, font=\tiny, minimum width=4.4cm, minimum height=5mm, anchor=west] at (0,\y) {\t};
-\foreach \y/\t/\c in {0.4/Einrichten/hkagray!40, 1.2/Aufzeichnen/hkared!40, 2.0/Versenden/hkared!80}
-  \node[font=\tiny, anchor=west, fill=\c, inner sep=2pt] at (4.7,\y) {$\Delta$ \t};
-\end{scope}
-% schematische gestapelte Balken
-\begin{scope}[xshift=8.6cm]
-\node[kopf] at (2.6,3.5) {erwartete Form (schematisch, keine Daten)};
-\draw[->] (0,0) -- (4.8,0);
-\draw[->] (0,0) -- (0,3) node[left, font=\tiny] {Overhead};
-\foreach \x/\a/\b/\c/\l in {0.6/0.15/0.25/0.5/S1, 2.0/0.15/0.5/0.9/S2, 3.4/0.15/1.1/1.4/S3} {
-  \fill[hkagray!40] (\x,0) rectangle (\x+0.8,\a);
-  \fill[hkared!40] (\x,\a) rectangle (\x+0.8,\a+\b);
-  \fill[hkared!80] (\x,\a+\b) rectangle (\x+0.8,\a+\b+\c);
-  \node[below, font=\tiny] at (\x+0.4,0) {\l};
-}
-\end{scope}
-\end{tikzpicture}
-\caption[Zerlegung der Kosten]{Zerlegung der Kosten wie bei Nõu et al.\ \cite{nou2025tracing}. Die Differenz zweier benachbarter Varianten ergibt den Anteil einer Phase.}
-\label{fig:zerlegung}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[x=1.5cm, y=0.5cm]
+\begin{tikzpicture}[x=1.45cm, y=0.5cm]
 \newcommand{\zelle}[3]{%
   \ifcase#3 \def\fc{white}\def\tx{nein}\or \def\fc{hkared!20}\def\tx{teils}\or \def\fc{hkared!60}\def\tx{ja}\fi
   \fill[fill=\fc] (#1,-#2) rectangle (#1+1,-#2-1); \draw[black!40] (#1,-#2) rectangle (#1+1,-#2-1);
   \node[font=\tiny] at (#1+0.5,-#2-0.5) {\tx};}
-\foreach \s [count=\i from 0] in {S1,S2,S3} \node[kopf] at (\i+1.5,0.5) {\s};
+\foreach \s [count=\i from 0] in {L1,L2,L3,L4,L5} \node[kopf] at (\i+1.5,0.5) {\s};
 \foreach \f/\n [count=\j from 0] in {F1/DB langsam,F2/Dienst aus,F3/Prozessor hängt,F4/Logik verschluckt,F5/Rechenlast,F6/Redis weg,F7/Konfiguration}
   \node[font=\tiny, anchor=east] at (1,-\j-0.5) {\f\ \n};
-\foreach \j/\a/\b/\c in {0/2/2/2, 1/2/2/2, 2/0/1/1, 3/0/2/2, 4/1/2/2, 5/2/2/2, 6/1/1/1}
-  {\zelle{1}{\j}{\a}\zelle{2}{\j}{\b}\zelle{3}{\j}{\c}}
-\node[font=\tiny, align=left, anchor=west, text=hkagray] at (4.3,-3.5) {Zelle = Ursache gefunden?\\Erhoben automatisch (FC/OFO \cite{borges2024oxn})\\und durch Menschen (\cite{zhou2021trainticket}).\\[3pt]Hier: \textbf{erwartetes} Muster,\\keine Messdaten.};
+\foreach \j/\a/\b/\c/\d/\e in {0/0/1/1/2/2, 1/2/2/2/2/2, 2/0/0/1/2/1, 3/0/0/0/2/1, 4/0/1/1/2/2, 5/2/2/2/2/2, 6/0/0/2/2/2}
+  {\zelle{1}{\j}{\a}\zelle{2}{\j}{\b}\zelle{3}{\j}{\c}\zelle{4}{\j}{\d}\zelle{5}{\j}{\e}}
+\node[font=\tiny, align=left, anchor=west, text=hkagray] at (6.3,-3.5) {Zelle = Root Cause erkannt?\\Gemessen je LLM-Größe\\(Full Match, Service,\\Kategorie, FP-Rate).\\[3pt]Hier: \textbf{erwartetes} Muster\\(bei L5 ggf.\ Rückgang\\durch Log-Rauschen).};
 \end{tikzpicture}
-\caption[Ergebnis-Matrix Nutzen]{Form des Ergebnisses für den Nutzen. Zusammen mit Abbildung~\ref{fig:zerlegung} zeigt sie je Stufe, was sie kostet und was sie bringt.}
+\caption[Ergebnis-Matrix Nutzen]{Form des Ergebnisses für die Fehlerdiagnose je Granularitätsstufe (\texttt{L1}--\texttt{L5}). Für jedes lokale LLM entsteht eine eigene Matrix, die mit den Ressourcenkosten abgewogen wird.}
 \label{fig:matrix}
 \end{figure}
 
@@ -656,10 +582,11 @@ Kosten werden von außen gemessen (k6, cAdvisor), nie aus den Traces selbst, den
 \small
 \begin{tabularx}{\textwidth}{@{}l X@{}}
 \toprule
-\textbf{Kosten} & Latenz p50/p95/p99 (k6), max.\ Durchsatz, CPU und RAM (cAdvisor), Spans/Logs/Bytes pro Anfrage (Collector) \\
-\textbf{Nutzen} & Fault Coverage und OFO (automatisch), gefunden ja/nein, Schritte, Zeit (Mensch) \\
-\textbf{Gültigkeit} & Fehlerquote $<$ 1\,\%, Rate erreicht, Lastgenerator nicht ausgelastet, keine verworfenen Spans \\
-\textbf{Statistik} & $\ge$ 10 Läufe in zufälliger Reihenfolge \offen{im Pilot bestätigen}, ein Lauf = ein Datenpunkt, Median mit Konfidenzintervall, Mann-Whitney-U und Cliff's Delta \cite{georges2007rigorous,kalibera2013rigorous} \\
+\textbf{Kosten (Anwendung)} & CPU-Auslastung (\%) und RAM (RSS MiB) je Service via \texttt{/proc}, HTTP-Latenz p50/p95/p99 (k6), Log-Volumen (Zeilen/s, Bytes/s, Bytes/Request aus Loki) \\
+\textbf{Kosten (LLM-Analyse)} & Input-/Output-Tokens, Inferenzdauer (ms), Tokens/s, VRAM-Belegung (MiB via Ollama \texttt{/api/ps}), Anteil gekürzter Prompts (\texttt{truncated}) \\
+\textbf{Diagnosequalität} & Detection Accuracy, Service-Lokalisierung, Fehlerkategorie, Full Match (\%), False-Positive-Rate auf \texttt{NONE}-Läufen, JSON-Validität \\
+\textbf{Gültigkeit} & Kontrollläufe (\texttt{NONE}): HTTP-Fehler $\le$ 1\,\%, Zielrate erreicht (\texttt{dropped\_iterations = 0}); alle Modelle testen exakt dieselben exportierten Log-Snapshots \\
+\textbf{Statistik} & Wiederholungen je Kombination (\texttt{--repeats}), Median mit Konfidenzintervall, Mann-Whitney-U und Cliff's Delta für Overhead-Vergleiche \cite{georges2007rigorous,kalibera2013rigorous} \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -671,14 +598,10 @@ Kosten werden von außen gemessen (k6, cAdvisor), nie aus den Traces selbst, den
 \small
 \begin{tabularx}{\textwidth}{@{}X l l@{}}
 \toprule
-\textbf{Versuchsblock} & \textbf{Läufe} & \textbf{Frage} \\
+\textbf{Versuchsblock} & \textbf{Umfang} & \textbf{Frage} \\
 \midrule
-S0--S3 $\times$ 3 Lastniveaus $\times$ 10 & 120 & FF1 \\
-Zerlegung S1--S3 $\times$ 2 Zusatzvarianten $\times$ 10 (50\,\% Last) & 60 & FF2 \\
-4 Erfassungsformen $\times$ 10 (50\,\% Last) & 40 & FF4 \\
-7 Fehler $\times$ 4 Stufen, mehrfach & \offen{offen} & FF3 \\
-\midrule
-\textbf{Leistungsmessung gesamt} & \textbf{220} $\approx$ \textbf{30\,h} & \\
+Datenerfassung (\texttt{collect.py}): 6 Stufen (\texttt{L0}--\texttt{L5}) $\times$ 8 Fälle (\texttt{NONE}, \texttt{F1}--\texttt{F7}) $\times$ $r$ Wiederholungen & $48 \cdot r$ Läufe & FF1, FF2 \\
+LLM-Benchmark (\texttt{evaluate.py}): alle Snapshots $\times$ $m$ Modellgrößen (z.\,B.\ 1{,}5B, 3B, 7B, 14B, 32B) & $48 \cdot r \cdot m$ Diagnosen & FF2, FF3, FF4 \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -689,15 +612,16 @@ Zerlegung S1--S3 $\times$ 2 Zusatzvarianten $\times$ 10 (50\,\% Last) & 60 & FF2
 \toprule
 \textbf{Risiko \cite{wohlin2012experimentation}} & \textbf{Gegenmaßnahme} \\
 \midrule
-eigene Bewertung der eigenen Methodik & R1--R3, verdeckte Fehlerauswahl, OXN-Metriken \\
-Lerneffekt bei der Diagnose & zufällige Reihenfolge, Varianten je Fehler, zweite Person \\
-nur eShop und .NET & ausdrücklich benennen, optional zweites System \\
-Messrauschen & eigener Rechner, getrennte CPU-Kerne, Wiederholungen \\
+Signal-to-Noise / Context-Window-Überlauf bei L4/L5 & Kontextbudget explizit festlegen (\texttt{max\_chars}), \texttt{truncated}-Flag getrennt auswerten \\
+Halluzinationen / False Positives kleiner LLMs & Kontrollläufe ohne Fehler (\texttt{NONE}) mitführen und False-Positive-Rate separat berichten \\
+Vermischung von Modellfamilie und Parameterzahl & Skalierung innerhalb derselben Modellfamilie (z.\,B.\ Qwen2.5) bei konstanter Quantisierung \\
+LLM-Nichtdeterminismus & \texttt{temperature = 0}, striktes JSON-Schema, Wiederholungen je Konfiguration \\
+Messrauschen bei CPU/RAM/Latenz & dedizierter Rechner, Aufwärmphase, Referenzmessung \texttt{L0} vor/zwischen den Läufen \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-\textbf{Zur Abstimmung:} Blazor statt Angular in eShop? OXN als Werkzeug wiederverwenden? Analyse-Backend (Jaeger oder Tempo und Loki)? Zweite Person für die Diagnose?
+\textbf{Offene Punkte zur Abstimmung:} Konkrete Modellfamilie und Parametergrößen entsprechend der verfügbaren GPU/VRAM; Anzahl der Wiederholungen $r$ und k6-Lastniveau (\texttt{RATE}) nach dem Pilotlauf.
 
 \printbibliography[heading=bibintoc, title={Literaturverzeichnis}]
 

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
@@ -47,6 +47,13 @@ public static partial class Extensions
         if (!string.IsNullOrEmpty(faultsFile))
         {
             builder.Configuration.AddJsonFile(faultsFile, optional: true, reloadOnChange: true);
+        }
+
+        // Log-Granularität (Projektarbeit): Stufen L0–L5 zur Laufzeit umschaltbar (überschreibt appsettings*.json).
+        var loggingFile = Environment.GetEnvironmentVariable("LOGGING_FILE");
+        if (!string.IsNullOrEmpty(loggingFile))
+        {
+            builder.Configuration.AddJsonFile(loggingFile, optional: true, reloadOnChange: true);
         }
 
         // Default health checks assume the event bus and self health checks
@@ -156,6 +163,9 @@ public static partial class Extensions
 
     public static WebApplication MapDefaultEndpoints(this WebApplication app)
     {
+        // Strukturiertes Request-Logging für die Granularitätsstufen L0–L5
+        app.UseGranularRequestLogging();
+
         // Uncomment the following line to enable the Prometheus endpoint (requires the OpenTelemetry.Exporter.Prometheus.AspNetCore package)
         // app.MapPrometheusScrapingEndpoint();
 

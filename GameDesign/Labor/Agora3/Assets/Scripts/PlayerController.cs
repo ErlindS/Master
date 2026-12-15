@@ -42,8 +42,11 @@ public class BallGameLogic : MonoBehaviour
     public int Highscore { get; private set; }
     public int HappyPoliticians { get; private set; }
     public int HappyCitizens { get; private set; }
-    public int HappyBankers { get; private set; }
+    public int HappyEntrepreneurs { get; private set; }
     public bool IsPaused { get; set; }
+
+    // Ein Skillpunkt wurde gutgeschrieben oder ausgegeben
+    public event System.Action SkillsChanged;
 
     // Karten-Boosts aus dem Runden-Shop
     private float cardSaleBonus;
@@ -51,20 +54,127 @@ public class BallGameLogic : MonoBehaviour
     private float cardBuyDiscount;
     public float PatienceMultiplier { get; private set; } = 1f;
     public float BallSpeedMultiplier { get; private set; } = 1f;
-    public float PopulationBuffMultiplier { get; private set; } = 1f;
     public float WallSpawnChanceMultiplier { get; private set; } = 1f;
     public int ExtraTipBonus { get; private set; }
     public int ExtraFactoryStock { get; private set; }
+    // Aufschlag auf den Einkauf (z. B. Schmiergeld bei "Korruption")
+    public float BuyMarkup { get; private set; } = 1f;
 
-    // Boni durch zufriedene Käufer (* PopulationBuffMultiplier) + gekaufte Aktionskarten:
-    //   Politiker (blau): Steuer runter -> Verkauf bringt mehr ein (+15%) & Einkauf etwas günstiger (-8%)
-    //   Bürger    (rot):  Maschinen produzieren & Kombinieren schneller (+20% Tempo)
-    //   Bänker    (grün): Waren billiger einkaufen (-20% Einkaufspreis)
-    public float SaleMultiplier => 1f + HappyPoliticians * 0.15f * PopulationBuffMultiplier + cardSaleBonus;
-    public float SpeedMultiplier => Mathf.Min(4.5f, 1f + HappyCitizens * 0.20f * PopulationBuffMultiplier + cardSpeedBonus);
-    public float BuyDiscount01 => Mathf.Min(0.85f,
-        (HappyBankers * 0.20f + Mathf.Min(0.32f, HappyPoliticians * 0.08f)) * PopulationBuffMultiplier + cardBuyDiscount);
-    public float BuyMultiplier => 1f - BuyDiscount01;
+    // Käufer geben keine automatischen Buffs mehr – sie bringen Skillpunkte.
+    // Alle Vorteile kommen aus gekauften Aktionskarten und freigeschalteten Skills.
+    public float SaleMultiplier => 1f + cardSaleBonus;
+    public float SpeedMultiplier => Mathf.Min(4.5f, 1f + cardSpeedBonus);
+    public float BuyDiscount01 => Mathf.Min(0.85f, cardBuyDiscount);
+    public float BuyMultiplier => (1f - BuyDiscount01) * BuyMarkup;
+
+
+    // ---------- Skilltree ----------
+    // Verfügbare und bereits ausgegebene Punkte je Ast + freigeschaltete Knoten
+    private readonly Dictionary<TradeCatalog.CustomerType, int> skillPoints =
+        new Dictionary<TradeCatalog.CustomerType, int>();
+    private readonly Dictionary<TradeCatalog.CustomerType, int> skillSpent =
+        new Dictionary<TradeCatalog.CustomerType, int>();
+    private readonly HashSet<SkillTree.SkillId> unlockedSkills = new HashSet<SkillTree.SkillId>();
+    // Kunden seit der letzten Punktevergabe (wird am Rundenende abgerechnet)
+    private readonly Dictionary<TradeCatalog.CustomerType, int> servedThisRound =
+        new Dictionary<TradeCatalog.CustomerType, int>();
+
+    public int SkillPointsOf(TradeCatalog.CustomerType tree) =>
+        skillPoints.TryGetValue(tree, out int v) ? v : 0;
+
+    public int SkillSpentIn(TradeCatalog.CustomerType tree) =>
+        skillSpent.TryGetValue(tree, out int v) ? v : 0;
+
+    public int ServedThisRound(TradeCatalog.CustomerType tree) =>
+        servedThisRound.TryGetValue(tree, out int v) ? v : 0;
+
+    public bool IsSkillUnlocked(SkillTree.SkillId id) => unlockedSkills.Contains(id);
+
+    public void AddSkillPoints(TradeCatalog.CustomerType tree, int amount)
+    {
+        if (amount == 0) return;
+        skillPoints[tree] = Mathf.Max(0, SkillPointsOf(tree) + amount);
+        SkillsChanged?.Invoke();
+        RefreshUi();
+    }
+
+    // Rundenabrechnung: je bedientem Kunden ein Punkt im passenden Ast,
+    // bei einseitigem Spiel zusätzlich ein Fokus-Bonuspunkt.
+    public void AwardRoundSkillPoints()
+    {
+        foreach (TradeCatalog.CustomerProfile profile in TradeCatalog.CustomerProfiles)
+        {
+            int served = ServedThisRound(profile.type);
+            if (served <= 0) continue;
+            int gain = served;
+            if (served >= SkillTree.FocusThreshold) gain += SkillTree.FocusBonusPoints;
+            skillPoints[profile.type] = SkillPointsOf(profile.type) + gain;
+        }
+        servedThisRound.Clear();
+        SkillsChanged?.Invoke();
+        RefreshUi();
+    }
+
+    // Reicht die Stufe (genug Punkte im Ast ausgegeben) und sind genug Punkte da?
+    public bool IsSkillTierOpen(SkillTree.SkillNode node) =>
+        node != null && SkillSpentIn(node.tree) >= SkillTree.RequiredSpent(node.tier);
+
+    public bool CanUnlockSkill(SkillTree.SkillNode node) =>
+        node != null && !IsGameOver && !IsSkillUnlocked(node.id)
+        && IsSkillTierOpen(node) && SkillPointsOf(node.tree) >= node.cost;
+
+    public bool TryUnlockSkill(SkillTree.SkillNode node)
+    {
+        if (!CanUnlockSkill(node)) return false;
+
+        skillPoints[node.tree] = SkillPointsOf(node.tree) - node.cost;
+        skillSpent[node.tree] = SkillSpentIn(node.tree) + node.cost;
+        unlockedSkills.Add(node.id);
+        ApplySkillEffect(node.id);
+
+        SkillsChanged?.Invoke();
+        RefreshUi();
+        BonusesChanged?.Invoke();
+        return true;
+    }
+
+    void ApplySkillEffect(SkillTree.SkillId id)
+    {
+        switch (id)
+        {
+            // Bürger (rot)
+            case SkillTree.SkillId.Nachfrage:          cardSaleBonus += 0.15f; break;
+            case SkillTree.SkillId.Massenproduktion:   cardSpeedBonus += 0.20f; break;
+            case SkillTree.SkillId.Kaufrausch:         ExtraTipBonus += 4; break;
+            case SkillTree.SkillId.Bevoelkerungswachstum: maxInventory += 1; break;
+            case SkillTree.SkillId.Wegwerfgesellschaft:
+                cardSaleBonus += 0.35f;
+                WallSpawnChanceMultiplier *= 1.50f;   // Konsum macht Müll
+                break;
+
+            // Politiker (blau)
+            case SkillTree.SkillId.Steuersenkung:      cardBuyDiscount += 0.12f; break;
+            case SkillTree.SkillId.Buerokratieabbau:   PatienceMultiplier += 0.25f; break;
+            case SkillTree.SkillId.Subvention:         ExtraFactoryStock += 1; break;
+            case SkillTree.SkillId.Lobbyismus:         cardSaleBonus += 0.25f; break;
+            case SkillTree.SkillId.Korruption:
+                lives += 2;
+                WallSpawnChanceMultiplier *= 0.60f;
+                BuyMarkup *= 1.15f;                   // Schmiergeld verteuert alles
+                break;
+
+            // Unternehmer (grün)
+            case SkillTree.SkillId.Einkaufsmacht:      cardBuyDiscount += 0.15f; break;
+            case SkillTree.SkillId.Logistik:           BallSpeedMultiplier += 0.20f; break;
+            case SkillTree.SkillId.Lagerhaltung:       maxInventory += 1; break;
+            case SkillTree.SkillId.Automatisierung:    cardSpeedBonus += 0.30f; break;
+            case SkillTree.SkillId.Monopol:
+                cardBuyDiscount += 0.30f;
+                cardSaleBonus += 0.20f;
+                PatienceMultiplier = Mathf.Max(0.3f, PatienceMultiplier - 0.20f);
+                break;
+        }
+    }
 
     private const string HighscoreKey = "Agora3_Highscore";
 
@@ -90,10 +200,9 @@ public class BallGameLogic : MonoBehaviour
     private Transform orbit;
     private Material baseMaterial;
 
-    // Drei visuelle Käufer-Anzeigen (jeweils 3 Rechtecke: Politiker, Bürger, Bänker)
-    private const int BuyerSlotsPerType = 3;
-    private readonly Image[,] buyerSlotFills = new Image[3, BuyerSlotsPerType];
-    private static readonly Color EmptySlotFillColor = new Color(0.10f, 0.12f, 0.16f, 0.85f);
+    // Skillpunkte-Anzeige: eine Zeile je Ast (Politiker, Bürger, Unternehmer)
+    private readonly TextMeshProUGUI[] skillPointLabels = new TextMeshProUGUI[3];
+    private static readonly Color NoPointsColor = new Color(0.45f, 0.48f, 0.55f, 1f);
 
     void Awake()
     {
@@ -244,7 +353,11 @@ public class BallGameLogic : MonoBehaviour
             case TradeCatalog.BoostKind.RestoreReputation:       lives += 1; break;
             case TradeCatalog.BoostKind.FactoryStorage:          ExtraFactoryStock += 1; break;
             case TradeCatalog.BoostKind.FewerWallSpawns:         WallSpawnChanceMultiplier *= 0.60f; break;
-            case TradeCatalog.BoostKind.StrongerPopulationBuffs: PopulationBuffMultiplier += 0.50f; break;
+            case TradeCatalog.BoostKind.ExtraSkillPoint:
+                foreach (TradeCatalog.CustomerProfile p in TradeCatalog.CustomerProfiles)
+                    skillPoints[p.type] = SkillPointsOf(p.type) + 1;
+                SkillsChanged?.Invoke();
+                break;
         }
 
         RefreshUi();
@@ -266,10 +379,11 @@ public class BallGameLogic : MonoBehaviour
         }
         switch (customerType)
         {
-            case TradeCatalog.CustomerType.Politician: HappyPoliticians++; break;
-            case TradeCatalog.CustomerType.Citizen:    HappyCitizens++;    break;
-            case TradeCatalog.CustomerType.Banker:     HappyBankers++;     break;
+            case TradeCatalog.CustomerType.Politician:   HappyPoliticians++;   break;
+            case TradeCatalog.CustomerType.Citizen:      HappyCitizens++;      break;
+            case TradeCatalog.CustomerType.Entrepreneur: HappyEntrepreneurs++; break;
         }
+        servedThisRound[customerType] = ServedThisRound(customerType) + 1;
         InventoryChanged();
         BonusesChanged?.Invoke();
         if (!endlessRounds && Coins >= coinsToWin) EndGame(true);
@@ -311,55 +425,51 @@ public class BallGameLogic : MonoBehaviour
         RefreshUi();
     }
 
+    // Zeigt oben links, wie viele Skillpunkte in jedem Ast bereitliegen
     void CreateBuyerMetersUi()
     {
         Canvas canvas = countText != null ? countText.canvas : FindAnyObjectByType<Canvas>();
         if (canvas == null) return;
 
-        GameObject root = new GameObject("BuyerMeters", typeof(RectTransform));
+        GameObject root = new GameObject("SkillPointMeters", typeof(RectTransform));
         root.transform.SetParent(canvas.transform, false);
         RectTransform rootRt = root.GetComponent<RectTransform>();
         rootRt.anchorMin = rootRt.anchorMax = rootRt.pivot = new Vector2(0f, 1f);
         rootRt.anchoredPosition = new Vector2(18f, -64f);
-        rootRt.sizeDelta = new Vector2(160f, 120f);
+        rootRt.sizeDelta = new Vector2(220f, 110f);
 
-        TradeCatalog.CustomerType[] types =
+        const float rowH = 26f;
+        const float chip = 14f;
+
+        for (int row = 0; row < TradeCatalog.CustomerProfiles.Count; row++)
         {
-            TradeCatalog.CustomerType.Politician,
-            TradeCatalog.CustomerType.Citizen,
-            TradeCatalog.CustomerType.Banker
-        };
+            TradeCatalog.CustomerProfile profile = TradeCatalog.CustomerProfiles[row];
 
-        const float slotW = 36f;
-        const float slotH = 22f;
-        const float gapX = 8f;
-        const float gapY = 10f;
-        const float border = 3f;
+            GameObject chipGo = new GameObject($"Chip_{profile.name}", typeof(RectTransform), typeof(Image));
+            chipGo.transform.SetParent(root.transform, false);
+            RectTransform chipRt = chipGo.GetComponent<RectTransform>();
+            chipRt.anchorMin = chipRt.anchorMax = chipRt.pivot = new Vector2(0f, 1f);
+            chipRt.anchoredPosition = new Vector2(0f, -row * rowH - 5f);
+            chipRt.sizeDelta = new Vector2(chip, chip);
+            Image chipImg = chipGo.GetComponent<Image>();
+            chipImg.color = profile.color;
+            chipImg.raycastTarget = false;
 
-        for (int row = 0; row < types.Length; row++)
-        {
-            Color typeColor = TradeCatalog.ProfileOf(types[row]).color;
-            for (int col = 0; col < BuyerSlotsPerType; col++)
-            {
-                GameObject frame = new GameObject($"BuyerSlot_{row}_{col}", typeof(RectTransform), typeof(Image));
-                frame.transform.SetParent(root.transform, false);
-                RectTransform frameRt = frame.GetComponent<RectTransform>();
-                frameRt.anchorMin = frameRt.anchorMax = frameRt.pivot = new Vector2(0f, 1f);
-                frameRt.anchoredPosition = new Vector2(col * (slotW + gapX), -row * (slotH + gapY));
-                frameRt.sizeDelta = new Vector2(slotW, slotH);
-                frame.GetComponent<Image>().color = typeColor;
-
-                GameObject inner = new GameObject("Fill", typeof(RectTransform), typeof(Image));
-                inner.transform.SetParent(frame.transform, false);
-                RectTransform innerRt = inner.GetComponent<RectTransform>();
-                innerRt.anchorMin = Vector2.zero;
-                innerRt.anchorMax = Vector2.one;
-                innerRt.offsetMin = new Vector2(border, border);
-                innerRt.offsetMax = new Vector2(-border, -border);
-                Image fillImg = inner.GetComponent<Image>();
-                fillImg.color = EmptySlotFillColor;
-                buyerSlotFills[row, col] = fillImg;
-            }
+            GameObject labelGo = new GameObject($"Label_{profile.name}", typeof(RectTransform));
+            labelGo.transform.SetParent(root.transform, false);
+            RectTransform labelRt = labelGo.GetComponent<RectTransform>();
+            labelRt.anchorMin = labelRt.anchorMax = labelRt.pivot = new Vector2(0f, 1f);
+            labelRt.anchoredPosition = new Vector2(chip + 8f, -row * rowH);
+            labelRt.sizeDelta = new Vector2(200f, 24f);
+            TextMeshProUGUI label = labelGo.AddComponent<TextMeshProUGUI>();
+            label.alignment = TextAlignmentOptions.Left;
+            label.fontSize = 17f;
+            label.richText = true;
+            label.raycastTarget = false;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.outlineWidth = 0.15f;
+            label.outlineColor = Color.black;
+            skillPointLabels[row] = label;
         }
     }
 
@@ -368,23 +478,14 @@ public class BallGameLogic : MonoBehaviour
         if (countText != null)
             countText.text = $"<b>Geld:</b> <color=#FFD94A>{Coins} G</color>";
 
-        int[] counts = { HappyPoliticians, HappyCitizens, HappyBankers };
-        TradeCatalog.CustomerType[] types =
+        for (int row = 0; row < skillPointLabels.Length && row < TradeCatalog.CustomerProfiles.Count; row++)
         {
-            TradeCatalog.CustomerType.Politician,
-            TradeCatalog.CustomerType.Citizen,
-            TradeCatalog.CustomerType.Banker
-        };
-
-        for (int row = 0; row < types.Length; row++)
-        {
-            Color filledColor = TradeCatalog.ProfileOf(types[row]).color;
-            for (int col = 0; col < BuyerSlotsPerType; col++)
-            {
-                Image img = buyerSlotFills[row, col];
-                if (img == null) continue;
-                img.color = col < counts[row] ? filledColor : EmptySlotFillColor;
-            }
+            TextMeshProUGUI label = skillPointLabels[row];
+            if (label == null) continue;
+            TradeCatalog.CustomerProfile profile = TradeCatalog.CustomerProfiles[row];
+            int points = SkillPointsOf(profile.type);
+            label.color = points > 0 ? profile.color : NoPointsColor;
+            label.text = $"{profile.name} <b>{points}</b> SP";
         }
     }
 

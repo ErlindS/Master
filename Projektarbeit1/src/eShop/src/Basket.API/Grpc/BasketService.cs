@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 using eShop.Basket.API.Repositories;
 using eShop.Basket.API.Extensions;
 using eShop.Basket.API.Model;
@@ -41,6 +41,7 @@ public class BasketService(
             ThrowNotAuthenticated();
         }
 
+        var start = System.Diagnostics.Stopwatch.GetTimestamp();
         if (logger.IsEnabled(LogLevel.Debug))
         {
             logger.LogDebug("Begin UpdateBasket call from method {Method} for basket id {Id}", context.Method, userId);
@@ -51,6 +52,14 @@ public class BasketService(
         if (response is null)
         {
             ThrowBasketDoesNotExist(userId);
+        }
+
+        if (logger.IsEnabled(LogLevel.Information))
+        {
+            var elapsedMs = System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            logger.LogInformation(
+                "Updated basket for user {UserId} with {ItemCount} items in {ElapsedMs:F1} ms",
+                userId, response.Items.Count, elapsedMs);
         }
 
         return MapToCustomerBasketResponse(response);
