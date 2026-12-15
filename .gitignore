@@ -57,3 +57,11 @@ WissenschaftstheorieUndEthik/wissenschaftstheorie/Wissenschaftstheorie Buch.pdf
 # .NET-Projekte in Projektarbeit1 nicht ignorieren
 !Projektarbeit1/*/.csproj
 !Projektarbeit1/*/.sln
+
+# Aktuell (greift nicht):
+!Projektarbeit1/*/.csproj
+!Projektarbeit1/*/.sln
+
+# Korrekt:
+!Projektarbeit1/**/*.csproj
+!Projektarbeit1/**/*.sln
