@@ -90,6 +90,8 @@ public class BallGameLogic : MonoBehaviour
 
     public bool IsSkillUnlocked(SkillTree.SkillId id) => unlockedSkills.Contains(id);
 
+    public HashSet<SkillTree.SkillId> UnlockedSkills => unlockedSkills;
+
     public void AddSkillPoints(TradeCatalog.CustomerType tree, int amount)
     {
         if (amount == 0) return;
@@ -142,36 +144,65 @@ public class BallGameLogic : MonoBehaviour
     {
         switch (id)
         {
-            // Bürger (rot)
-            case SkillTree.SkillId.Nachfrage:          cardSaleBonus += 0.15f; break;
-            case SkillTree.SkillId.Massenproduktion:   cardSpeedBonus += 0.20f; break;
-            case SkillTree.SkillId.Kaufrausch:         ExtraTipBonus += 4; break;
+            // ---------- Bürger (rot) ----------
+            case SkillTree.SkillId.Nachfrage:             cardSaleBonus += 0.15f; break;
+            case SkillTree.SkillId.Massenproduktion:      cardSpeedBonus += 0.20f; break;
+            case SkillTree.SkillId.Trend:                 ExtraTipBonus += 2; break;
+            case SkillTree.SkillId.Mundpropaganda:        PatienceMultiplier += 0.20f; break;
+            case SkillTree.SkillId.Kaufrausch:            ExtraTipBonus += 4; break;
             case SkillTree.SkillId.Bevoelkerungswachstum: maxInventory += 1; break;
+            case SkillTree.SkillId.Werbekampagne:         cardSaleBonus += 0.25f; break;
+            case SkillTree.SkillId.Nachtschicht:          cardSpeedBonus += 0.35f; break;
             case SkillTree.SkillId.Wegwerfgesellschaft:
                 cardSaleBonus += 0.35f;
                 WallSpawnChanceMultiplier *= 1.50f;   // Konsum macht Müll
                 break;
+            case SkillTree.SkillId.Billigimport:
+                cardBuyDiscount += 0.25f;
+                ExtraTipBonus += 2;
+                WallSpawnChanceMultiplier *= 1.25f;
+                break;
 
-            // Politiker (blau)
+            // ---------- Politiker (blau) ----------
             case SkillTree.SkillId.Steuersenkung:      cardBuyDiscount += 0.12f; break;
             case SkillTree.SkillId.Buerokratieabbau:   PatienceMultiplier += 0.25f; break;
+            case SkillTree.SkillId.Amtsbonus:          GainReputation(1); break;
+            case SkillTree.SkillId.Konjunkturpaket:
+                cardSaleBonus += 0.10f;
+                cardBuyDiscount += 0.05f;
+                break;
             case SkillTree.SkillId.Subvention:         ExtraFactoryStock += 1; break;
             case SkillTree.SkillId.Lobbyismus:         cardSaleBonus += 0.25f; break;
+            case SkillTree.SkillId.Infrastruktur:      WallSpawnChanceMultiplier *= 0.60f; break;
+            case SkillTree.SkillId.Verwaltungsreform:  PatienceMultiplier += 0.30f; break;
             case SkillTree.SkillId.Korruption:
-                lives += 2;
+                GainReputation(2);
                 WallSpawnChanceMultiplier *= 0.60f;
                 BuyMarkup *= 1.15f;                   // Schmiergeld verteuert alles
                 break;
+            case SkillTree.SkillId.Notstandsgesetz:
+                cardSaleBonus += 0.50f;
+                PatienceMultiplier = Mathf.Max(0.3f, PatienceMultiplier - 0.25f);
+                break;
 
-            // Unternehmer (grün)
-            case SkillTree.SkillId.Einkaufsmacht:      cardBuyDiscount += 0.15f; break;
-            case SkillTree.SkillId.Logistik:           BallSpeedMultiplier += 0.20f; break;
-            case SkillTree.SkillId.Lagerhaltung:       maxInventory += 1; break;
-            case SkillTree.SkillId.Automatisierung:    cardSpeedBonus += 0.30f; break;
+            // ---------- Unternehmer (grün) ----------
+            case SkillTree.SkillId.Einkaufsmacht:   cardBuyDiscount += 0.15f; break;
+            case SkillTree.SkillId.Logistik:        BallSpeedMultiplier += 0.20f; break;
+            case SkillTree.SkillId.Skaleneffekt:    cardSaleBonus += 0.15f; break;
+            case SkillTree.SkillId.JustInTime:      ExtraFactoryStock += 1; break;
+            case SkillTree.SkillId.Lagerhaltung:    maxInventory += 1; break;
+            case SkillTree.SkillId.Automatisierung: cardSpeedBonus += 0.30f; break;
+            case SkillTree.SkillId.Fuhrpark:        BallSpeedMultiplier += 0.35f; break;
+            case SkillTree.SkillId.Rabattvertrag:   cardBuyDiscount += 0.25f; break;
             case SkillTree.SkillId.Monopol:
                 cardBuyDiscount += 0.30f;
                 cardSaleBonus += 0.20f;
                 PatienceMultiplier = Mathf.Max(0.3f, PatienceMultiplier - 0.20f);
+                break;
+            case SkillTree.SkillId.Outsourcing:
+                cardBuyDiscount += 0.35f;
+                cardSpeedBonus += 0.25f;
+                lives = Mathf.Max(1, lives - 1);      // Skandale kosten Ansehen
                 break;
         }
     }
@@ -203,6 +234,17 @@ public class BallGameLogic : MonoBehaviour
     // Skillpunkte-Anzeige: eine Zeile je Ast (Politiker, Bürger, Unternehmer)
     private readonly TextMeshProUGUI[] skillPointLabels = new TextMeshProUGUI[3];
     private static readonly Color NoPointsColor = new Color(0.45f, 0.48f, 0.55f, 1f);
+
+    // Ruf-Anzeige: eine Reihe Kästchen, gefüllt = noch vorhandener Ruf
+    private Transform reputationRow;
+    private TextMeshProUGUI reputationLabel;
+    private readonly List<Image> reputationPips = new List<Image>();
+    private static readonly Color ReputationFull    = new Color(0.88f, 0.32f, 0.36f, 1f);
+    private static readonly Color ReputationLow     = new Color(0.95f, 0.55f, 0.20f, 1f);
+    private static readonly Color ReputationEmpty   = new Color(0.14f, 0.15f, 0.19f, 0.92f);
+    private static readonly Color ReputationBorder  = new Color(0.32f, 0.35f, 0.42f, 1f);
+    private const float PipSize = 16f;
+    private const float PipGap = 5f;
 
     void Awake()
     {
@@ -350,7 +392,7 @@ public class BallGameLogic : MonoBehaviour
             case TradeCatalog.BoostKind.BallSpeed:         BallSpeedMultiplier += 0.20f; break;
             case TradeCatalog.BoostKind.CustomerPatience:  PatienceMultiplier += 0.25f; break;
             case TradeCatalog.BoostKind.ExtraTip:          ExtraTipBonus += 3; break;
-            case TradeCatalog.BoostKind.RestoreReputation:       lives += 1; break;
+            case TradeCatalog.BoostKind.RestoreReputation:       lives += 1; break; // Anzeige wächst über RefreshUi mit
             case TradeCatalog.BoostKind.FactoryStorage:          ExtraFactoryStock += 1; break;
             case TradeCatalog.BoostKind.FewerWallSpawns:         WallSpawnChanceMultiplier *= 0.60f; break;
             case TradeCatalog.BoostKind.ExtraSkillPoint:
@@ -393,6 +435,14 @@ public class BallGameLogic : MonoBehaviour
     public bool TryDeliver(string product, int reward) =>
         TryDeliver(product, reward, TradeCatalog.CustomerType.Citizen);
 
+    // Ruf dazubekommen (Skills / Aktionskarten)
+    public void GainReputation(int amount)
+    {
+        if (amount <= 0) return;
+        lives += amount;
+        RefreshUi();
+    }
+
     // Kunde ist unzufrieden gegangen
     public void LoseReputation()
     {
@@ -431,11 +481,38 @@ public class BallGameLogic : MonoBehaviour
         Canvas canvas = countText != null ? countText.canvas : FindAnyObjectByType<Canvas>();
         if (canvas == null) return;
 
+        // ---- Ruf-Reihe direkt unter der Geldanzeige ----
+        GameObject rufGo = new GameObject("ReputationRow", typeof(RectTransform));
+        rufGo.transform.SetParent(canvas.transform, false);
+        RectTransform rufRt = rufGo.GetComponent<RectTransform>();
+        rufRt.anchorMin = rufRt.anchorMax = rufRt.pivot = new Vector2(0f, 1f);
+        rufRt.anchoredPosition = new Vector2(18f, -46f);
+        rufRt.sizeDelta = new Vector2(260f, 24f);
+        reputationRow = rufGo.transform;
+
+        GameObject rufLabelGo = new GameObject("Label", typeof(RectTransform));
+        rufLabelGo.transform.SetParent(reputationRow, false);
+        RectTransform rufLabelRt = rufLabelGo.GetComponent<RectTransform>();
+        rufLabelRt.anchorMin = rufLabelRt.anchorMax = rufLabelRt.pivot = new Vector2(0f, 1f);
+        rufLabelRt.anchoredPosition = Vector2.zero;
+        rufLabelRt.sizeDelta = new Vector2(52f, 22f);
+        reputationLabel = rufLabelGo.AddComponent<TextMeshProUGUI>();
+        reputationLabel.alignment = TextAlignmentOptions.Left;
+        reputationLabel.fontSize = 17f;
+        reputationLabel.fontStyle = FontStyles.Bold;
+        reputationLabel.richText = true;
+        reputationLabel.raycastTarget = false;
+        reputationLabel.textWrappingMode = TextWrappingModes.NoWrap;
+        reputationLabel.outlineWidth = 0.15f;
+        reputationLabel.outlineColor = Color.black;
+        reputationLabel.text = "Ruf";
+
+        // ---- Skillpunkte je Ast ----
         GameObject root = new GameObject("SkillPointMeters", typeof(RectTransform));
         root.transform.SetParent(canvas.transform, false);
         RectTransform rootRt = root.GetComponent<RectTransform>();
         rootRt.anchorMin = rootRt.anchorMax = rootRt.pivot = new Vector2(0f, 1f);
-        rootRt.anchoredPosition = new Vector2(18f, -64f);
+        rootRt.anchoredPosition = new Vector2(18f, -74f);
         rootRt.sizeDelta = new Vector2(220f, 110f);
 
         const float rowH = 26f;
@@ -478,6 +555,8 @@ public class BallGameLogic : MonoBehaviour
         if (countText != null)
             countText.text = $"<b>Geld:</b> <color=#FFD94A>{Coins} G</color>";
 
+        RefreshReputationUi();
+
         for (int row = 0; row < skillPointLabels.Length && row < TradeCatalog.CustomerProfiles.Count; row++)
         {
             TextMeshProUGUI label = skillPointLabels[row];
@@ -488,6 +567,54 @@ public class BallGameLogic : MonoBehaviour
             label.text = $"{profile.name} <b>{points}</b> SP";
         }
     }
+
+    // Kästchen für den Ruf: so viele wie je erreicht, gefüllt = noch übrig.
+    // Rot = normal, Orange = letztes Leben.
+    void RefreshReputationUi()
+    {
+        if (reputationRow == null) return;
+
+        int shown = Mathf.Max(lives, reputationPips.Count);
+        shown = Mathf.Max(shown, 1);
+
+        while (reputationPips.Count < shown)
+        {
+            int i = reputationPips.Count;
+
+            GameObject frame = new GameObject($"RufPip_{i}", typeof(RectTransform), typeof(Image));
+            frame.transform.SetParent(reputationRow, false);
+            RectTransform frameRt = frame.GetComponent<RectTransform>();
+            frameRt.anchorMin = frameRt.anchorMax = frameRt.pivot = new Vector2(0f, 1f);
+            frameRt.anchoredPosition = new Vector2(52f + i * (PipSize + PipGap), -3f);
+            frameRt.sizeDelta = new Vector2(PipSize, PipSize);
+            Image frameImg = frame.GetComponent<Image>();
+            frameImg.color = ReputationBorder;
+            frameImg.raycastTarget = false;
+
+            GameObject fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+            fill.transform.SetParent(frame.transform, false);
+            RectTransform fillRt = fill.GetComponent<RectTransform>();
+            fillRt.anchorMin = Vector2.zero;
+            fillRt.anchorMax = Vector2.one;
+            fillRt.offsetMin = new Vector2(2.5f, 2.5f);
+            fillRt.offsetMax = new Vector2(-2.5f, -2.5f);
+            Image fillImg = fill.GetComponent<Image>();
+            fillImg.raycastTarget = false;
+            reputationPips.Add(fillImg);
+        }
+
+        Color filled = lives <= 1 ? ReputationLow : ReputationFull;
+        for (int i = 0; i < reputationPips.Count; i++)
+        {
+            if (reputationPips[i] == null) continue;
+            reputationPips[i].color = i < lives ? filled : ReputationEmpty;
+        }
+
+        if (reputationLabel != null)
+            reputationLabel.color = lives <= 1 ? ReputationLow : TextColorForLabel();
+    }
+
+    static Color TextColorForLabel() => new Color(0.93f, 0.94f, 0.96f, 1f);
 
     void RebuildVisuals()
     {

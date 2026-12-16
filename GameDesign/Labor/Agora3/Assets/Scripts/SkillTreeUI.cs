@@ -44,12 +44,15 @@ public class SkillTreeUI : MonoBehaviour
     private TextMeshProUGUI gainText;
     private TextMeshProUGUI continueButtonText;
 
-    private readonly List<NodeSlot> slots = new List<NodeSlot>();
+    // Feste Kartenplätze (Spalte = Ast, Zeile = Platz), die jede Runde neu belegt werden
+    private readonly List<List<NodeSlot>> columnSlots = new List<List<NodeSlot>>();
     private readonly List<TextMeshProUGUI> treeHeaders = new List<TextMeshProUGUI>();
+    private readonly List<TextMeshProUGUI> treeFooters = new List<TextMeshProUGUI>();
+    private int currentRound = 1;
 
     private class NodeSlot
     {
-        public SkillTree.SkillNode node;
+        public SkillTree.SkillNode node;   // pro Runde neu belegt (null = Platz bleibt leer)
         public GameObject root;
         public Image borderImage;
         public Button button;
@@ -72,7 +75,10 @@ public class SkillTreeUI : MonoBehaviour
 
         onContinue = onDone;
         IsOpen = true;
+        currentRound = completedRound;
         if (ball != null) ball.IsPaused = true;
+
+        FillRoundOffer();
 
         // Punkte dieser Runde gutschreiben und anzeigen, woher sie kamen
         string gained = BuildGainLine();
@@ -118,6 +124,21 @@ public class SkillTreeUI : MonoBehaviour
         return string.Join($"<color={HexDimmed}>   ·   </color>", parts);
     }
 
+    // Jede Runde zeigt jeder Ast andere Knoten: Angebot würfeln und auf die Plätze legen
+    void FillRoundOffer()
+    {
+        for (int col = 0; col < columnSlots.Count && col < TradeCatalog.CustomerProfiles.Count; col++)
+        {
+            TradeCatalog.CustomerProfile profile = TradeCatalog.CustomerProfiles[col];
+            List<SkillTree.SkillNode> offer = SkillTree.BuildRoundOffer(
+                profile.type, currentRound, ball != null ? ball.UnlockedSkills : null);
+
+            List<NodeSlot> slotsOfColumn = columnSlots[col];
+            for (int row = 0; row < slotsOfColumn.Count; row++)
+                slotsOfColumn[row].node = row < offer.Count ? offer[row] : null;
+        }
+    }
+
     void Update()
     {
         if (!IsOpen) return;
@@ -148,57 +169,80 @@ public class SkillTreeUI : MonoBehaviour
                 $"<color={HexMuted}> SP</color>";
         }
 
-        foreach (NodeSlot slot in slots)
+        for (int col = 0; col < columnSlots.Count; col++)
         {
-            SkillTree.SkillNode node = slot.node;
-            Color treeColor = TradeCatalog.ProfileOf(node.tree).color;
-            bool learned = ball.IsSkillUnlocked(node.id);
-            bool tierOpen = ball.IsSkillTierOpen(node);
-            bool affordable = ball.SkillPointsOf(node.tree) >= node.cost;
-            bool canUnlock = !learned && tierOpen && affordable;
+            foreach (NodeSlot slot in columnSlots[col])
+            {
+                SkillTree.SkillNode node = slot.node;
+                if (node == null)
+                {
+                    slot.root.SetActive(false);
+                    continue;
+                }
+                slot.root.SetActive(true);
 
-            slot.titleLabel.text = node.title;
-            slot.effectLabel.text = string.IsNullOrEmpty(node.drawback)
-                ? node.effect
-                : $"{node.effect}  <color={HexWarning}>/ {node.drawback}</color>";
-            slot.button.interactable = canUnlock;
+                Color treeColor = TradeCatalog.ProfileOf(node.tree).color;
+                bool learned = ball.IsSkillUnlocked(node.id);
+                bool tierOpen = ball.IsSkillTierOpen(node);
+                bool affordable = ball.SkillPointsOf(node.tree) >= node.cost;
+                bool canUnlock = !learned && tierOpen && affordable;
 
-            if (learned)
-            {
-                slot.borderImage.color = ColorLearned;
-                ApplyButtonColors(slot.button, SurfaceLearned, SurfaceLearned, SurfaceLearned, SurfaceLearned);
-                slot.titleLabel.color = TextPrimary;
-                slot.effectLabel.color = TextSecondary;
-                slot.costLabel.color = ColorLearned;
-                slot.costLabel.text = "Gelernt";
+                slot.titleLabel.text = node.title;
+                slot.effectLabel.text = string.IsNullOrEmpty(node.drawback)
+                    ? node.effect
+                    : $"{node.effect}  <color={HexWarning}>/ {node.drawback}</color>";
+                slot.button.interactable = canUnlock;
+
+                if (learned)
+                {
+                    slot.borderImage.color = ColorLearned;
+                    ApplyButtonColors(slot.button, SurfaceLearned, SurfaceLearned, SurfaceLearned, SurfaceLearned);
+                    slot.titleLabel.color = TextPrimary;
+                    slot.effectLabel.color = TextSecondary;
+                    slot.costLabel.color = ColorLearned;
+                    slot.costLabel.text = "Gelernt";
+                }
+                else if (!tierOpen)
+                {
+                    slot.borderImage.color = BorderDimmed;
+                    ApplyButtonColors(slot.button, SurfaceDimmed, SurfaceDimmed, SurfaceDimmed, SurfaceDimmed);
+                    slot.titleLabel.color = TextDimmed;
+                    slot.effectLabel.color = TextDimmed;
+                    slot.costLabel.color = TextDimmed;
+                    slot.costLabel.text = $"ab {SkillTree.RequiredSpent(node.tier)} SP im Ast";
+                }
+                else if (canUnlock)
+                {
+                    slot.borderImage.color = treeColor;
+                    ApplyButtonColors(slot.button, SurfaceDefault, SurfaceHover, SurfacePressed, SurfaceDimmed);
+                    slot.titleLabel.color = TextPrimary;
+                    slot.effectLabel.color = TextSecondary;
+                    slot.costLabel.color = treeColor;
+                    slot.costLabel.text = $"{node.cost} SP";
+                }
+                else
+                {
+                    slot.borderImage.color = BorderDimmed;
+                    ApplyButtonColors(slot.button, SurfaceDimmed, SurfaceDimmed, SurfaceDimmed, SurfaceDimmed);
+                    slot.titleLabel.color = TextSecondary;
+                    slot.effectLabel.color = TextMuted;
+                    slot.costLabel.color = ColorWarning;
+                    slot.costLabel.text = $"{node.cost} SP";
+                }
             }
-            else if (!tierOpen)
-            {
-                slot.borderImage.color = BorderDimmed;
-                ApplyButtonColors(slot.button, SurfaceDimmed, SurfaceDimmed, SurfaceDimmed, SurfaceDimmed);
-                slot.titleLabel.color = TextDimmed;
-                slot.effectLabel.color = TextDimmed;
-                slot.costLabel.color = TextDimmed;
-                slot.costLabel.text = $"ab {SkillTree.RequiredSpent(node.tier)} SP im Ast";
-            }
-            else if (canUnlock)
-            {
-                slot.borderImage.color = treeColor;
-                ApplyButtonColors(slot.button, SurfaceDefault, SurfaceHover, SurfacePressed, SurfaceDimmed);
-                slot.titleLabel.color = TextPrimary;
-                slot.effectLabel.color = TextSecondary;
-                slot.costLabel.color = treeColor;
-                slot.costLabel.text = $"{node.cost} SP";
-            }
-            else
-            {
-                slot.borderImage.color = BorderDimmed;
-                ApplyButtonColors(slot.button, SurfaceDimmed, SurfaceDimmed, SurfaceDimmed, SurfaceDimmed);
-                slot.titleLabel.color = TextSecondary;
-                slot.effectLabel.color = TextMuted;
-                slot.costLabel.color = ColorWarning;
-                slot.costLabel.text = $"{node.cost} SP";
-            }
+        }
+
+        // Fußzeile je Ast: was in diesem Ast schon dauerhaft gelernt ist
+        for (int col = 0; col < treeFooters.Count && col < TradeCatalog.CustomerProfiles.Count; col++)
+        {
+            TradeCatalog.CustomerProfile profile = TradeCatalog.CustomerProfiles[col];
+            List<string> learnedTitles = new List<string>();
+            foreach (SkillTree.SkillNode node in SkillTree.NodesOf(profile.type))
+                if (ball.IsSkillUnlocked(node.id)) learnedTitles.Add(node.title);
+
+            treeFooters[col].text = learnedTitles.Count == 0
+                ? $"<color={HexDimmed}>noch nichts gelernt</color>"
+                : $"<color={HexMuted}>Gelernt: {string.Join(", ", learnedTitles)}</color>";
         }
     }
 
@@ -238,10 +282,13 @@ public class SkillTreeUI : MonoBehaviour
         divider.GetComponent<Image>().color = DividerColor;
         divider.GetComponent<Image>().raycastTarget = false;
 
-        // Spaltenköpfe + Knoten: je Ast eine Spalte, von oben nach unten aufsteigende Stufen
-        slots.Clear();
+        // Spaltenköpfe + leere Kartenplätze: je Ast eine Spalte, Stufen von oben nach unten.
+        // Belegt werden die Plätze pro Runde neu (FillRoundOffer).
+        columnSlots.Clear();
         treeHeaders.Clear();
+        treeFooters.Clear();
         const float startY = 170f;
+        int rows = SkillTree.OfferRowsPerTree;
 
         for (int col = 0; col < TradeCatalog.CustomerProfiles.Count; col++)
         {
@@ -252,18 +299,25 @@ public class SkillTreeUI : MonoBehaviour
                 new Vector2(x, 206f), new Vector2(cardW, 26f), 17f, FontStyles.Normal, TextPrimary);
             treeHeaders.Add(header);
 
-            List<SkillTree.SkillNode> nodes = SkillTree.NodesOf(profile.type);
-            for (int row = 0; row < nodes.Count; row++)
+            List<NodeSlot> slotsOfColumn = new List<NodeSlot>();
+            for (int row = 0; row < rows; row++)
             {
                 float y = startY - row * (cardH + gapY);
-                slots.Add(BuildNodeSlot(nodes[row], overlay.transform, new Vector2(x, y), new Vector2(cardW, cardH)));
+                slotsOfColumn.Add(BuildNodeSlot(col, row, overlay.transform,
+                    new Vector2(x, y), new Vector2(cardW, cardH)));
             }
+            columnSlots.Add(slotsOfColumn);
+
+            float footerY = startY - rows * (cardH + gapY) + 8f;
+            TextMeshProUGUI footer = CreateText($"Footer_{profile.name}", overlay.transform,
+                new Vector2(x, footerY), new Vector2(cardW, 20f), 12f, FontStyles.Normal, TextMuted);
+            treeFooters.Add(footer);
         }
 
         // Fußzeile: Hinweis + Weiter-Button
         CreateText("Hint", overlay.transform, new Vector2(-gridWidth * 0.25f + 10f, -284f),
             new Vector2(gridWidth * 0.5f, 24f), 14f, FontStyles.Normal, TextMuted).text =
-            $"Punkte: 1 je bedientem Kunden  ·  ab {SkillTree.FocusThreshold} gleichen Kunden +1 Fokus";
+            $"1 Punkt je bedientem Kunden  ·  ab {SkillTree.FocusThreshold} gleichen +1 Fokus  ·  Angebot wechselt jede Runde";
 
         const float btnW = 300f;
         const float btnH = 44f;
@@ -284,11 +338,11 @@ public class SkillTreeUI : MonoBehaviour
             17f, FontStyles.Bold, PrimaryBtnText);
     }
 
-    NodeSlot BuildNodeSlot(SkillTree.SkillNode node, Transform parent, Vector2 pos, Vector2 size)
+    NodeSlot BuildNodeSlot(int column, int row, Transform parent, Vector2 pos, Vector2 size)
     {
-        NodeSlot slot = new NodeSlot { node = node };
+        NodeSlot slot = new NodeSlot();
 
-        slot.root = new GameObject($"Skill_{node.id}", typeof(RectTransform), typeof(Image));
+        slot.root = new GameObject($"SkillSlot_{column}_{row}", typeof(RectTransform), typeof(Image));
         slot.root.transform.SetParent(parent, false);
         RectTransform rootRt = slot.root.GetComponent<RectTransform>();
         rootRt.anchorMin = rootRt.anchorMax = rootRt.pivot = new Vector2(0.5f, 0.5f);
