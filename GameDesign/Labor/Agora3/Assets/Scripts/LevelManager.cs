@@ -55,11 +55,11 @@ public class LevelManager : MonoBehaviour
     [Tooltip("Sekunden bis zum ersten Kunden")]
     public float firstCustomerDelay = 1.2f;
     [Tooltip("Wartezeit zwischen zwei neuen Kunden (am Anfang / später)")]
-    public float spawnIntervalStart = 4.5f;
-    public float spawnIntervalEnd = 2.0f;
+    public float spawnIntervalStart = 6.5f;
+    public float spawnIntervalEnd = 3.6f;
     [Tooltip("Geduld eines Kunden an der Theke in Sekunden (am Anfang / später)")]
-    public float patienceStart = 60f;
-    public float patienceEnd = 30f;
+    public float patienceStart = 75f;
+    public float patienceEnd = 42f;
     [Tooltip("Nach so vielen bedienten Kunden ist die volle Schwierigkeit erreicht")]
     public int servedForFullDifficulty = 16;
     [Tooltip("Gleichzeitige Kunden: Basisanzahl ab Runde 1 (wächst pro Runde)")]
@@ -163,12 +163,17 @@ public class LevelManager : MonoBehaviour
     private TextMeshPro machineLabel;
     private Transform machineGear;
     private TextMeshPro[] marketLabels;
+    private Vector3[] marketStallCenters;
+    private bool[] marketStallBlocked;
+    private string[] marketStallBlockReason;
 
     private class PartProducer
     {
         public int partIndex;
         public TradeCatalog.Part part;
         public bool unlocked;
+        public bool blocked;
+        public string blockedReason;
         public int stock;
         public float timer;
         public Vector3 centerLocal;
@@ -186,6 +191,7 @@ public class LevelManager : MonoBehaviour
     private readonly List<EnemyMovement> customers = new List<EnemyMovement>();
     private readonly List<TradeCatalog.CustomerType> customerBag = new List<TradeCatalog.CustomerType>();
     private EnemyMovement[] counterTaken;
+    private bool[] counterBlocked;
     private int pendingCustomers;
     private float spawnTimer;
 
@@ -194,6 +200,30 @@ public class LevelManager : MonoBehaviour
     private int roundResolved;
     private RoundBoostShopUI roundShop;
     private SkillTreeUI skillTree;
+    private ScenarioManager scenarioManager;
+    private EnvironmentVisualController envVisuals;
+
+    public ScenarioManager Scenarios => scenarioManager;
+    public IReadOnlyList<EnemyMovement> ActiveCustomers => customers;
+    public Vector3 MachineCenterLocal => machineCenterLocal;
+    public int ProducerCount => producers.Count;
+    public int MarketStallCount => TradeCatalog.Parts.Count;
+    public int CounterSlotCount => counterCells.Count;
+    public int EntryCount => entryCells.Count;
+    public Vector3 BallLocalPos => playground != null ? playground.PinPosition - transform.position : Vector3.zero;
+
+    public int ActiveCustomerCount
+    {
+        get
+        {
+            int n = 0;
+            foreach (EnemyMovement e in customers)
+                if (e != null && e.CurrentState != EnemyMovement.State.Leaving) n++;
+            return n;
+        }
+    }
+
+    ScenarioModifiers ActiveMods => scenarioManager != null ? scenarioManager.CurrentModifiers : null;
 
     private int MaxProducerStock => producerMaxStock + (ball != null ? ball.ExtraFactoryStock : 0);
 
@@ -257,6 +287,11 @@ public class LevelManager : MonoBehaviour
         skillTree = FindAnyObjectByType<SkillTreeUI>();
         if (skillTree == null) skillTree = gameObject.AddComponent<SkillTreeUI>();
         skillTree.Init(ball);
+
+        scenarioManager = GetComponent<ScenarioManager>();
+        if (scenarioManager == null) scenarioManager = gameObject.AddComponent<ScenarioManager>();
+        scenarioManager.Init(this, ball);
+        envVisuals = GetComponent<EnvironmentVisualController>();
 
         StartRound(1);
     }
@@ -373,6 +408,7 @@ public class LevelManager : MonoBehaviour
         }
 
         counterTaken = new EnemyMovement[counterCells.Count];
+        counterBlocked = new bool[counterCells.Count];
         if (counterCells.Count == 0) Debug.LogWarning("LevelManager: Die Karte hat keine Theke ('C')!");
         if (entryCells.Count == 0) Debug.LogWarning("LevelManager: Die Karte hat keinen Eingang ('E')!");
 
@@ -479,12 +515,16 @@ public class LevelManager : MonoBehaviour
 
         // Je Stand: kleiner farbiger Würfel, Name und Preis
         marketLabels = new TextMeshPro[parts];
+        marketStallCenters = new Vector3[parts];
+        marketStallBlocked = new bool[parts];
+        marketStallBlockReason = new string[parts];
         for (int i = 0; i < parts; i++)
         {
             List<Vector2Int> stall = cells.FindAll(p => marketStall[p.x, p.y] == i);
             if (stall.Count == 0) continue;
             GetBounds(stall, out int sr0, out int sr1, out int sc0, out int sc1);
             Vector3 s = (CellToBoardLocal(sr0, sc0, 0f) + CellToBoardLocal(sr1, sc1, 0f)) / 2f;
+            marketStallCenters[i] = s;
             TradeCatalog.Part part = TradeCatalog.Parts[i];
 
             GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -506,9 +546,16 @@ public class LevelManager : MonoBehaviour
         for (int i = 0; i < marketLabels.Length && i < TradeCatalog.Parts.Count; i++)
         {
             if (marketLabels[i] == null) continue;
+            if (marketStallBlocked != null && i < marketStallBlocked.Length && marketStallBlocked[i])
+            {
+                string reason = string.IsNullOrEmpty(marketStallBlockReason[i]) ? "GESPERRT" : marketStallBlockReason[i];
+                marketLabels[i].text = $"<color=#FF5555><b>{reason}</b></color>";
+                continue;
+            }
             TradeCatalog.Part part = TradeCatalog.Parts[i];
-            int price = ball != null ? ball.GetBuyPrice(part.price) : part.price;
-            string colorHex = price < part.price ? "#44DD66" : "#FFD94A";
+            int extra = ActiveMods != null ? ActiveMods.extraBuyFee : 0;
+            int price = (ball != null ? ball.GetBuyPrice(part.price) : part.price) + extra;
+            string colorHex = price < part.price ? "#44DD66" : (price > part.price ? "#FF8855" : "#FFD94A");
             marketLabels[i].text = $"<color={colorHex}><b>{price} G</b></color>";
         }
     }
@@ -620,6 +667,8 @@ public class LevelManager : MonoBehaviour
         roundSpawned = 0;
         roundResolved = 0;
         spawnTimer = 3.5f;
+        if (scenarioManager != null) scenarioManager.NotifyRoundStarted(roundNumber);
+        RefreshAllPricesAndLabels();
         StartCoroutine(SpawnInitialRoundBurst());
     }
 
@@ -649,19 +698,21 @@ public class LevelManager : MonoBehaviour
         int active = 0;
         foreach (EnemyMovement e in customers)
             if (e.CurrentState != EnemyMovement.State.Leaving) active++;
-        int allowed = Mathf.Min(counterCells.Count, 3 + CurrentRound);
+        int delta = ActiveMods != null ? ActiveMods.maxConcurrentCustomersDelta : 0;
+        int allowed = Mathf.Clamp(3 + CurrentRound + delta, 1, counterCells.Count);
 
         // Wenn weniger als 2 Käufer da sind, kommt sofort Nachschub, damit man sich immer entscheiden muss
-        if (active + pendingCustomers < 2) spawnTimer = Mathf.Min(spawnTimer, 1.0f);
+        if (active + pendingCustomers < Mathf.Min(2, allowed)) spawnTimer = Mathf.Min(spawnTimer, 1.0f);
 
         spawnTimer -= Time.deltaTime;
         if (spawnTimer > 0f || active + pendingCustomers >= allowed) return;
 
         int slot = FreeCounterSlot();
         if (slot < 0) return;
-        float intervalStart = Mathf.Min(spawnIntervalStart, 4.5f);
-        float intervalEnd = Mathf.Min(spawnIntervalEnd, 2.2f);
-        spawnTimer = Mathf.Lerp(intervalStart, intervalEnd, Difficulty);
+        float intervalStart = Mathf.Max(spawnIntervalStart, 5.5f);
+        float intervalEnd = Mathf.Max(spawnIntervalEnd, 3.2f);
+        float spawnMult = ActiveMods != null ? ActiveMods.spawnIntervalMultiplier : 1f;
+        spawnTimer = Mathf.Lerp(intervalStart, intervalEnd, Difficulty) * spawnMult;
         roundSpawned++;
         StartCoroutine(SpawnCustomer(slot));
     }
@@ -671,7 +722,12 @@ public class LevelManager : MonoBehaviour
     int FreeCounterSlot()
     {
         List<int> free = new List<int>();
-        for (int i = 0; i < counterTaken.Length; i++) if (counterTaken[i] == null) free.Add(i);
+        for (int i = 0; i < counterTaken.Length; i++)
+        {
+            if (counterTaken[i] != null) continue;
+            if (counterBlocked != null && i < counterBlocked.Length && counterBlocked[i]) continue;
+            free.Add(i);
+        }
         return free.Count > 0 ? free[Random.Range(0, free.Count)] : -1;
     }
 
@@ -716,17 +772,19 @@ public class LevelManager : MonoBehaviour
         TradeCatalog.CustomerType buyerType = PickCustomerType();
         int reward = Mathf.RoundToInt(TradeCatalog.PartCost(wish) * priceMultiplier);
         float patience = (Mathf.Lerp(patienceStart, patienceEnd, Difficulty) + 6f * (wish.parts.Length - 2))
-                         * (ball != null ? ball.PatienceMultiplier : 1f);
+                         * (ball != null ? ball.EffectivePatienceMultiplier : 1f);
+        float walkMult = ActiveMods != null ? ActiveMods.customerWalkSpeedMultiplier : 1f;
 
         EnemyMovement clone = Instantiate(enemy, navPos, enemy.transform.rotation);
         clone.name = $"{TradeCatalog.ProfileOf(buyerType).name} ({wish.name})";
-        clone.walkSpeed = customerWalkSpeed;
+        clone.walkSpeed = customerWalkSpeed * walkMult;
         clone.gameObject.SetActive(true);
         clone.Teleport(navPos);
         clone.Setup(this, ball, wish, buyerType, patience, reward, slot, counterNav, navPos);
         StartCoroutine(GrowIn(clone.transform));
         customers.Add(clone);
         counterTaken[slot] = clone;
+        if (scenarioManager != null) scenarioManager.NotifyCustomerSpawned(clone);
     }
 
     // ----- Zufallsmauern -----
@@ -734,13 +792,14 @@ public class LevelManager : MonoBehaviour
     // Baut ein paar zufällige Mauerstücke, ohne dass dabei etwas unerreichbar wird.
     void SpawnRandomWalls()
     {
-        float spawnChance = ball != null ? ball.WallSpawnChanceMultiplier : 1f;
+        float spawnChance = ball != null ? ball.EffectiveWallSpawnMultiplier : 1f;
         int count = Random.Range(Mathf.Min(randomWallsMin, randomWallsMax),
                                  Mathf.Max(randomWallsMin, randomWallsMax) + 1);
+        if (spawnChance > 1.2f) count = Mathf.RoundToInt(count * Mathf.Min(2f, spawnChance));
         List<GameObject> fresh = new List<GameObject>();
         for (int i = 0; i < count; i++)
         {
-            if (Random.value > spawnChance) continue;
+            if (Random.value > Mathf.Min(1f, spawnChance)) continue;
             GameObject wall = TrySpawnRandomWall();
             if (wall != null) fresh.Add(wall);
         }
@@ -919,6 +978,11 @@ public class LevelManager : MonoBehaviour
     TradeCatalog.Product PickWish()
     {
         List<TradeCatalog.Product> pool = TradeCatalog.Products.FindAll(p => p.unlockAfter <= ball.Served);
+        if (ActiveMods != null && ActiveMods.onlyComplexProducts)
+        {
+            List<TradeCatalog.Product> complex = TradeCatalog.Products.FindAll(p => p.parts.Length >= 3);
+            if (complex.Count > 0) return complex[Random.Range(0, complex.Count)];
+        }
         TradeCatalog.Product newest = pool[pool.Count - 1];
         if (pool.Count > 2 && Random.value < 0.3f) return newest;
         return pool[Random.Range(0, pool.Count)];
@@ -941,6 +1005,8 @@ public class LevelManager : MonoBehaviour
         int last = customerBag.Count - 1;
         TradeCatalog.CustomerType picked = customerBag[last];
         customerBag.RemoveAt(last);
+        if (ActiveMods != null && ActiveMods.noCitizenCustomers && picked == TradeCatalog.CustomerType.Citizen)
+            picked = Random.value < 0.5f ? TradeCatalog.CustomerType.Entrepreneur : TradeCatalog.CustomerType.Politician;
         return picked;
     }
 
@@ -961,8 +1027,10 @@ public class LevelManager : MonoBehaviour
     public void OnCustomerServed(EnemyMovement customer, int coins)
     {
         TradeCatalog.CustomerProfile profile = TradeCatalog.ProfileOf(customer.BuyerType);
+        string rufBonus = (ball != null && ball.LastDeliveryRestoredReputation) ? "  <color=#66FF88>+1 Ruf</color>" : "";
         string bonusLine = $"{TradeCatalog.ColoredCustomer(customer.BuyerType)} happy! ({profile.bonusShort})";
-        Popup($"+{coins} G\n<size=72%>{bonusLine}</size>", new Color(1f, 0.85f, 0.2f), customer.transform.position + Vector3.up * 1.6f);
+        Popup($"+{coins} G{rufBonus}\n<size=72%>{bonusLine}</size>", new Color(1f, 0.85f, 0.2f), customer.transform.position + Vector3.up * 1.6f);
+        if (scenarioManager != null) scenarioManager.NotifyCustomerServed(customer, customer.transform.position);
         OnRoundCustomerResolved();
     }
 
@@ -970,6 +1038,7 @@ public class LevelManager : MonoBehaviour
     {
         Popup("Kunde verärgert!", new Color(1f, 0.3f, 0.25f), customer.transform.position + Vector3.up * 1.5f);
         if (ball != null) ball.LoseReputation();
+        if (scenarioManager != null) scenarioManager.NotifyCustomerAngry(customer);
         OnRoundCustomerResolved();
     }
 
@@ -1040,8 +1109,9 @@ public class LevelManager : MonoBehaviour
         if (job == null) { SetMachineLabel(hint); return; }
 
         float speed = ball.SpeedMultiplier;
+        float assembleMult = ActiveMods != null ? ActiveMods.assembleTimeMultiplier : 1f;
         machineProgress += Time.deltaTime;
-        float duration = (isAssembly ? assembleTime : partBuildTime) / speed;
+        float duration = ((isAssembly ? assembleTime : partBuildTime) * assembleMult) / speed;
         if (machineGear != null) machineGear.Rotate(0f, 360f * speed * Time.deltaTime, 0f, Space.Self);
 
         if (machineProgress >= duration)
@@ -1110,6 +1180,7 @@ public class LevelManager : MonoBehaviour
             foreach (PartProducer p in producers)
             {
                 if (!p.unlocked) continue;
+                if (p.blocked) { RefreshProducerLabel(p); continue; }
                 if (p.stock < maxStock)
                 {
                     p.timer += Time.deltaTime;
@@ -1170,8 +1241,14 @@ public class LevelManager : MonoBehaviour
 
     void TryPickupFromProducer(PartProducer p)
     {
-        if (!p.unlocked || p.stock <= 0) return;
+        if (!p.unlocked) return;
         Vector3 at = ball.transform.position + Vector3.up * 1.4f;
+        if (p.blocked)
+        {
+            Popup(string.IsNullOrEmpty(p.blockedReason) ? "Station blockiert!" : p.blockedReason, new Color(1f, 0.4f, 0.3f), at);
+            return;
+        }
+        if (p.stock <= 0) return;
         if (ball.IsFull) { Popup("Inventar voll", new Color(1f, 0.5f, 0.4f), at); return; }
         if (ball.TryAdd(p.part.name))
         {
@@ -1185,6 +1262,12 @@ public class LevelManager : MonoBehaviour
     void RefreshProducerLabel(PartProducer p)
     {
         if (p.label == null) return;
+        if (p.blocked)
+        {
+            string reason = string.IsNullOrEmpty(p.blockedReason) ? "BLOCKIERT" : p.blockedReason;
+            p.label.text = $"<color=#FF5555><b>{reason}</b></color>";
+            return;
+        }
         if (!p.unlocked)
         {
             int cost = ball != null ? ball.GetBuyPrice(p.part.machineCost) : p.part.machineCost;
@@ -1245,13 +1328,21 @@ public class LevelManager : MonoBehaviour
 
     void TryBuy(int stall)
     {
-        TradeCatalog.Part part = TradeCatalog.Parts[stall];
-        int price = ball.GetBuyPrice(part.price);
         Vector3 at = ball.transform.position + Vector3.up * 1.4f;
+        if (marketStallBlocked != null && stall < marketStallBlocked.Length && marketStallBlocked[stall])
+        {
+            string reason = string.IsNullOrEmpty(marketStallBlockReason[stall]) ? "Stand gesperrt!" : marketStallBlockReason[stall];
+            Popup(reason, new Color(1f, 0.4f, 0.3f), at);
+            return;
+        }
+        TradeCatalog.Part part = TradeCatalog.Parts[stall];
+        int extra = ActiveMods != null ? ActiveMods.extraBuyFee : 0;
+        int price = ball.GetBuyPrice(part.price) + extra;
         if (ball.IsFull) { Popup("Inventar voll", new Color(1f, 0.5f, 0.4f), at); return; }
         if (!ball.TryPay(price)) { Popup($"Kostet {price} G (zu wenig Geld)", new Color(1f, 0.5f, 0.4f), at); return; }
         ball.TryAdd(part.name);
         Popup($"-{price} G  {TradeCatalog.Colored(part.name)}", Color.white, at);
+        if (scenarioManager != null) scenarioManager.NotifyPartBought(part, at);
     }
 
     // ----- Kamera-Hinweis -----
@@ -1434,6 +1525,7 @@ public class LevelManager : MonoBehaviour
 
         // Unter "Ground" hängen: bewegt sich mit dem Brett und wird vom NavMesh erfasst
         wall.transform.SetParent(ground != null ? ground : transform, true);
+        if (envVisuals != null) envVisuals.TintWallRenderer(wall.GetComponent<Renderer>());
         return wall;
     }
 
@@ -1452,7 +1544,131 @@ public class LevelManager : MonoBehaviour
         wall.transform.rotation = transform.rotation;
         wall.transform.localScale = new Vector3(CellSize, wallHeight, length * CellSize);
         wall.transform.SetParent(ground != null ? ground : transform, true);
+        if (envVisuals != null) envVisuals.TintWallRenderer(wall.GetComponent<Renderer>());
         return wall;
+    }
+
+    // ================= Szenario-Schnittstellen =================
+
+    public Vector3 BoardCellToLocal(int row, int col, float height = 0f) => CellToBoardLocal(row, col, height);
+    public bool TryGetBallCell(out int row, out int col) => BallCell(out row, out col);
+    public bool IsCellFreeForProp(int row, int col) => CanBuildWallAt(row, col);
+
+    public Vector3 GetProducerCenterLocal(int index) =>
+        index >= 0 && index < producers.Count ? producers[index].centerLocal : Vector3.zero;
+
+    public Vector3 GetMarketStallCenterLocal(int stallIndex) =>
+        marketStallCenters != null && stallIndex >= 0 && stallIndex < marketStallCenters.Length
+            ? marketStallCenters[stallIndex] : Vector3.zero;
+
+    public Vector3 GetCounterCellLocal(int slot) =>
+        slot >= 0 && slot < counterCells.Count ? CellToBoardLocal(counterCells[slot].x, counterCells[slot].y, 0f) : Vector3.zero;
+
+    public Vector3 GetEntryCellLocal(int index) =>
+        index >= 0 && index < entryCells.Count ? CellToBoardLocal(entryCells[index].x, entryCells[index].y, 0f) : Vector3.zero;
+
+    public bool TryFindFreeCells(int count, List<Vector2Int> result)
+    {
+        result.Clear();
+        for (int attempt = 0; attempt < count * 40 && result.Count < count; attempt++)
+        {
+            int r = Random.Range(2, GridSize - 2);
+            int c = Random.Range(2, GridSize - 2);
+            Vector2Int cell = new Vector2Int(r, c);
+            if (!result.Contains(cell) && CanBuildWallAt(r, c))
+                result.Add(cell);
+        }
+        return result.Count > 0;
+    }
+
+    public bool SetProducerBlocked(int index, bool blocked, string reason = null)
+    {
+        if (index < 0 || index >= producers.Count) return false;
+        producers[index].blocked = blocked;
+        producers[index].blockedReason = blocked ? reason : null;
+        RefreshProducerLabel(producers[index]);
+        return true;
+    }
+
+    public void ClearAllProducerBlocks()
+    {
+        foreach (PartProducer p in producers) { p.blocked = false; p.blockedReason = null; RefreshProducerLabel(p); }
+    }
+
+    public bool SetMarketStallBlocked(int stallIndex, bool blocked, string reason = null)
+    {
+        if (marketStallBlocked == null || stallIndex < 0 || stallIndex >= marketStallBlocked.Length) return false;
+        marketStallBlocked[stallIndex] = blocked;
+        marketStallBlockReason[stallIndex] = blocked ? reason : null;
+        RefreshMarketLabels();
+        return true;
+    }
+
+    public void ClearAllMarketBlocks()
+    {
+        if (marketStallBlocked == null) return;
+        for (int i = 0; i < marketStallBlocked.Length; i++) { marketStallBlocked[i] = false; marketStallBlockReason[i] = null; }
+        RefreshMarketLabels();
+    }
+
+    public void SetCounterSlotBlocked(int slot, bool blocked)
+    {
+        if (counterBlocked == null || slot < 0 || slot >= counterBlocked.Length) return;
+        counterBlocked[slot] = blocked;
+    }
+
+    public void ClearAllCounterBlocks()
+    {
+        if (counterBlocked == null) return;
+        for (int i = 0; i < counterBlocked.Length; i++) counterBlocked[i] = false;
+    }
+
+    // Platziert ein echtes Hindernis-Feld (z. B. Müllberg oder Kriegs-Trümmer), garantiert erreichbar
+    public bool TryReserveScenarioObstacle(int row, int col)
+    {
+        if (!CanBuildWallAt(row, col)) return false;
+        wallGrid[row, col] = true;
+        if (!EverythingReachable())
+        {
+            wallGrid[row, col] = false;
+            return false;
+        }
+        RebuildNavMesh();
+        foreach (EnemyMovement e in customers) if (e != null) e.OnNavMeshRebuilt();
+        return true;
+    }
+
+    public void ReleaseScenarioObstacle(int row, int col)
+    {
+        if (row < 0 || row >= GridSize || col < 0 || col >= GridSize) return;
+        if (!wallGrid[row, col]) return;
+        wallGrid[row, col] = false;
+        RebuildNavMesh();
+        foreach (EnemyMovement e in customers) if (e != null) e.OnNavMeshRebuilt();
+    }
+
+    // Stiehlt 1 fertiges Teil aus einer zufälligen Fabrik (für Plünderer & KI-Drohnen)
+    public bool TryTakeFromAnyProducer(out string partName, out Vector3 producerLocalPos)
+    {
+        partName = null;
+        producerLocalPos = Vector3.zero;
+        List<PartProducer> stocked = producers.FindAll(p => p.unlocked && !p.blocked && p.stock > 0);
+        if (stocked.Count == 0) return false;
+        PartProducer chosen = stocked[Random.Range(0, stocked.Count)];
+        chosen.stock--;
+        partName = chosen.part.name;
+        producerLocalPos = chosen.centerLocal;
+        RebuildProducerStockVisuals(chosen);
+        RefreshProducerLabel(chosen);
+        return true;
+    }
+
+    public void ShowPopup(string text, Color color, Vector3 worldPos) => Popup(text, color, worldPos);
+
+    public void TriggerCameraShake()
+    {
+        CameraController cam = FindAnyObjectByType<CameraController>();
+        if (cam != null) cam.Shake();
     }
 
     // Neue Mauer wächst aus dem Boden (nur Optik – die Kollision ist sofort aktiv)

@@ -26,6 +26,10 @@ public class BallGameLogic : MonoBehaviour
     [Header("Ruf (Leben)")]
     [Tooltip("So viele Kunden dürfen unzufrieden gehen, bevor das Spiel verloren ist")]
     public int lives = 3;
+    [Tooltip("Höchstwert, bis zu dem zufriedene Kunden wieder Ruf zurückgeben")]
+    public int maxReputation = 5;
+
+    public bool LastDeliveryRestoredReputation { get; private set; }
 
     [Header("Inventar-Anzeige")]
     public float orbitRadius = 0.85f;
@@ -60,12 +64,26 @@ public class BallGameLogic : MonoBehaviour
     // Aufschlag auf den Einkauf (z. B. Schmiergeld bei "Korruption")
     public float BuyMarkup { get; private set; } = 1f;
 
+    private ScenarioManager scenarioManager;
+    ScenarioModifiers ScenarioMods
+    {
+        get
+        {
+            if (scenarioManager == null) scenarioManager = FindAnyObjectByType<ScenarioManager>();
+            return scenarioManager != null ? scenarioManager.CurrentModifiers : null;
+        }
+    }
+
     // Käufer geben keine automatischen Buffs mehr – sie bringen Skillpunkte.
     // Alle Vorteile kommen aus gekauften Aktionskarten und freigeschalteten Skills.
-    public float SaleMultiplier => 1f + cardSaleBonus;
-    public float SpeedMultiplier => Mathf.Min(4.5f, 1f + cardSpeedBonus);
+    public float SaleMultiplier => (1f + cardSaleBonus) * (ScenarioMods != null ? ScenarioMods.saleRewardMultiplier : 1f);
+    public float SpeedMultiplier => Mathf.Clamp((1f + cardSpeedBonus) * (ScenarioMods != null ? ScenarioMods.producerSpeedMultiplier : 1f), 0.25f, 5.5f);
     public float BuyDiscount01 => Mathf.Min(0.85f, cardBuyDiscount);
-    public float BuyMultiplier => (1f - BuyDiscount01) * BuyMarkup;
+    public float BuyMultiplier => (1f - BuyDiscount01) * BuyMarkup * (ScenarioMods != null ? ScenarioMods.buyPriceMultiplier : 1f);
+    public float EffectiveBallSpeedMultiplier => BallSpeedMultiplier * (ScenarioMods != null ? ScenarioMods.ballSpeedMultiplier : 1f);
+    public float EffectivePatienceMultiplier => PatienceMultiplier * (ScenarioMods != null ? ScenarioMods.patienceMultiplier : 1f);
+    public float EffectiveWallSpawnMultiplier => WallSpawnChanceMultiplier * (ScenarioMods != null ? ScenarioMods.wallSpawnChanceMultiplier : 1f);
+    public float EffectiveTipMultiplier => ScenarioMods != null ? ScenarioMods.tipMultiplier : 1f;
 
 
     // ---------- Skilltree ----------
@@ -249,6 +267,7 @@ public class BallGameLogic : MonoBehaviour
     void Awake()
     {
         Coins = startCoins;
+        maxReputation = Mathf.Max(maxReputation, lives);
         Highscore = PlayerPrefs.GetInt(HighscoreKey, 0);
         orbit = new GameObject("InventoryOrbit").transform;
 
@@ -377,6 +396,32 @@ public class BallGameLogic : MonoBehaviour
         return true;
     }
 
+    // Zieht Gebühren / Maut / Miete ab (mindestens bis 0 G)
+    public int DeductFee(int amount)
+    {
+        if (amount <= 0 || IsGameOver) return 0;
+        int paid = Mathf.Min(Coins, amount);
+        if (paid > 0)
+        {
+            Coins -= paid;
+            RefreshUi();
+        }
+        return paid;
+    }
+
+    // Plünderer stiehlt ein zufälliges Objekt aus dem Inventar
+    public bool TryStealRandomItem(out string stolen)
+    {
+        stolen = null;
+        if (IsGameOver || inventory.Count == 0) return false;
+        int idx = Random.Range(0, inventory.Count);
+        stolen = inventory[idx];
+        inventory.RemoveAt(idx);
+        InventoryChanged();
+        Hit?.Invoke();
+        return true;
+    }
+
     // Boost-Karte im Runden-Shop kaufen & sofort anwenden
     public bool TryBuyBoost(TradeCatalog.BoostCard card)
     {
@@ -407,12 +452,18 @@ public class BallGameLogic : MonoBehaviour
         return true;
     }
 
-    // Kunde bekommt sein Produkt -> Münzen + Käufer-Bonus
+    // Kunde bekommt sein Produkt -> Münzen + Käufer-Bonus + Ruf-Erholung
     public bool TryDeliver(string product, int reward, TradeCatalog.CustomerType customerType)
     {
         if (IsGameOver || !inventory.Remove(product)) return false;
         Coins += reward;
         Served++;
+        LastDeliveryRestoredReputation = false;
+        if (lives < maxReputation)
+        {
+            lives++;
+            LastDeliveryRestoredReputation = true;
+        }
         if (Served > Highscore)
         {
             Highscore = Served;
@@ -440,6 +491,7 @@ public class BallGameLogic : MonoBehaviour
     {
         if (amount <= 0) return;
         lives += amount;
+        if (lives > maxReputation) maxReputation = lives;
         RefreshUi();
     }
 
@@ -624,18 +676,23 @@ public class BallGameLogic : MonoBehaviour
         foreach (string item in inventory)
         {
             bool part = TradeCatalog.IsPart(item);
-            GameObject v = GameObject.CreatePrimitive(part ? PrimitiveType.Cube : PrimitiveType.Sphere);
-            v.name = "Carry " + item;
-            Destroy(v.GetComponent<Collider>());
-            v.transform.SetParent(orbit, false);
-            v.transform.localScale = Vector3.one * (part ? 0.28f : 0.4f);
-            Material m = new Material(baseMaterial) { color = TradeCatalog.ColorOf(item) };
-            if (!part && m.HasProperty("_EmissionColor"))
+            GameObject v;
+            if (part)
             {
-                m.EnableKeyword("_EMISSION");
-                m.SetColor("_EmissionColor", TradeCatalog.ColorOf(item) * 0.4f);
+                v = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                v.name = "Carry " + item;
+                Destroy(v.GetComponent<Collider>());
+                v.transform.SetParent(orbit, false);
+                v.transform.localScale = Vector3.one * 0.28f;
+                Material m = new Material(baseMaterial) { color = TradeCatalog.ColorOf(item) };
+                v.GetComponent<Renderer>().material = m;
             }
-            v.GetComponent<Renderer>().material = m;
+            else
+            {
+                // Kombiniertes Produkt als mehrfarbiger geteilter Kreis (Hälften / Drittel der Teilfarben)
+                TradeCatalog.Product prod = TradeCatalog.FindProduct(item);
+                v = ProceduralPropFactory.CreateSplitCircleBadge("Carry " + item, orbit, Vector3.zero, 0.62f, prod, true);
+            }
             inventoryVisuals.Add(v);
         }
     }
@@ -649,7 +706,9 @@ public class BallGameLogic : MonoBehaviour
             float angle = Time.time * orbitSpeed + i * 360f / n;
             Vector3 offset = Quaternion.Euler(0f, angle, 0f) * Vector3.forward * orbitRadius;
             inventoryVisuals[i].transform.localPosition = offset;
-            inventoryVisuals[i].transform.localRotation = Quaternion.Euler(0f, angle * 2f, 0f);
+            // Nur Rohstoff-Würfel drehen – kombinierte Kreis-Badges schauen über FaceCamera zur Kamera
+            if (inventoryVisuals[i].GetComponent<FaceCamera>() == null)
+                inventoryVisuals[i].transform.localRotation = Quaternion.Euler(0f, angle * 2f, 0f);
         }
     }
 }

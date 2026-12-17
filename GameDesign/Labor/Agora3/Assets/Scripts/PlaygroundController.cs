@@ -135,7 +135,7 @@ public class PlaygroundMovement : MonoBehaviour
         Vector2 direct = ReadDevicesDirectly();
         Vector2 move = direct.sqrMagnitude > input.sqrMagnitude ? direct : input;
 
-        float speed = ballSpeed * (ballLogic != null ? ballLogic.BallSpeedMultiplier : 1f);
+        float speed = ballSpeed * (ballLogic != null ? ballLogic.EffectiveBallSpeedMultiplier : 1f);
         Vector3 targetVelocity = new Vector3(move.x, 0f, move.y) * speed;
         velocity = Vector3.SmoothDamp(velocity, targetVelocity, ref velocitySmoothing, ballSmoothTime, Mathf.Infinity, dt);
 

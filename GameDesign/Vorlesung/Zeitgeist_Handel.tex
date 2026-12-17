@@ -85,6 +85,41 @@
   \end{tikzpicture}%
 }
 \usepackage{ragged2e}
+\usepackage{enumitem}
+
+% --- Vollbild-Folie (z. B. Spielmetapher): Bild vollflächig, Titel links oben ---
+\newcommand{\bildfolie}[2]{%
+  \stepcounter{folie}%
+  \newpage
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=center, inner sep=0pt] at (current page.center)
+      {\includegraphics[width=960bp, height=540bp]{#2}};
+    \node[anchor=west, font=\fontsize{34}{40}\selectfont\bfseries, text=hkared]
+      at ([xshift=38bp, yshift=-48bp]current page.north west) {#1};
+    \node[anchor=south west, font=\scriptsize, text=white!85]
+      at ([xshift=60bp, yshift=24bp]current page.south west) {\thefolie};
+  \end{tikzpicture}%
+}
+
+% --- Zentrierte Folie (z. B. Prämissen oder Kernaussage) ---
+\newcommand{\zentriertfolie}[2]{%
+  \stepcounter{folie}%
+  \newpage
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[hkared] ([xshift=38bp, yshift=-18bp]current page.north west) rectangle ++(9bp, -64bp);
+    \node[anchor=west, font=\fontsize{34}{40}\selectfont\bfseries, text=hkared]
+      at ([xshift=58bp, yshift=-52bp]current page.north west) {#1};
+    \shade[top color=black!12, bottom color=white]
+      ([yshift=-100bp]current page.north west) rectangle ([yshift=-108bp]current page.north east);
+    \node[anchor=south east, inner sep=0pt]
+      at ([xshift=-22bp, yshift=20bp]current page.south east)
+      {\includegraphics[height=120bp, trim=520 140 580 140, clip]{HKA.jpg}};
+    \node[anchor=south west, font=\scriptsize, text=hkagray]
+      at ([xshift=60bp, yshift=24bp]current page.south west) {\thefolie};
+    \node[anchor=center, inner sep=0pt, text width=780bp, align=center]
+      at ([yshift=-36bp]current page.center) {#2};
+  \end{tikzpicture}%
+}
 
 % --- Kartenfolie: gleicher Kopf wie \folie, Inhalt als TikZ-Grafik ---
 \newcommand{\kartenfolie}[2]{%
@@ -251,6 +286,63 @@ Unsere heutige Wirtschafts- und Informationsordnung ist komplex, vielschichtig u
     \item \textbf{Eigener Vorteil oder Gemeinwohl}\\
           Kurzfristiger Gewinn kann dem gesamten System schaden.
   \end{enumerate}
+}
+
+% ================= Prämissen =================
+\zentriertfolie{Prämissen}{%
+  {\fontsize{18}{24}\selectfont\bfseries Lernprämisse:}\\[6pt]
+  {\fontsize{16}{22}\selectfont Einseitiger Eigennutz führt zum Kippen des gemeinsamen Systems}\\[34pt]
+  {\fontsize{18}{24}\selectfont\bfseries Storyprämisse:}\\[6pt]
+  {\fontsize{16}{22}\selectfont Die Entscheidungen eines einzelnen Händlers führen die Agora zwischen Blüte und Krise}\\[34pt]
+  {\fontsize{18}{24}\selectfont\bfseries Gameplayprämisse:}\\[6pt]
+  {\fontsize{16}{22}\selectfont Das Durchschauen von Wechselwirkungen führt zur Balance zwischen Profit und Stabilität}%
+}
+
+% ================= Spielmetapher (Bild) =================
+\bildfolie{Spielmetapher}{Spielmetapher_Agora.jpg}
+
+% ================= Spielmetapher (Beschreibung) =================
+\folie{Spielmetapher (Beschreibung)}{%
+  \begin{itemize}[leftmargin=1.4em, itemsep=0.55em, topsep=0pt]
+    \item Die \textbf{Agora als kippendes Balancierbrett}: Ein einzelner, zentraler Drehpunkt trägt den gesamten Marktplatz über einem dunklen Abgrund.
+    \item Im Zentrum rollt eine \textbf{goldene Händlerkugel}, umkreist von einzelnen Waren -- klein im Maßstab, aber als beweglicher Schwerpunkt entscheidend für das Gleichgewicht.
+    \item An den drei Rändern der Plattform ziehen die \textbf{drei gesellschaftlichen Kräfte} am Brett:
+      \begin{itemize}[leftmargin=1.4em, itemsep=0.25em, topsep=0.25em]
+        \item \textbf{Bürger (Rot):} Marktstände, Konsum und überquellende Kisten, unter deren Last die Kante bereits zu bröckeln beginnt.
+        \item \textbf{Politik (Blau):} Monumentale Säulen, Institutionen und Ordnungsmacht im Hintergrund.
+        \item \textbf{Unternehmer (Grün):} Zahnräder, Fabriken, Glastürme und Drohnen als treibende Effizienz- und Wirtschaftsmacht.
+      \end{itemize}
+    \item Ein Lichtstrahl betont die Handlungsmacht des Einzelnen, während Rauch, Risse und Schieflage zeigen: \textbf{Jedes Übergewicht gefährdet den gemeinsamen Boden.}
+  \end{itemize}
+}
+
+% ================= Spielmetapher (im Spieldesign) =================
+\folie{Spielmetapher (im Spieldesign)}{%
+  \begin{itemize}[leftmargin=1.4em, itemsep=0.55em, topsep=0pt]
+    \item \textbf{Direkte Abbildung der Kernmechanik:} Der Spieler steuert wortwörtlich die rollende Kugel mit umkreisendem Inventar über das Agora-Spielfeld zwischen Fabriken, Markt, Maschine und Theke.
+    \item \textbf{Sofort lesbare Kräfteverhältnisse:} Die drei Käufergruppen (\textbf{Bürger}, \textbf{Politiker}, \textbf{Unternehmer}) liefern unterschiedliche Skillpunkte und ziehen das System in drei Richtungen.
+    \item \textbf{Eingebaute Kipp- und Krisenlogik:} Einseitiges Optimieren -- etwa durch verlockende Stufe-3-Skills (\emph{Wegwerfkultur}, \emph{Korruption}, \emph{Monopol}) -- lädt spürbar Gewicht auf eine Seite und löst Vorboten sowie bis zu \textbf{11 reale Krisenszenarien} aus (z.\,B. Überkonsum, Streiks, Überregulierung, Klimawandel, KI-Automation).
+    \item \textbf{Wachsende Enge auf dem Brett:} Mit jedem Kunden entstehen neue Kisten und Mauern; der eigene Erfolg verengt den Bewegungsraum.
+    \item \textbf{Vertrauen als Drehpunkt:} Der \textbf{Ruf} hält das System im Gleichgewicht -- verärgerte Kunden kosten Ruf, bis die Agora kippt (Game Over).
+  \end{itemize}
+}
+
+% ================= Spielmetapher (Kernaussage) =================
+\zentriertfolie{Spielmetapher (im Spieldesign)}{%
+  {\fontsize{21}{31}\selectfont\itshape
+  Das kippende Balancierbrett liefert Kräfte, Reziprozität, Eskalation und Risiko.\\[8pt]
+  Wir verdichten es auf die Frage:\\[4pt]
+  Wie viel Eigennutz trägt der gemeinsame Markt, bevor er kippt?}%
+}
+
+% ================= Spielmetapher (Erstellung) =================
+\folie{Spielmetapher (Erstellung)}{%
+  \begin{itemize}[leftmargin=1.4em, itemsep=0.6em, topsep=0pt]
+    \item \textbf{KI-generierte Visualisierung:} Die Metapher (Agora als kippendes Balancierbrett mit Händlerkugel und den drei gesellschaftlichen Kräften) wurde konzeptionell aus der Systemkarte und dem Prototyp \emph{Agora3} abgeleitet; das Bild wurde anschließend per KI-Bildgenerierung umgesetzt.
+    \item \textbf{Verwendeter Prompt (Zusammenfassung):}\\
+    {\fontsize{9.8}{13.5}\selectfont\itshape
+    „Cinematic 16:9 concept art of a square stone marketplace platform ('Agora') balancing precariously on a single central stone fulcrum over a dark misty abyss, tilted at a tense angle. In the center rolls a small golden metallic merchant sphere with tiny glowing cubes orbiting around it. Around the three edges exert three societal factions visible weight: on the left (crimson/red) bustling citizens, market stalls and overflowing crates cracking the edge; at the back (royal blue) classical marble columns and political institutions; on the right (emerald green) industrial gears, factories, glass towers and hovering drones. Dramatic lighting with a warm golden sunbeam on the sphere, subtle crisis signs in the background, dark uncluttered top-left sky, no text.“}
+  \end{itemize}
 }
 
 % ================= Quellen =================
